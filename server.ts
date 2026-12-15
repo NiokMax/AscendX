@@ -122,7 +122,17 @@ app.get('/api/auth/url', (req, res) => {
     return;
   }
 
-  const reqOrigin = req.headers.origin;
+  const reqOrigin =
+    req.headers.origin ||
+    (() => {
+      const ref = req.headers.referer;
+      if (!ref) return undefined;
+      try {
+        return new URL(ref).origin;
+      } catch {
+        return undefined;
+      }
+    })();
   const clientNonceHash =
     typeof req.query['client_nonce_hash'] === 'string'
       ? req.query['client_nonce_hash'].trim().toLowerCase()

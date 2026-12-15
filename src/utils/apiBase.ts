@@ -1,5 +1,6 @@
 export const DEFAULT_BACKEND_ORIGIN =
-  'https://ais-pre-r45jvllupkjno3clfkboac-1001763217616.asia-northeast1.run.app';
+  'https://ascendx-848881120657.asia-southeast1.run.app';
+export const PUBLISHED_APP_ALIAS_ORIGIN = 'https://ascendx.ai.studio';
 
 export function getApiBaseUrl(): string {
   const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
@@ -26,6 +27,16 @@ export function getTrustedOAuthOrigin(): string {
     }
   }
   return typeof window !== 'undefined' ? window.location.origin : '';
+}
+
+export function getTrustedOAuthOrigins(): Set<string> {
+  const origins = new Set<string>([DEFAULT_BACKEND_ORIGIN, PUBLISHED_APP_ALIAS_ORIGIN]);
+  const primary = getTrustedOAuthOrigin();
+  if (primary) origins.add(primary);
+  if (typeof window !== 'undefined' && window.location.origin) {
+    origins.add(window.location.origin);
+  }
+  return origins;
 }
 
 export function buildApiUrl(path: string): string {

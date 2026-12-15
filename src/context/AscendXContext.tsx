@@ -42,7 +42,7 @@ import {
   type CratePullResult,
 } from '../utils/gameLogic';
 import type { SkinPresetId } from '../components/MinecraftAvatar';
-import { buildApiUrl, getApiBaseUrl, getTrustedOAuthOrigin } from '../utils/apiBase';
+import { buildApiUrl, getApiBaseUrl, getTrustedOAuthOrigins } from '../utils/apiBase';
 
 async function generateClientNonceHash(): Promise<string> {
   const bytes = new Uint8Array(24);
@@ -453,9 +453,9 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
   }, [refreshDiscordStatus]);
 
   useEffect(() => {
-    const trustedOrigin = getTrustedOAuthOrigin();
+    const trustedOrigins = getTrustedOAuthOrigins();
     const onMessage = (event: MessageEvent) => {
-      if (event.origin !== trustedOrigin) return;
+      if (!trustedOrigins.has(event.origin)) return;
       if (popupRef.current && event.source !== popupRef.current) return;
       if (!event.data || typeof event.data.type !== 'string') return;
 
@@ -495,9 +495,12 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
   const connectDiscord = useCallback(async () => {
     setDiscordBusy(true);
     try {
-      const isCrossOrigin = Boolean(getApiBaseUrl());
+      const needsClientProof =
+        Boolean(getApiBaseUrl()) ||
+        (typeof window !== 'undefined' &&
+          window.location.hostname.toLowerCase() === 'ascendx.ai.studio');
       let authUrlEndpoint = buildApiUrl('/api/auth/url');
-      if (isCrossOrigin) {
+      if (needsClientProof) {
         const nonceHash = await generateClientNonceHash();
         pendingNonceHashRef.current = nonceHash;
         authUrlEndpoint = `${authUrlEndpoint}?client_nonce_hash=${encodeURIComponent(nonceHash)}`;

@@ -38,7 +38,8 @@ export const SESSION_COOKIE_NAME = 'oauth_session';
 
 export const DEFAULT_PUBLIC_SITE_URL = 'https://ascendx.mayurbg.in';
 export const DEFAULT_BACKEND_URL =
-  'https://ais-pre-r45jvllupkjno3clfkboac-1001763217616.asia-northeast1.run.app';
+  'https://ascendx-848881120657.asia-southeast1.run.app';
+export const DEFAULT_PUBLISHED_ALIAS_URL = 'https://ascendx.ai.studio';
 
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
 
@@ -65,7 +66,11 @@ export function getPublicSiteOrigin(): string {
 }
 
 export function getAllowedOrigins(): Set<string> {
-  const allowed = new Set<string>([getExpectedOrigin(), getPublicSiteOrigin()]);
+  const allowed = new Set<string>([
+    getExpectedOrigin(),
+    getPublicSiteOrigin(),
+    new URL(DEFAULT_PUBLISHED_ALIAS_URL).origin,
+  ]);
   const extra = process.env['EXTRA_ALLOWED_ORIGINS']?.trim();
   if (extra) {
     for (const raw of extra.split(',')) {
