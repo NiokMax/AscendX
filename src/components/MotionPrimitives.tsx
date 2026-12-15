@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AnimatePresence,
   motion,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -8,15 +10,16 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
+import { MEDIA_ASSETS } from '../data/ascendxData';
 
-export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function ScrollProgressBar({ disabled = false }: { disabled?: boolean }) {
   const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
+    stiffness: 210,
+    damping: 32,
     restDelta: 0.001,
   });
 
@@ -28,10 +31,161 @@ export function ScrollProgressBar({ disabled = false }: { disabled?: boolean }) 
       className="fixed top-0 left-0 right-0 h-[2px] z-50 origin-left pointer-events-none"
       style={{
         scaleX,
-        background: 'linear-gradient(90deg, #ff87b2 0%, #ffb3cf 50%, #b8a4ff 100%)',
-        boxShadow: '0 0 10px rgba(255, 135, 178, 0.65)',
+        background: 'linear-gradient(90deg, #ff82b0 0%, #ffc2da 55%, #b6a4ff 100%)',
       }}
     />
+  );
+}
+
+interface WebsitePreloaderProps {
+  disabled?: boolean;
+  onComplete?: () => void;
+}
+
+const PRELOADER_SESSION_KEY = 'ascendx_intro_seen_v2';
+
+export function WebsitePreloader({ disabled = false, onComplete }: WebsitePreloaderProps) {
+  const prefersReduced = useReducedMotion();
+  const [visible, setVisible] = useState(() => {
+    if (disabled) return false;
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.sessionStorage.getItem(PRELOADER_SESSION_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if (!visible || disabled || prefersReduced) {
+      if (visible) {
+        setVisible(false);
+        onComplete?.();
+      }
+      return;
+    }
+
+    const start = performance.now();
+    const duration = 760;
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const t = Math.min(1, elapsed / duration);
+      // Smooth ease-out-quart progression
+      const eased = 1 - Math.pow(1 - t, 4);
+      setProgress(Math.round(eased * 100));
+      if (t < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setTimeout(() => {
+          try {
+            window.sessionStorage.setItem(PRELOADER_SESSION_KEY, '1');
+          } catch {
+            // ignore storage errors
+          }
+          setVisible(false);
+          onComplete?.();
+        }, 160);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === ' ') {
+        setVisible(false);
+        onComplete?.();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [disabled, onComplete, prefersReduced, visible]);
+
+  if (disabled || prefersReduced) return null;
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          role="dialog"
+          aria-label="Loading AscendX"
+          onClick={() => {
+            try {
+              window.sessionStorage.setItem(PRELOADER_SESSION_KEY, '1');
+            } catch {
+              // ignore
+            }
+            setVisible(false);
+            onComplete?.();
+          }}
+          initial={{ y: '0%' }}
+          exit={{ y: '-100%' }}
+          transition={{ duration: 0.62, ease: EDITORIAL_EASE }}
+          className="fixed inset-0 z-[80] bg-[#0a0810] flex flex-col justify-between p-7 sm:p-12 cursor-pointer select-none overflow-hidden"
+        >
+          {/* Subtle architectural top bar */}
+          <div className="flex items-center justify-between text-[11px] font-mono-num text-[#9f95b5] tracking-wider">
+            <span>ASCENDX STUDIO</span>
+            <span>DISCORD RPG · MINECRAFT CLIENT</span>
+          </div>
+
+          {/* Center editorial reveal */}
+          <div className="max-w-xl mx-auto w-full text-center space-y-6">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+              className="inline-flex items-center gap-3.5"
+            >
+              <img
+                src={MEDIA_ASSETS.logo}
+                alt=""
+                width={42}
+                height={42}
+                className="w-10 h-10 object-contain"
+              />
+              <span className="font-display text-4xl sm:text-6xl text-white tracking-tight leading-none">
+                ASCEND<span className="text-[#ff82b0]">X</span>
+              </span>
+            </motion.div>
+
+            <div className="overflow-hidden">
+              <motion.p
+                initial={{ y: '100%', opacity: 0 }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: 0.48, delay: 0.12, ease: EDITORIAL_EASE }}
+                className="font-marker text-[#ff82b0] text-2xl sm:text-3xl -rotate-1"
+              >
+                Rise Above.
+              </motion.p>
+            </div>
+
+            <div className="max-w-xs mx-auto pt-2 space-y-2">
+              <div className="h-[2px] w-full bg-white/10 overflow-hidden rounded-full">
+                <motion.div
+                  className="h-full bg-[#ff82b0] origin-left"
+                  style={{ scaleX: progress / 100 }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-mono-num text-[#8f84a8]">
+                <span>PREPARING CANVAS</span>
+                <span className="text-white">{String(progress).padStart(3, '0')}%</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom hint */}
+          <div className="flex items-center justify-between text-[11px] text-[#7c7294]">
+            <span>ascendx.mayurbg.in</span>
+            <span>Click anywhere to skip</span>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -39,6 +193,8 @@ interface ScrollRevealProps {
   children: React.ReactNode;
   delay?: number;
   y?: number;
+  direction?: 'up' | 'down' | 'left' | 'right';
+  distance?: number;
   className?: string;
   disabled?: boolean;
 }
@@ -46,7 +202,9 @@ interface ScrollRevealProps {
 export function ScrollReveal({
   children,
   delay = 0,
-  y = 22,
+  y,
+  direction = 'up',
+  distance = 24,
   className = '',
   disabled = false,
 }: ScrollRevealProps) {
@@ -55,16 +213,178 @@ export function ScrollReveal({
     return <div className={className}>{children}</div>;
   }
 
+  const dist = y !== undefined ? y : distance;
+  const initialOffset =
+    direction === 'left'
+      ? { x: -dist, y: 0 }
+      : direction === 'right'
+        ? { x: dist, y: 0 }
+        : direction === 'down'
+          ? { x: 0, y: -dist }
+          : { x: 0, y: dist };
+
   return (
     <motion.div
-      initial={{ opacity: 0, y, scale: 0.985 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
-      transition={{ duration: 0.52, delay, ease: EDITORIAL_EASE }}
+      initial={{ opacity: 0, ...initialOffset }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px 90px 0px' }}
+      transition={{ duration: 0.56, delay, ease: EDITORIAL_EASE }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+}
+
+export function SlideReveal({
+  children,
+  from = 'left',
+  delay = 0,
+  distance = 36,
+  className = '',
+  disabled = false,
+}: {
+  children: React.ReactNode;
+  from?: 'left' | 'right' | 'up' | 'down';
+  delay?: number;
+  distance?: number;
+  className?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <ScrollReveal
+      direction={from}
+      delay={delay}
+      distance={distance}
+      className={className}
+      disabled={disabled}
+    >
+      {children}
+    </ScrollReveal>
+  );
+}
+
+export function ScrollParallax({
+  children,
+  offset = 32,
+  className = '',
+  disabled = false,
+}: {
+  children: React.ReactNode;
+  offset?: number;
+  className?: string;
+  disabled?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const prefersReduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
+
+  if (disabled || prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div ref={ref} className={className}>
+      <motion.div style={{ y }} className="will-change-transform">
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+export function MarqueeTrack({
+  children,
+  durationSec = 40,
+  reverse = false,
+  disabled = false,
+  className = '',
+}: {
+  children: React.ReactNode;
+  durationSec?: number;
+  reverse?: boolean;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+
+  if (disabled || prefersReduced) {
+    return (
+      <div className={`overflow-x-auto ${className}`}>
+        <div className="flex items-center gap-4 w-max">{children}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`ax-marquee-root overflow-hidden relative [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)] ${className}`}
+    >
+      <div
+        className={`ax-marquee-inner ${reverse ? 'ax-marquee-reverse' : ''}`}
+        style={{ '--ax-marquee-duration': `${durationSec}s` } as React.CSSProperties}
+      >
+        <div className="flex items-center gap-4 pr-4 shrink-0">{children}</div>
+        <div className="flex items-center gap-4 pr-4 shrink-0" aria-hidden="true">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CountUpNumber({
+  value,
+  suffix = '',
+  prefix = '',
+  disabled = false,
+  className = '',
+}: {
+  value: number;
+  suffix?: string;
+  prefix?: string;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const isInView = useInView(ref, { once: true, amount: 'some' });
+  const prefersReduced = useReducedMotion();
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (disabled || prefersReduced || !isInView) {
+      setDisplay(value);
+      return;
+    }
+
+    const startVal = 0;
+    const duration = 680;
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(startVal + (value - startVal) * eased));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [disabled, isInView, prefersReduced, value]);
+
+  return (
+    <span ref={ref} className={`font-mono-num ${className}`}>
+      {prefix}
+      {display.toLocaleString()}
+      {suffix}
+    </span>
   );
 }
 
@@ -88,8 +408,8 @@ export function ParallaxHeroBackdrop({
     offset: ['start start', 'end start'],
   });
 
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '16%']);
-  const scale = useTransform(scrollYProgress, [0, 1], [1.04, 1.12]);
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+  const scale = useTransform(scrollYProgress, [0, 1], [1.03, 1.12]);
 
   if (disabled || prefersReduced) {
     return (
@@ -122,8 +442,8 @@ interface TiltCardProps {
 export function TiltCard({
   children,
   className = '',
-  maxTilt = 9,
-  glareColor = 'rgba(255, 165, 206, 0.28)',
+  maxTilt = 8,
+  glareColor = 'rgba(255, 150, 194, 0.22)',
   disabled = false,
 }: TiltCardProps) {
   const prefersReduced = useReducedMotion();
@@ -133,10 +453,10 @@ export function TiltCard({
   const rawY = useMotionValue(0.5);
   const hoverOpacity = useMotionValue(0);
 
-  const springCfg = { stiffness: 260, damping: 22, mass: 0.6 };
+  const springCfg = { stiffness: 280, damping: 24, mass: 0.55 };
   const smoothX = useSpring(rawX, springCfg);
   const smoothY = useSpring(rawY, springCfg);
-  const smoothOpacity = useSpring(hoverOpacity, { stiffness: 200, damping: 24 });
+  const smoothOpacity = useSpring(hoverOpacity, { stiffness: 220, damping: 26 });
 
   const rotateX = useTransform(smoothY, [0, 1], [maxTilt, -maxTilt]);
   const rotateY = useTransform(smoothX, [0, 1], [-maxTilt, maxTilt]);
@@ -190,16 +510,12 @@ export function TiltCard({
 }
 
 const PETAL_SEEDS = [
-  { left: '8%', size: 12, duration: 13, delay: 0, drift: -36 },
-  { left: '21%', size: 9, duration: 16, delay: 2.2, drift: 28 },
-  { left: '36%', size: 14, duration: 14.5, delay: 4.5, drift: -42 },
-  { left: '54%', size: 10, duration: 18, delay: 1.4, drift: -25 },
-  { left: '68%', size: 13, duration: 15, delay: 5.8, drift: 32 },
-  { left: '79%', size: 11, duration: 12.5, delay: 3.1, drift: -48 },
-  { left: '91%', size: 9, duration: 17, delay: 6.7, drift: -30 },
-  { left: '45%', size: 8, duration: 19, delay: 8.2, drift: 22 },
-  { left: '14%', size: 10, duration: 15.5, delay: 7.1, drift: -20 },
-  { left: '86%', size: 13, duration: 13.8, delay: 0.9, drift: -40 },
+  { left: '10%', size: 11, duration: 14, delay: 0, drift: -34 },
+  { left: '26%', size: 9, duration: 17, delay: 2.4, drift: 26 },
+  { left: '44%', size: 13, duration: 15, delay: 4.1, drift: -38 },
+  { left: '63%', size: 10, duration: 18, delay: 1.5, drift: 28 },
+  { left: '78%', size: 12, duration: 13.5, delay: 3.2, drift: -44 },
+  { left: '91%', size: 9, duration: 16.5, delay: 5.9, drift: -26 },
 ];
 
 export function SakuraPetals({ disabled = false }: { disabled?: boolean }) {
@@ -223,7 +539,7 @@ export function SakuraPetals({ disabled = false }: { disabled?: boolean }) {
             y: ['0%', '680px'],
             x: [0, p.drift, p.drift * 0.4],
             rotate: [0, 140, 290],
-            opacity: [0, 0.72, 0.62, 0],
+            opacity: [0, 0.65, 0.55, 0],
           }}
           transition={{
             duration: p.duration,
@@ -232,11 +548,12 @@ export function SakuraPetals({ disabled = false }: { disabled?: boolean }) {
             ease: 'linear',
           }}
           style={{ position: 'absolute', left: p.left, top: -18 }}
+          className="will-change-transform"
         >
           <path
             d="M10 1C13.5 4.2 16.8 8.2 15.2 13.5C13.8 17.8 9.2 19 6.5 16.8C3.2 14.2 3.8 8.4 7.4 4.2C8.2 3.1 9.1 2 10 1Z"
             fill={idx % 2 === 0 ? '#ff99bf' : '#ffc6dc'}
-            fillOpacity="0.85"
+            fillOpacity="0.82"
           />
         </motion.svg>
       ))}
@@ -253,8 +570,8 @@ export function AmbientCursor({ enabled = true }: { enabled?: boolean }) {
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
 
-  const ringX = useSpring(mouseX, { stiffness: 320, damping: 28, mass: 0.4 });
-  const ringY = useSpring(mouseY, { stiffness: 320, damping: 28, mass: 0.4 });
+  const ringX = useSpring(mouseX, { stiffness: 340, damping: 28, mass: 0.35 });
+  const ringY = useSpring(mouseY, { stiffness: 340, damping: 28, mass: 0.35 });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -303,15 +620,15 @@ export function AmbientCursor({ enabled = true }: { enabled?: boolean }) {
       }}
       animate={{
         opacity: visible ? 1 : 0,
-        scale: hoveringInteractive ? 1.55 : 1,
+        scale: hoveringInteractive ? 1.5 : 1,
       }}
-      transition={{ duration: 0.18, ease: 'easeOut' }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
     >
       <div
-        className={`w-7 h-7 rounded-full border transition-colors duration-150 ${
+        className={`w-6 h-6 rounded-full border transition-colors duration-150 ${
           hoveringInteractive
-            ? 'border-[#ff87b2]/85 bg-[#ff87b2]/10 shadow-[0_0_16px_rgba(255,135,178,0.4)]'
-            : 'border-[#ff87b2]/45 bg-transparent'
+            ? 'border-[#ff82b0]/85 bg-[#ff82b0]/10'
+            : 'border-[#ff82b0]/40 bg-transparent'
         }`}
       />
     </motion.div>

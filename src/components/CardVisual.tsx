@@ -10,6 +10,7 @@ interface CardVisualProps {
   portraitOnly?: boolean;
   interactive?: boolean;
   className?: string;
+  onClick?: () => void;
 }
 
 export function CardVisual({
@@ -19,6 +20,7 @@ export function CardVisual({
   portraitOnly = false,
   interactive = false,
   className = '',
+  onClick,
 }: CardVisualProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const { reduceMotion } = useAscendX();
@@ -47,12 +49,27 @@ export function CardVisual({
 
   const cardBody = (
     <div
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
       className={`relative ${portraitOnly ? 'aspect-square' : 'aspect-[2/3]'} rounded-xl overflow-hidden select-none border transition-all duration-300 ${
+        onClick ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff82b0]' : ''
+      } ${
         isSpecialFinish && !reduceMotion ? 'ax-foil-sheen' : ''
       } ${className}`}
       style={{
         borderColor: isSpecialFinish ? `${tier.color}aa` : `${tier.color}55`,
-        background: `radial-gradient(circle at 70% 25%, ${accentA}38, ${bgA} 68%, #100d19 100%)`,
+        background: `radial-gradient(circle at 70% 25%, ${accentA}38, ${bgA} 68%, #0c0a12 100%)`,
         boxShadow: isSpecialFinish
           ? `0 18px 36px -16px ${tier.color}55, inset 0 1px 0 rgba(255,255,255,0.24)`
           : '0 16px 30px -18px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.12)',
@@ -64,6 +81,7 @@ export function CardVisual({
           alt={`${card.name} — ${card.title}`}
           loading="lazy"
           decoding="async"
+          referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className={`absolute inset-0 w-full h-full ${
             portraitOnly ? 'object-cover object-top scale-[1.22]' : 'object-cover object-center'

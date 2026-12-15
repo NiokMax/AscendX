@@ -26,9 +26,16 @@ import {
 } from './server/discordBot.ts';
 import {
   getGatewayBotStatus,
+  getLiveGatewayGuilds,
   parseDiscordBotToken,
   startDiscordGatewayBot,
 } from './server/discordGateway.ts';
+import {
+  getBotState,
+  getLeaderboardSnapshot,
+  type LeaderboardMetric,
+  type LeaderboardScope,
+} from './server/botStore.ts';
 
 const DISCORD_AUTHORIZE_URL = 'https://discord.com/api/oauth2/authorize';
 const DISCORD_TOKEN_URL = 'https://discord.com/api/oauth2/token';
@@ -427,6 +434,149 @@ app.get('/api/bot/preview', (req, res) => {
   );
 
   res.status(result.status).json(result.body);
+});
+
+app.get('/api/bot/leaderboard', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+
+  const rawScope = typeof req.query['scope'] === 'string' ? req.query['scope'].trim().toLowerCase() : 'global';
+  const scope: LeaderboardScope = rawScope === 'local' ? 'local' : 'global';
+
+  const rawMetric = typeof req.query['metric'] === 'string' ? req.query['metric'].trim().toLowerCase() : 'xp';
+  const allowedMetrics: LeaderboardMetric[] = ['xp', 'coins', 'cards', 'battle', 'clans'];
+  const metric: LeaderboardMetric = allowedMetrics.includes(rawMetric as LeaderboardMetric)
+    ? (rawMetric as LeaderboardMetric)
+    : 'xp';
+
+  const rawGuildId = typeof req.query['guildId'] === 'string' ? req.query['guildId'].trim().slice(0, 32) : '';
+  const safeGuildId = /^\d{15,22}$/.test(rawGuildId) ? rawGuildId : null;
+
+  const rawPage = Number(req.query['page'] ?? 1);
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+
+  const rawPageSize = Number(req.query['pageSize'] ?? 10);
+  const pageSize = Number.isFinite(rawPageSize) ? Math.max(3, Math.min(20, Math.floor(rawPageSize))) : 10;
+
+  const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
+  const session = getSession(sid);
+  const requesterId = session?.user.id ?? null;
+
+  const botState = getBotState();
+  const gatewayStatus = getGatewayBotStatus();
+  const liveGuilds = getLiveGatewayGuilds();
+
+  // Merge live gateway guilds with persisted botStore guilds
+  const guildMap = new Map<string, { id: string; name: string; playerCount: number; memberCount: number }>();
+  for (const g of liveGuilds) {
+    guildMap.set(g.id, { id: g.id, name: g.name, playerCount: 0, memberCount: g.memberCount });
+  }
+  for (const [gid, cfg] of Object.entries(botState.guilds)) {
+    const existing = guildMap.get(gid);
+    if (existing) {
+      if (!existing.name && cfg.guildName) existing.name = cfg.guildName;
+    } else {
+      guildMap.set(gid, {
+        id: gid,
+        name: cfg.guildName || `Server ${gid.slice(-4)}`,
+        playerCount: 0,
+        memberCount: 0,
+      });
+    }
+  }
+  for (const p of Object.values(botState.players)) {
+    const gids = new Set<string>([...(p.guildIds ?? []), ...Object.keys(p.guildXp ?? {})]);
+    for (const gid of gids) {
+      const entry = guildMap.get(gid);
+      if (entry) {
+        entry.playerCount += 1;
+      }
+    }
+  }
+
+  const guilds = Array.from(guildMap.values()).sort(
+    (a, b) => b.playerCount - a.playerCount || b.memberCount - a.memberCount || a.name.localeCompare(b.name),
+  );
+
+  const selectedGuild = safeGuildId ? guildMap.get(safeGuildId) ?? null : null;
+  const effectiveScope: LeaderboardScope = scope === 'local' && safeGuildId ? 'local' : 'global';
+
+  const snapshot = getLeaderboardSnapshot({
+    scope: effectiveScope,
+    metric,
+    guildId: safeGuildId,
+    guildName: selectedGuild?.name ?? null,
+    page,
+    pageSize,
+    requesterId,
+  });
+
+  const enrichedEntries = snapshot.entries.map((row) => {
+    if (metric === 'clans') {
+      const clan = botState.clans[row.id];
+      return {
+        ...row,
+        username: clan?.tag ?? '',
+        title: clan?.motto ?? '',
+        featuredCardId: 'vesper',
+        clanTag: clan?.tag ?? null,
+        clanName: clan?.name ?? null,
+        acBalance: 0,
+        cardCount: clan?.memberIds.length ?? 0,
+        xp: clan?.totalXp ?? row.primaryValue,
+        battleRating: clan?.raidDamage ?? 0,
+        prestige: 0,
+      };
+    }
+
+    const player = botState.players[row.id];
+    const clan = player?.clanId ? botState.clans[player.clanId] : null;
+    const uniqueCards = player ? new Set(player.cards.map((c) => c.cardId)).size : 0;
+
+    return {
+      ...row,
+      username: player?.username ?? '',
+      title: player?.equipped?.title ?? 'Wayfinder',
+      featuredCardId: player?.equipped?.featuredCardId ?? 'ren',
+      clanTag: clan?.tag ?? null,
+      clanName: clan?.name ?? null,
+      acBalance: player?.acBalance ?? 0,
+      cardCount: uniqueCards,
+      xp: player?.xp ?? row.primaryValue,
+      battleRating: player?.battleRating ?? 1000,
+      prestige: player?.prestige ?? 0,
+    };
+  });
+
+  const allPlayers = Object.values(botState.players);
+  const totalCardsCollected = allPlayers.reduce((sum, p) => sum + p.cards.length, 0);
+  const totalXpPool = allPlayers.reduce((sum, p) => sum + p.xp, 0);
+
+  res.json({
+    snapshot: {
+      ...snapshot,
+      entries: enrichedEntries,
+    },
+    guilds,
+    botStats: {
+      botOnline: gatewayStatus.status === 'online',
+      botTag: gatewayStatus.botTag,
+      guildCount: Math.max(gatewayStatus.guildCount, guilds.length),
+      totalPlayers: allPlayers.length,
+      totalClans: Object.keys(botState.clans).length,
+      totalCardsCollected,
+      totalXpPool,
+      activeRaid: {
+        tier: botState.raid.tier,
+        bossName: botState.raid.bossName,
+        bossTitle: botState.raid.bossTitle,
+        bossCardId: botState.raid.bossCardId,
+        currentHp: botState.raid.currentHp,
+        maxHp: botState.raid.maxHp,
+        defeatedCount: botState.raid.defeatedCount,
+      },
+    },
+    updatedAt: new Date().toISOString(),
+  });
 });
 
 async function startServer() {

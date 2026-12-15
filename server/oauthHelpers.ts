@@ -37,7 +37,8 @@ export const STATE_COOKIE_NAME = 'oauth_state_nonce';
 export const SESSION_COOKIE_NAME = 'oauth_session';
 
 export const DEFAULT_PUBLIC_SITE_URL = 'https://ascendx.mayurbg.in';
-export const DEFAULT_BACKEND_URL = 'https://ascendx-149687379614.asia-south1.run.app';
+export const DEFAULT_BACKEND_URL =
+  'https://ais-pre-r45jvllupkjno3clfkboac-1001763217616.asia-northeast1.run.app';
 
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
 

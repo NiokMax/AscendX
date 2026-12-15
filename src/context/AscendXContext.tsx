@@ -506,12 +506,19 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
       }
 
       const res = await fetch(authUrlEndpoint, { credentials: 'include' });
-      const data = (await res.json()) as { url?: string; error?: string };
+      let data: { url?: string; error?: string } = {};
+      try {
+        data = (await res.json()) as { url?: string; error?: string };
+      } catch {
+        // Non-JSON response (e.g. Cloud Run 404/502 before publish)
+      }
       if (!res.ok || !data.url) {
         pendingNonceHashRef.current = null;
         notify(
           data.error ||
-            'Discord OAuth2 is not configured yet. Add DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET in Secrets.',
+            (res.status === 404
+              ? 'Discord OAuth backend returned 404. Publish/redeploy the AscendX backend so /api/auth/url is live, then try again.'
+              : 'Discord OAuth2 is not configured yet. Add DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET in Secrets.'),
         );
         setDiscordBusy(false);
         return;
@@ -545,7 +552,7 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     } catch {
       pendingNonceHashRef.current = null;
       notify(
-        'Could not reach the Discord OAuth backend. Republish your Cloud Run app if you just updated it, then try again.',
+        'Could not reach the Discord OAuth backend. Publish the AscendX backend and verify Discord Redirect URI, then try again.',
       );
       setDiscordBusy(false);
     }
@@ -699,6 +706,27 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
       setUser(firebaseUser);
       setAuthReady(true);
       if (firebaseUser) {
+        const fallbackName = (firebaseUser.displayName || 'AscendX Player').slice(0, 60);
+        const fallbackEmail = (firebaseUser.email || '').slice(0, 120);
+        setAccount((prev) =>
+          prev.uid === firebaseUser.uid
+            ? prev
+            : {
+                ...DEFAULT_ACCOUNT,
+                uid: firebaseUser.uid,
+                displayName: fallbackName,
+                email: fallbackEmail,
+              },
+        );
+        setMyPublicProfile((prev) =>
+          prev.uid === firebaseUser.uid
+            ? prev
+            : {
+                ...DEFAULT_PROFILE,
+                uid: firebaseUser.uid,
+                displayName: fallbackName,
+              },
+        );
         try {
           await ensureUserDocuments(firebaseUser);
         } catch (err) {

@@ -37,6 +37,7 @@ import {
 import { useAscendX } from '../context/AscendXContext';
 import { CardVisual } from '../components/CardVisual';
 import { DiscordBotHub } from '../components/DiscordBotHub';
+import { LiveBotLeaderboard } from '../components/LiveBotLeaderboard';
 import type { PageRoute } from '../components/Navbar';
 import {
   calculateCardOdds,
@@ -104,6 +105,15 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
     ? (initialTab as BotTabId)
     : 'overview';
   const [activeTab, setActiveTab] = useState<BotTabId>(resolvedInitial);
+  const [tabSlideDir, setTabSlideDir] = useState<number>(1);
+  const [leaderboardSource, setLeaderboardSource] = useState<'bot' | 'web'>('bot');
+
+  const selectTab = (nextTab: BotTabId) => {
+    const prevIdx = BOT_TABS.findIndex((t) => t.id === activeTab);
+    const nextIdx = BOT_TABS.findIndex((t) => t.id === nextTab);
+    setTabSlideDir(nextIdx >= prevIdx ? 1 : -1);
+    setActiveTab(nextTab);
+  };
 
   useEffect(() => {
     if (BOT_TABS.some((t) => t.id === initialTab)) {
@@ -402,21 +412,28 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
       {/* Sticky Sub-Nav with Motion & Cursor Toggles */}
       <div className="sticky top-16 z-30 bg-[#130e20]/95 backdrop-blur-md border-b border-white/10">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8 py-2.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
             {BOT_TABS.map((tab) => {
               const active = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => selectTab(tab.id)}
                   className={`relative px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     active
-                      ? 'text-[#ff87b2] bg-[#ff87b2]/12'
-                      : 'text-[#cfc8de] hover:text-white hover:bg-white/5'
+                      ? 'text-[#ff82b0]'
+                      : 'text-[#b8b0c9] hover:text-white'
                   }`}
                 >
-                  {tab.label}
+                  {active && (
+                    <motion.span
+                      layoutId={reduceMotion ? undefined : 'bot-tab-active-bg'}
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-[#ff82b0]/14 border border-[#ff82b0]/30"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -426,19 +443,19 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
             <button
               type="button"
               onClick={toggleReduceMotion}
-              className="px-2.5 py-1.5 rounded-lg border border-white/12 bg-[#171226] text-[11px] font-bold text-[#cfc8de] hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg border border-white/12 bg-[#14111d] text-[11px] font-bold text-[#cfc8de] hover:text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               title="Toggle animations and parallax"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#ff87b2]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#ff82b0]" />
               Motion: {reduceMotion ? 'Off' : 'On'}
             </button>
             <button
               type="button"
               onClick={toggleCursor}
-              className="px-2.5 py-1.5 rounded-lg border border-white/12 bg-[#171226] text-[11px] font-bold text-[#cfc8de] hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg border border-white/12 bg-[#14111d] text-[11px] font-bold text-[#cfc8de] hover:text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               title="Toggle ambient sakura cursor ring"
             >
-              <MousePointerClick className="w-3.5 h-3.5 text-[#b8a4ff]" />
+              <MousePointerClick className="w-3.5 h-3.5 text-[#b6a4ff]" />
               Ring: {cursorEnabled ? 'On' : 'Off'}
             </button>
           </div>
@@ -446,14 +463,14 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
       </div>
 
       {/* Active Tab Content */}
-      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 pt-10">
+      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 pt-10 overflow-x-clip">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
-            transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
+            initial={reduceMotion ? false : { opacity: 0, x: tabSlideDir * 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, x: tabSlideDir * -18 }}
+            transition={{ duration: 0.26, ease: EDITORIAL_EASE }}
           >
             {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
@@ -1226,88 +1243,133 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
               </div>
             )}
 
-            {/* LEADERBOARD TAB */}
+            {/* LEADERBOARD TAB — Live Discord Bot Standings + Web Cloud Profiles */}
             {activeTab === 'leaderboard' && (
-              <div className="space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                  <div>
-                    <p className="ax-kicker">Global Standings</p>
-                    <h2 className="mt-1.5 font-display text-4xl text-white flex items-center gap-2.5">
-                      <Trophy className="w-7 h-7 text-[#ffd97d]" />
-                      AscendX Leaderboard
-                    </h2>
+              <div className="space-y-8">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+                  <div
+                    role="tablist"
+                    aria-label="Leaderboard data source"
+                    className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#14111d] border border-white/10"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={leaderboardSource === 'bot'}
+                      onClick={() => setLeaderboardSource('bot')}
+                      className={`px-4 py-2 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        leaderboardSource === 'bot'
+                          ? 'bg-[#ff82b0] text-[#120916]'
+                          : 'text-[#b8b0c9] hover:text-white'
+                      }`}
+                    >
+                      Live Discord Bot Standings
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={leaderboardSource === 'web'}
+                      onClick={() => setLeaderboardSource('web')}
+                      className={`px-4 py-2 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        leaderboardSource === 'web'
+                          ? 'bg-[#b6a4ff] text-[#110c21]'
+                          : 'text-[#b8b0c9] hover:text-white'
+                      }`}
+                    >
+                      Web Cloud Profiles ({leaderboard.length})
+                    </button>
                   </div>
-                  <p className="text-xs text-[#a99ec0]">
-                    Linked Discord handles sync automatically via OAuth2.
+                  <p className="text-xs text-[#9a90b0]">
+                    Link your Discord account to highlight your live bot rank automatically.
                   </p>
                 </div>
 
-                <div className="ax-surface rounded-2xl overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-[#130e20] border-b border-white/10 text-[11px] uppercase tracking-wider text-[#a99ec0]">
-                        <tr>
-                          <th className="py-3.5 px-5">#</th>
-                          <th className="py-3.5 px-4">Collector</th>
-                          <th className="py-3.5 px-4">Division</th>
-                          <th className="py-3.5 px-4">Clan</th>
-                          <th className="py-3.5 px-4 text-right">Cards</th>
-                          <th className="py-3.5 px-5 text-right">XP</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/8">
-                        {leaderboard.map((entry, index) => {
-                          const divObj =
-                            DIVISIONS.find((d) => d.name === entry.division) ?? DIVISIONS[0];
-                          return (
-                            <tr
-                              key={entry.uid}
-                              className="hover:bg-white/[0.03] transition-colors"
-                            >
-                              <td className="py-3.5 px-5 font-mono-num font-bold text-[#ff87b2]">
-                                {index === 0 ? (
-                                  <Crown className="w-4 h-4 text-[#ffd97d] inline" />
-                                ) : (
-                                  `#${index + 1}`
-                                )}
-                              </td>
-                              <td className="py-3.5 px-4">
-                                <p className="font-bold text-white">{entry.displayName}</p>
-                                <p className="text-xs text-[#a99ec0]">
-                                  {entry.title}
-                                  {entry.discordUsername ? (
-                                    <span className="font-mono-num text-[#ff87b2] ml-2">
-                                      @{entry.discordUsername}
-                                    </span>
-                                  ) : null}
-                                </p>
-                              </td>
-                              <td className="py-3.5 px-4 font-mono-num text-xs text-[#e6dff2]">
-                                <span className="inline-flex items-center gap-2">
-                                  <img
-                                    src={divObj.badgeImage}
-                                    alt=""
-                                    className="w-6 h-6 object-contain"
-                                  />
-                                  Lv.{entry.level} · {entry.division}
-                                </span>
-                              </td>
-                              <td className="py-3.5 px-4 text-xs text-[#b8a4ff]">
-                                {entry.clanName || '—'}
-                              </td>
-                              <td className="py-3.5 px-4 text-right font-mono-num text-xs text-white">
-                                {entry.cardCount}
-                              </td>
-                              <td className="py-3.5 px-5 text-right font-mono-num font-bold text-[#ffd97d]">
-                                {entry.xp.toLocaleString()}
-                              </td>
+                {leaderboardSource === 'bot' ? (
+                  <LiveBotLeaderboard variant="full" reduceMotion={reduceMotion} />
+                ) : (
+                  <div className="space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                      <div>
+                        <p className="ax-kicker-violet">Cloud Vault Profiles</p>
+                        <h2 className="mt-1.5 font-display text-4xl text-white flex items-center gap-2.5">
+                          <Trophy className="w-7 h-7 text-[#ffd97d]" />
+                          Web Collector Standings
+                        </h2>
+                      </div>
+                      <p className="text-xs text-[#9a90b0]">
+                        Public profiles published from the AscendX Profile Studio.
+                      </p>
+                    </div>
+
+                    <div className="ax-surface rounded-xl overflow-hidden">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-[#100d18] border-b border-white/10 text-[11px] font-semibold text-[#9a90b0]">
+                            <tr>
+                              <th className="py-3.5 px-5">#</th>
+                              <th className="py-3.5 px-4">Collector</th>
+                              <th className="py-3.5 px-4">Division</th>
+                              <th className="py-3.5 px-4">Clan</th>
+                              <th className="py-3.5 px-4 text-right">Cards</th>
+                              <th className="py-3.5 px-5 text-right">XP</th>
                             </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                          </thead>
+                          <tbody className="divide-y divide-white/[0.07]">
+                            {leaderboard.map((entry, index) => {
+                              const divObj =
+                                DIVISIONS.find((d) => d.name === entry.division) ?? DIVISIONS[0];
+                              return (
+                                <tr
+                                  key={entry.uid}
+                                  className="hover:bg-white/[0.025] transition-colors"
+                                >
+                                  <td className="py-3.5 px-5 font-mono-num font-bold text-[#ff82b0]">
+                                    {index === 0 ? (
+                                      <Crown className="w-4 h-4 text-[#ffd97d] inline" />
+                                    ) : (
+                                      `#${index + 1}`
+                                    )}
+                                  </td>
+                                  <td className="py-3.5 px-4">
+                                    <p className="font-bold text-white">{entry.displayName}</p>
+                                    <p className="text-xs text-[#9a90b0]">
+                                      {entry.title}
+                                      {entry.discordUsername ? (
+                                        <span className="font-mono-num text-[#ff82b0] ml-2">
+                                          @{entry.discordUsername}
+                                        </span>
+                                      ) : null}
+                                    </p>
+                                  </td>
+                                  <td className="py-3.5 px-4 font-mono-num text-xs text-[#e6dff2]">
+                                    <span className="inline-flex items-center gap-2">
+                                      <img
+                                        src={divObj.badgeImage}
+                                        alt=""
+                                        loading="lazy"
+                                        className="w-5 h-5 object-contain"
+                                      />
+                                      Lv.{entry.level} · {entry.division}
+                                    </span>
+                                  </td>
+                                  <td className="py-3.5 px-4 text-xs text-[#b6a4ff]">
+                                    {entry.clanName || '—'}
+                                  </td>
+                                  <td className="py-3.5 px-4 text-right font-mono-num text-xs text-white">
+                                    {entry.cardCount}
+                                  </td>
+                                  <td className="py-3.5 px-5 text-right font-mono-num font-bold text-[#ffd97d]">
+                                    {entry.xp.toLocaleString()}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
 

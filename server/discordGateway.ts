@@ -191,6 +191,17 @@ export function getGatewayBotStatus(): GatewayBotStatus {
   };
 }
 
+export function getLiveGatewayGuilds(): Array<{ id: string; name: string; memberCount: number }> {
+  if (!activeClient?.isReady()) return [];
+  return Array.from(activeClient.guilds.cache.values())
+    .map((g) => ({
+      id: g.id,
+      name: g.name,
+      memberCount: typeof g.memberCount === 'number' ? g.memberCount : 0,
+    }))
+    .sort((a, b) => b.memberCount - a.memberCount || a.name.localeCompare(b.name));
+}
+
 function serializeGatewayOptions(rawOptions: readonly CommandInteractionOption[]): {
   options: DiscordInteractionOption[];
   resolvedUsers: Record<string, DiscordUserRef>;

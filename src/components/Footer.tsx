@@ -12,8 +12,8 @@ export function Footer({ onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="mt-20 border-t border-white/10 bg-[#0c0914]">
-      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+    <footer className="mt-24 border-t border-white/10 bg-[#09070e]">
+      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
         <div className="space-y-3 md:col-span-1">
           <div className="inline-flex items-center gap-2.5 text-white">
             <img
@@ -21,13 +21,14 @@ export function Footer({ onNavigate }: FooterProps) {
               alt=""
               width={24}
               height={24}
+              loading="lazy"
               className="w-6 h-6 object-contain"
             />
             <span className="font-display text-2xl tracking-tight">
-              ASCEND<span className="text-[#ff87b2]">X</span>
+              ASCEND<span className="text-[#ff82b0]">X</span>
             </span>
           </div>
-          <p className="text-xs text-[#a99ec0] leading-relaxed">
+          <p className="text-xs text-[#9a90b0] leading-relaxed">
             Rise Above. An independent ecosystem of Discord RPG tooling, Minecraft Java Edition
             client utilities, and cloud-linked player profiles.
           </p>

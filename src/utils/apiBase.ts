@@ -1,4 +1,5 @@
-export const DEFAULT_BACKEND_ORIGIN = 'https://ascendx-149687379614.asia-south1.run.app';
+export const DEFAULT_BACKEND_ORIGIN =
+  'https://ais-pre-r45jvllupkjno3clfkboac-1001763217616.asia-northeast1.run.app';
 
 export function getApiBaseUrl(): string {
   const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();

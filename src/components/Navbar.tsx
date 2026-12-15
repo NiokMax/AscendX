@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Menu, User as UserIcon, X } from 'lucide-react';
 import { useAscendX } from '../context/AscendXContext';
 import { MEDIA_ASSETS } from '../data/ascendxData';
+import { EDITORIAL_EASE } from './MotionPrimitives';
 
 export type PageRoute =
   | 'home'
@@ -33,7 +34,15 @@ const PRIMARY_LINKS: { page: PageRoute; label: string }[] = [
 
 export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { user, authBusy, account, signInWithGoogle, reduceMotion } = useAscendX();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleNav = (page: PageRoute) => {
     onNavigate(page);
@@ -42,26 +51,34 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#100d19]/90 backdrop-blur-md border-b border-white/10">
+    <header
+      className={`sticky top-0 z-40 transition-colors duration-200 border-b ${
+        scrolled
+          ? 'bg-[#0c0a12]/92 backdrop-blur-md border-white/10'
+          : 'bg-[#0c0a12]/65 backdrop-blur-sm border-transparent'
+      }`}
+    >
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Single clean wordmark */}
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="inline-flex items-center gap-2.5 text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff87b2] rounded-md group"
+          className="inline-flex items-center gap-2.5 text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff82b0] rounded-md group"
           aria-label="AscendX Home"
         >
           <img
             src={MEDIA_ASSETS.logo}
             alt=""
-            width={28}
-            height={28}
-            className="w-7 h-7 object-contain transition-transform duration-300 group-hover:scale-105"
+            width={26}
+            height={26}
+            className="w-6.5 h-6.5 object-contain transition-transform duration-200 group-hover:scale-105"
           />
           <span className="font-display text-2xl tracking-tight leading-none">
-            ASCEND<span className="text-[#ff87b2]">X</span>
+            ASCEND<span className="text-[#ff82b0]">X</span>
           </span>
         </button>
 
+        {/* Zone 2: 5 clean single-line text links */}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
           {PRIMARY_LINKS.map((item) => {
             const active = currentPage === item.page;
@@ -71,15 +88,15 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
                 type="button"
                 onClick={() => handleNav(item.page)}
                 className={`relative text-sm font-semibold whitespace-nowrap shrink-0 py-1.5 transition-colors cursor-pointer ${
-                  active ? 'text-[#ff87b2]' : 'text-[#d4cfe1] hover:text-white'
+                  active ? 'text-white' : 'text-[#b8b0c9] hover:text-white'
                 }`}
               >
                 {item.label}
                 {active && (
                   <motion.span
                     layoutId={reduceMotion ? undefined : 'ax-nav-underline'}
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-[#ff87b2] rounded-full shadow-[0_0_8px_rgba(255,135,178,0.65)]"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-[#ff82b0] rounded-full"
                   />
                 )}
               </button>
@@ -87,16 +104,17 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
           })}
         </nav>
 
+        {/* Zone 3: Single primary action */}
         <div className="flex items-center gap-3 shrink-0">
           {user ? (
             <button
               type="button"
               onClick={() => handleNav('account')}
-              className="ax-btn-outline px-4 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+              className="ax-btn-outline px-3.5 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <UserIcon className="w-4 h-4 text-[#ff87b2]" />
-              <span className="max-w-[120px] truncate">{account.displayName}</span>
-              <span className="font-mono-num text-[#ff87b2]">Lv.{account.level}</span>
+              <UserIcon className="w-4 h-4 text-[#ff82b0]" />
+              <span className="max-w-[110px] truncate">{account.displayName}</span>
+              <span className="font-mono-num text-[#ff82b0]">Lv.{account.level}</span>
             </button>
           ) : (
             <button
@@ -114,37 +132,46 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden p-2 rounded-lg border border-white/15 text-white hover:border-[#ff87b2] cursor-pointer"
+            className="md:hidden p-2 rounded-lg border border-white/15 text-white hover:border-[#ff82b0] cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {mobileOpen && (
-        <div className="md:hidden border-t border-white/10 bg-[#141020] px-5 py-4 space-y-2">
-          {[
-            { page: 'home' as PageRoute, label: 'Home' },
-            ...PRIMARY_LINKS,
-            { page: 'changelog' as PageRoute, label: 'Changelog' },
-            { page: 'support' as PageRoute, label: 'Support & Tickets' },
-            { page: 'account' as PageRoute, label: user ? 'My Account' : 'Guest Vault' },
-          ].map((item) => (
-            <button
-              key={item.page}
-              type="button"
-              onClick={() => handleNav(item.page)}
-              className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold cursor-pointer ${
-                currentPage === item.page
-                  ? 'bg-[#ff87b2]/15 text-[#ff87b2]'
-                  : 'text-[#d4cfe1] hover:bg-white/5 hover:text-white'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Smooth slide-down mobile drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+            className="md:hidden border-t border-white/10 bg-[#110e1a] px-5 py-4 space-y-1.5"
+          >
+            {[
+              { page: 'home' as PageRoute, label: 'Home' },
+              ...PRIMARY_LINKS,
+              { page: 'changelog' as PageRoute, label: 'Changelog' },
+              { page: 'support' as PageRoute, label: 'Support & Tickets' },
+              { page: 'account' as PageRoute, label: user ? 'My Account' : 'Guest Vault' },
+            ].map((item) => (
+              <button
+                key={item.page}
+                type="button"
+                onClick={() => handleNav(item.page)}
+                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
+                  currentPage === item.page
+                    ? 'bg-[#ff82b0]/14 text-[#ff82b0]'
+                    : 'text-[#d4cfe1] hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
