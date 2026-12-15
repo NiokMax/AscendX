@@ -26,8 +26,10 @@ import {
   getLeaderboardSnapshot,
   getOrCreateGuildConfig,
   recordPlayerGuildMembership,
+  resetAllProgressForSeason,
   resetBotStoreForTests,
 } from './botStore.ts';
+import { isOwnerEmail, verifyFirebaseIdToken } from './ownerAuth.ts';
 import { SHOP_COSMETICS } from '../src/data/ascendxData.ts';
 import {
   consumeOAuthStateDetailed,
@@ -1636,5 +1638,205 @@ test('Cross-origin OAuth enforces strict allowlist, single-use state, and target
   assert.ok(html.includes(nonceHash));
   assert.ok(!html.includes("'*'") && !html.includes('"*"'));
   assert.ok(!html.includes('access_token'));
+});
+
+test('Level-up announcements never repeat the same level and format cleanly without double mentions', () => {
+  resetBotStoreForTests();
+  const guildId = 'guild-anti-spam';
+  getOrCreateGuildConfig(guildId);
+  const t0 = 1_700_100_000_000;
+
+  // Prime player right below Lv.2
+  const init = awardMessageXp({
+    userId: 'spam-u1',
+    username: 'AntiSpam',
+    displayName: 'AntiSpam',
+    guildId,
+    channelId: 'general',
+    now: t0,
+    rng: () => 0.5,
+  });
+  assert.equal(init.awarded, true);
+  assert.equal(init.leveledUp, false);
+
+  const player = getBotState().players['spam-u1'];
+  player.xp = 490;
+  player.level = 1;
+
+  // First time reaching Lv.2 announces once with structured fields and no duplicate <@id> in embed body
+  const firstLv2 = awardMessageXp({
+    userId: 'spam-u1',
+    username: 'AntiSpam',
+    displayName: 'AntiSpam',
+    guildId,
+    channelId: 'general',
+    now: t0 + MESSAGE_XP_COOLDOWN_MS + 1_000,
+    rng: () => 0.5,
+  });
+  assert.equal(firstLv2.leveledUp, true);
+  assert.equal(firstLv2.newLevel, 2);
+  assert.equal(firstLv2.shouldAnnounceLevelUp, true);
+  assert.equal(firstLv2.announcementPing, '<@spam-u1>');
+  assert.ok(firstLv2.announcementEmbed);
+  assert.ok(!firstLv2.announcementEmbed!.description.includes('<@spam-u1>'), 'Embed body must not duplicate the ping mention');
+  assert.equal(firstLv2.announcementEmbed!.fields?.length, 3);
+  assert.equal(player.lastAnnouncedLevel, 2);
+
+  // Even if XP is somehow replayed back to 490 and crosses Lv.2 again, it MUST NOT re-announce Lv.2
+  player.xp = 490;
+  player.level = 1;
+  const replayLv2 = awardMessageXp({
+    userId: 'spam-u1',
+    username: 'AntiSpam',
+    displayName: 'AntiSpam',
+    guildId,
+    channelId: 'general',
+    now: t0 + MESSAGE_XP_COOLDOWN_MS * 3,
+    rng: () => 0.5,
+  });
+  assert.equal(replayLv2.leveledUp, true);
+  assert.equal(replayLv2.newLevel, 2);
+  assert.equal(replayLv2.shouldAnnounceLevelUp, false, 'Same level must never be announced twice');
+});
+
+function signTestJwt(
+  header: Record<string, unknown>,
+  payload: Record<string, unknown>,
+  privateKey: crypto.KeyObject,
+): string {
+  const b64url = (obj: Record<string, unknown>) =>
+    Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url');
+  const h = b64url(header);
+  const p = b64url(payload);
+  const signer = crypto.createSign('RSA-SHA256');
+  signer.update(`${h}.${p}`);
+  signer.end();
+  const sig = signer.sign(privateKey).toString('base64url');
+  return `${h}.${p}.${sig}`;
+}
+
+test('ownerAuth verifies RS256 Firebase ID tokens strictly and enforces owner email allowlist', async () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const { privateKey: wrongKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const pubPem = publicKey.export({ format: 'pem', type: 'spki' }).toString();
+  const kid = 'test-kid-1';
+  const certs = { [kid]: pubPem };
+  const nowSec = Math.floor(Date.now() / 1000);
+  const projectId = 'atomic-student-05zxv';
+
+  // Valid token passes
+  const validToken = signTestJwt(
+    { alg: 'RS256', kid },
+    {
+      aud: projectId,
+      iss: `https://securetoken.google.com/${projectId}`,
+      sub: 'owner-uid-1',
+      email: 'thekinggodoflord@gmail.com',
+      email_verified: true,
+      iat: nowSec - 10,
+      auth_time: nowSec - 10,
+      exp: nowSec + 3600,
+    },
+    privateKey,
+  );
+  const verified = await verifyFirebaseIdToken(validToken, certs);
+  assert.ok(verified);
+  assert.equal(verified?.uid, 'owner-uid-1');
+  assert.equal(verified?.email, 'thekinggodoflord@gmail.com');
+  assert.equal(verified?.emailVerified, true);
+
+  // Wrong RSA key rejected
+  const forgedToken = signTestJwt(
+    { alg: 'RS256', kid },
+    {
+      aud: projectId,
+      iss: `https://securetoken.google.com/${projectId}`,
+      sub: 'attacker',
+      email: 'thekinggodoflord@gmail.com',
+      email_verified: true,
+      iat: nowSec - 10,
+      auth_time: nowSec - 10,
+      exp: nowSec + 3600,
+    },
+    wrongKey,
+  );
+  assert.equal(await verifyFirebaseIdToken(forgedToken, certs), null);
+
+  // Expired token rejected
+  const expiredToken = signTestJwt(
+    { alg: 'RS256', kid },
+    {
+      aud: projectId,
+      iss: `https://securetoken.google.com/${projectId}`,
+      sub: 'owner-uid-1',
+      email: 'thekinggodoflord@gmail.com',
+      email_verified: true,
+      iat: nowSec - 7200,
+      auth_time: nowSec - 7200,
+      exp: nowSec - 120,
+    },
+    privateKey,
+  );
+  assert.equal(await verifyFirebaseIdToken(expiredToken, certs), null);
+
+  // Wrong audience rejected
+  const wrongAudToken = signTestJwt(
+    { alg: 'RS256', kid },
+    {
+      aud: 'other-project',
+      iss: `https://securetoken.google.com/${projectId}`,
+      sub: 'owner-uid-1',
+      email: 'thekinggodoflord@gmail.com',
+      email_verified: true,
+      iat: nowSec - 10,
+      auth_time: nowSec - 10,
+      exp: nowSec + 3600,
+    },
+    privateKey,
+  );
+  assert.equal(await verifyFirebaseIdToken(wrongAudToken, certs), null);
+
+  // alg=none rejected
+  const algNoneToken = signTestJwt(
+    { alg: 'none', kid },
+    {
+      aud: projectId,
+      iss: `https://securetoken.google.com/${projectId}`,
+      sub: 'owner-uid-1',
+      email: 'thekinggodoflord@gmail.com',
+      email_verified: true,
+      iat: nowSec - 10,
+      auth_time: nowSec - 10,
+      exp: nowSec + 3600,
+    },
+    privateKey,
+  );
+  assert.equal(await verifyFirebaseIdToken(algNoneToken, certs), null);
+
+  // Owner email allowlist check
+  assert.equal(isOwnerEmail('THEKINGGODOFLORD@GMAIL.COM'), true);
+  assert.equal(isOwnerEmail('bikashmayur@gmail.com'), true);
+  assert.equal(isOwnerEmail('random-visitor@example.com'), false);
+  assert.equal(isOwnerEmail(''), false);
+});
+
+test('resetAllProgressForSeason wipes players and clans while preserving server configs', () => {
+  resetBotStoreForTests();
+  const guild = getOrCreateGuildConfig('guild-keep-1');
+  guild.prefix = '!';
+  guild.xpMultiplier = 2;
+
+  const user = { id: 'reset-u1', username: 'SeasonTester', global_name: 'SeasonTester' };
+  handleDiscordInteraction({ type: 2, guild_id: 'guild-keep-1', data: { name: 'daily' }, user }, 'https://ascendx.app');
+  assert.equal(Object.keys(getBotState().players).length, 1);
+
+  const summary = resetAllProgressForSeason(1, 'Season 1 — The Awakening');
+  assert.equal(summary.clearedPlayers, 1);
+  assert.equal(Object.keys(getBotState().players).length, 0);
+  assert.equal(Object.keys(getBotState().clans).length, 0);
+  assert.equal(getBotState().season.number, 1);
+  assert.equal(getBotState().season.name, 'Season 1 — The Awakening');
+  assert.equal(getBotState().guilds['guild-keep-1']?.prefix, '!');
+  assert.equal(getBotState().guilds['guild-keep-1']?.xpMultiplier, 2);
 });
 

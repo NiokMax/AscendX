@@ -301,7 +301,7 @@ export function HomePage({ onNavigate, onOpenBotTab }: HomePageProps) {
                 onClick={() => onOpenBotTab('connect')}
                 className="text-xs font-bold text-[#cbc3db] hover:text-white transition-colors cursor-pointer"
               >
-                Bot Host &amp; Sandbox →
+                Discord Link &amp; Sandbox →
               </button>
             </div>
           </SlideReveal>
@@ -492,10 +492,10 @@ export function HomePage({ onNavigate, onOpenBotTab }: HomePageProps) {
               },
               {
                 num: '04',
-                title: 'Verified Discord Bot Host',
-                body: 'Live Gateway runner paired with Ed25519 signature verification and read-only Discord OAuth2 account binding.',
+                title: 'Discord Account Link & Sandbox',
+                body: 'Connect your Discord identity with read-only OAuth2 to sync your card vault, Profile Studio, and leaderboard.',
                 action: () => onOpenBotTab('connect'),
-                cta: 'Open Bot Host',
+                cta: 'Link Discord',
               },
             ].map((item, idx) => (
               <SlideReveal

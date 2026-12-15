@@ -1127,7 +1127,7 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
   },
   {
     name: 'season',
-    description: 'View current Season 5 — The Moon Court milestones and global totals',
+    description: 'View current Season 1 — The Awakening milestones and global totals',
   },
   {
     name: 'passport',
@@ -1570,6 +1570,31 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
         ],
       },
       { name: 'guilds', description: 'Inspect persisted per-guild configurations', type: 1 },
+      {
+        name: 'reset_season',
+        description: 'Reset all players, clans, and raids and start a fresh season (Owners Only)',
+        type: 1,
+        options: [
+          {
+            name: 'confirm',
+            description: 'Type RESET to confirm wiping all player progress',
+            type: 3,
+            required: true,
+          },
+          {
+            name: 'season_number',
+            description: 'Season number to start (default: 1)',
+            type: 4,
+            required: false,
+          },
+          {
+            name: 'season_name',
+            description: 'Optional custom season title (e.g. Season 1 — The Awakening)',
+            type: 3,
+            required: false,
+          },
+        ],
+      },
     ],
   },
   // === Phase 4: Ascension, Social, Economy & Utilities/Privacy ===
@@ -1607,7 +1632,7 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
   {
     name: 'halloffame',
     description: 'View the all-time AscendX Hall of Fame legends',
-    options: [{ name: 'history', description: 'Inspect Season 5 Hall of Fame record holders', type: 1 }],
+    options: [{ name: 'history', description: 'Inspect Season 1 Hall of Fame record holders', type: 1 }],
   },
   {
     name: 'activity',
@@ -1806,7 +1831,7 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
           { name: 'Level Roles', value: 'levelroles' },
           { name: 'Custom Commands', value: 'customcommands' },
           { name: 'Rewards & Stipends', value: 'rewards' },
-          { name: 'Season 5 Moon Court', value: 'season' },
+          { name: 'Season 1 — The Awakening', value: 'season' },
           { name: '7 Faction Collections', value: 'collection' },
           { name: 'Profiles & Showcases', value: 'profile' },
           { name: 'Website & Client', value: 'website' },

@@ -356,7 +356,7 @@ export function AccountPage({
                   onClick={() => onOpenBotTab('connect')}
                   className="ax-btn-violet px-4 py-2 rounded-lg text-xs cursor-pointer"
                 >
-                  Open Bot Host &amp; Sandbox
+                  Open Discord Link &amp; Sandbox
                 </button>
                 <button
                   type="button"

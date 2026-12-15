@@ -4,6 +4,7 @@ import path from 'node:path';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import {
+  DEFAULT_BACKEND_URL,
   SESSION_COOKIE_NAME,
   STATE_COOKIE_NAME,
   consumeOAuthStateDetailed,
@@ -25,17 +26,25 @@ import {
   type DiscordInteractionPayload,
 } from './server/discordBot.ts';
 import {
+  getCpuBoostToken,
   getGatewayBotStatus,
   getLiveGatewayGuilds,
   parseDiscordBotToken,
   startDiscordGatewayBot,
+  stopDiscordGatewayBot,
 } from './server/discordGateway.ts';
 import {
+  adjustCoins,
+  flushBotStateSave,
   getBotState,
   getLeaderboardSnapshot,
+  getOrCreatePlayer,
+  resetAllProgressForSeason,
   type LeaderboardMetric,
   type LeaderboardScope,
 } from './server/botStore.ts';
+import { getConfiguredOwnerIds } from './server/botPermissions.ts';
+import { getConfiguredOwnerEmails, resolveOwnerIdentity } from './server/ownerAuth.ts';
 
 const DISCORD_AUTHORIZE_URL = 'https://discord.com/api/oauth2/authorize';
 const DISCORD_TOKEN_URL = 'https://discord.com/api/oauth2/token';
@@ -102,7 +111,7 @@ app.use('/api', (req, res, next) => {
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   }
   if (req.method === 'OPTIONS') {
     res.status(204).end();
@@ -116,8 +125,7 @@ app.get('/api/auth/url', (req, res) => {
   const clientSecret = process.env['DISCORD_CLIENT_SECRET']?.trim();
   if (!clientId || !clientSecret) {
     res.status(400).json({
-      error:
-        'Discord OAuth is not configured yet. Add DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET in Settings > Secrets.',
+      error: 'Discord linking is currently unavailable. Please try again later.',
     });
     return;
   }
@@ -266,33 +274,60 @@ app.get(['/auth/callback', '/auth/callback/'], async (req, res) => {
   }
 });
 
-app.get('/api/auth/status', (req, res) => {
+app.get('/api/auth/status', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
   const session = getSession(sid);
+  const owner = await resolveOwnerIdentity(req);
   const appUrl = getAppUrl();
+  const fullGateway = getGatewayBotStatus();
+
+  const publicGateway = {
+    status: fullGateway.status === 'error' ? 'connecting' : fullGateway.status,
+    botTag: fullGateway.botTag,
+    botId: null,
+    guildCount: fullGateway.guildCount,
+    pingMs: fullGateway.pingMs,
+    prefix: fullGateway.prefix,
+    messageContentEnabled: true,
+    syncedCommandCount: fullGateway.syncedCommandCount,
+    lastError: null,
+    connectedAt: fullGateway.connectedAt,
+  };
 
   res.json({
     connected: Boolean(session),
     user: session ? session.user : null,
+    isOwner: owner.isOwner,
+    ownerLabel: owner.isOwner ? owner.label : null,
     oauthConfigured: Boolean(
       process.env['DISCORD_CLIENT_ID']?.trim() && process.env['DISCORD_CLIENT_SECRET']?.trim(),
     ),
-    botConfigured: Boolean(process.env['DISCORD_PUBLIC_KEY']?.trim()),
-    canRegisterCommands: Boolean(
-      (process.env['DISCORD_APPLICATION_ID']?.trim() ||
-        process.env['DISCORD_CLIENT_ID']?.trim()) &&
-        parseDiscordBotToken(process.env['DISCORD_BOT_TOKEN']).token,
-    ),
-    redirectUri: getRedirectUri('/auth/callback'),
-    interactionsUrl: `${appUrl}/api/discord/interactions`,
+    botConfigured: owner.isOwner ? Boolean(process.env['DISCORD_PUBLIC_KEY']?.trim()) : false,
+    canRegisterCommands: owner.isOwner
+      ? Boolean(
+          (process.env['DISCORD_APPLICATION_ID']?.trim() ||
+            process.env['DISCORD_CLIENT_ID']?.trim()) &&
+            parseDiscordBotToken(process.env['DISCORD_BOT_TOKEN']).token,
+        )
+      : false,
+    redirectUri: owner.isOwner ? getRedirectUri('/auth/callback') : '',
+    interactionsUrl: owner.isOwner ? `${appUrl}/api/discord/interactions` : '',
     commandCount: ASCENDX_SLASH_COMMANDS.length,
-    gateway: getGatewayBotStatus(),
+    revision: owner.isOwner ? (process.env['K_REVISION'] || null) : null,
+    gateway: owner.isOwner ? fullGateway : publicGateway,
   });
 });
 
 app.post('/api/discord/bot/start', async (req, res) => {
   if (!isAllowedRequestOrigin(req.headers.origin)) {
     res.status(403).json({ error: 'Forbidden origin' });
+    return;
+  }
+
+  const owner = await resolveOwnerIdentity(req);
+  if (!owner.isOwner) {
+    res.status(403).json({ ok: false, error: 'Owner authorization required.' });
     return;
   }
 
@@ -334,10 +369,9 @@ app.post('/api/discord/register-commands', async (req, res) => {
     return;
   }
 
-  const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
-  const session = getSession(sid);
-  if (!session) {
-    res.status(401).json({ error: 'Link your Discord account first before registering commands.' });
+  const owner = await resolveOwnerIdentity(req);
+  if (!owner.isOwner) {
+    res.status(403).json({ error: 'Owner authorization required to sync slash commands.' });
     return;
   }
 
@@ -575,6 +609,7 @@ app.get('/api/bot/leaderboard', (req, res) => {
       totalClans: Object.keys(botState.clans).length,
       totalCardsCollected,
       totalXpPool,
+      season: botState.season,
       activeRaid: {
         tier: botState.raid.tier,
         bossName: botState.raid.bossName,
@@ -586,6 +621,225 @@ app.get('/api/bot/leaderboard', (req, res) => {
       },
     },
     updatedAt: new Date().toISOString(),
+  });
+});
+
+app.get('/api/admin/overview', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const owner = await resolveOwnerIdentity(req);
+  if (!owner.isOwner) {
+    res.status(403).json({ error: 'Owner authorization required.' });
+    return;
+  }
+
+  const botState = getBotState();
+  const gateway = getGatewayBotStatus();
+  const liveGuilds = getLiveGatewayGuilds();
+  const appUrl = getAppUrl();
+
+  const guildRows = new Map<
+    string,
+    {
+      id: string;
+      name: string;
+      prefix: string;
+      xpMultiplier: number;
+      memberCount: number;
+      playerCount: number;
+      levelupEnabled: boolean;
+    }
+  >();
+
+  for (const g of liveGuilds) {
+    const cfg = botState.guilds[g.id];
+    guildRows.set(g.id, {
+      id: g.id,
+      name: g.name || cfg?.guildName || `Server ${g.id.slice(-4)}`,
+      prefix: cfg?.prefix || 'ax<',
+      xpMultiplier: cfg?.xpMultiplier ?? 1,
+      memberCount: g.memberCount,
+      playerCount: 0,
+      levelupEnabled: cfg?.levelup?.enabled ?? true,
+    });
+  }
+
+  for (const [gid, cfg] of Object.entries(botState.guilds)) {
+    if (!guildRows.has(gid)) {
+      guildRows.set(gid, {
+        id: gid,
+        name: cfg.guildName || `Server ${gid.slice(-4)}`,
+        prefix: cfg.prefix || 'ax<',
+        xpMultiplier: cfg.xpMultiplier ?? 1,
+        memberCount: 0,
+        playerCount: 0,
+        levelupEnabled: cfg.levelup?.enabled ?? true,
+      });
+    }
+  }
+
+  const allPlayers = Object.values(botState.players);
+  for (const p of allPlayers) {
+    const gids = new Set<string>([...(p.guildIds ?? []), ...Object.keys(p.guildXp ?? {})]);
+    for (const gid of gids) {
+      const row = guildRows.get(gid);
+      if (row) row.playerCount += 1;
+    }
+  }
+
+  const players = [...allPlayers]
+    .sort((a, b) => b.xp - a.xp || b.acBalance - a.acBalance)
+    .slice(0, 30)
+    .map((p) => ({
+      id: p.id,
+      username: p.username,
+      displayName: p.displayName,
+      level: p.level,
+      division: p.division,
+      xp: p.xp,
+      acBalance: p.acBalance,
+      cardCount: p.cards.length,
+    }));
+
+  res.json({
+    owner: {
+      label: owner.label,
+      via: owner.via,
+    },
+    endpoints: {
+      interactionsUrl: `${appUrl}/api/discord/interactions`,
+      redirectUri: getRedirectUri('/auth/callback'),
+      publicSiteUrl: getPublicSiteUrl(),
+    },
+    config: {
+      oauthConfigured: Boolean(
+        process.env['DISCORD_CLIENT_ID']?.trim() && process.env['DISCORD_CLIENT_SECRET']?.trim(),
+      ),
+      botConfigured: Boolean(process.env['DISCORD_PUBLIC_KEY']?.trim()),
+      canRegisterCommands: Boolean(
+        (process.env['DISCORD_APPLICATION_ID']?.trim() ||
+          process.env['DISCORD_CLIENT_ID']?.trim()) &&
+          parseDiscordBotToken(process.env['DISCORD_BOT_TOKEN']).token,
+      ),
+      configuredDiscordOwners: getConfiguredOwnerIds().length,
+      configuredOwnerEmails: getConfiguredOwnerEmails().length,
+      commandCount: ASCENDX_SLASH_COMMANDS.length,
+    },
+    gateway,
+    season: botState.season,
+    raid: {
+      tier: botState.raid.tier,
+      bossName: botState.raid.bossName,
+      bossTitle: botState.raid.bossTitle,
+      currentHp: botState.raid.currentHp,
+      maxHp: botState.raid.maxHp,
+      defeatedCount: botState.raid.defeatedCount,
+    },
+    totals: {
+      players: allPlayers.length,
+      clans: Object.keys(botState.clans).length,
+      guilds: guildRows.size,
+      trades: Object.keys(botState.trades).length,
+      giveaways: Object.keys(botState.giveaways).length,
+    },
+    guilds: Array.from(guildRows.values()),
+    players,
+  });
+});
+
+app.post('/api/admin/reset-season', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!isAllowedRequestOrigin(req.headers.origin)) {
+    res.status(403).json({ error: 'Forbidden origin' });
+    return;
+  }
+  const owner = await resolveOwnerIdentity(req);
+  if (!owner.isOwner) {
+    res.status(403).json({ error: 'Owner authorization required.' });
+    return;
+  }
+
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+  const confirm = typeof body['confirm'] === 'string' ? body['confirm'].trim().toUpperCase() : '';
+  if (confirm !== 'RESET') {
+    res.status(400).json({ error: 'Type RESET to confirm wiping all player progress.' });
+    return;
+  }
+
+  const rawSeasonNum = Number(body['seasonNumber'] ?? 1);
+  const seasonNumber =
+    Number.isFinite(rawSeasonNum) && rawSeasonNum >= 1 && rawSeasonNum <= 99
+      ? Math.round(rawSeasonNum)
+      : 1;
+  const rawSeasonName =
+    typeof body['seasonName'] === 'string' ? body['seasonName'].trim().slice(0, 64) : undefined;
+
+  const result = resetAllProgressForSeason(seasonNumber, rawSeasonName);
+  res.json({
+    ok: true,
+    clearedPlayers: result.clearedPlayers,
+    clearedClans: result.clearedClans,
+    season: result.season,
+  });
+});
+
+app.post('/api/admin/grant-ac', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!isAllowedRequestOrigin(req.headers.origin)) {
+    res.status(403).json({ error: 'Forbidden origin' });
+    return;
+  }
+  const owner = await resolveOwnerIdentity(req);
+  if (!owner.isOwner) {
+    res.status(403).json({ error: 'Owner authorization required.' });
+    return;
+  }
+
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+  const userId = typeof body['userId'] === 'string' ? body['userId'].trim() : '';
+  const amount = Math.round(Number(body['amount'] ?? 0));
+
+  if (!/^\d{15,22}$/.test(userId)) {
+    res.status(400).json({ error: 'Provide a valid Discord user ID (15–22 digits).' });
+    return;
+  }
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1_000_000) {
+    res.status(400).json({ error: 'Amount must be between 1 and 1,000,000 AC.' });
+    return;
+  }
+
+  const botState = getBotState();
+  const existing = botState.players[userId];
+  const target = existing
+    ? existing
+    : getOrCreatePlayer(userId, `User-${userId.slice(-4)}`, `User-${userId.slice(-4)}`).player;
+
+  adjustCoins(target, amount, `Owner Web Grant by ${owner.label || 'Owner'}`);
+  flushBotStateSave();
+
+  res.json({
+    ok: true,
+    player: {
+      id: target.id,
+      displayName: target.displayName,
+      acBalance: target.acBalance,
+    },
+  });
+});
+
+app.get('/api/internal/cpu-boost', (req, res) => {
+  const incoming = String(req.headers['x-ascendx-boost'] || '');
+  const expected = getCpuBoostToken();
+  const incBuf = Buffer.from(incoming, 'utf8');
+  const expBuf = Buffer.from(expected, 'utf8');
+  if (incBuf.length !== expBuf.length || !crypto.timingSafeEqual(incBuf, expBuf)) {
+    res.status(404).end();
+    return;
+  }
+  const timer = setTimeout(() => {
+    if (!res.writableEnded) res.status(204).end();
+  }, 4_000);
+  req.on('close', () => {
+    clearTimeout(timer);
   });
 });
 
@@ -608,10 +862,64 @@ async function startServer() {
 
   app.listen(port, '0.0.0.0', () => {
     console.log(`AscendX server listening on http://0.0.0.0:${port}`);
-    if (parseDiscordBotToken(process.env['DISCORD_BOT_TOKEN']).rawPresent) {
-      void startDiscordGatewayBot();
+    if (!parseDiscordBotToken(process.env['DISCORD_BOT_TOKEN']).rawPresent) {
+      return;
     }
+
+    const isDevPreview =
+      process.env['NODE_ENV'] !== 'production' ||
+      Boolean(process.env['K_SERVICE']?.startsWith('ais-dev-'));
+
+    if (!isDevPreview || process.env['FORCE_DEV_GATEWAY_BOT'] === 'true') {
+      void startDiscordGatewayBot();
+      return;
+    }
+
+    // In dev preview, avoid launching a second competing Gateway bot if the published Cloud Run bot is already online
+    void (async () => {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3_000);
+        const res = await fetch(`${DEFAULT_BACKEND_URL}/api/auth/status`, {
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = (await res.json()) as { gateway?: { status?: string; botTag?: string } };
+          if (data.gateway?.status === 'online') {
+            console.log(
+              `AscendX dev preview skipped duplicate Gateway login because published bot (${data.gateway.botTag || 'AscendX'}) is already online.`,
+            );
+            return;
+          }
+        }
+      } catch {
+        // Published backend unreachable — fall back to starting local dev Gateway bot
+      }
+      void startDiscordGatewayBot();
+    })();
   });
 }
+
+let shuttingDown = false;
+async function handleGracefulShutdown(signal: string): Promise<void> {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`AscendX received ${signal}; disconnecting Discord Gateway and flushing state...`);
+  try {
+    flushBotStateSave();
+    await stopDiscordGatewayBot();
+  } catch {
+    // ignore cleanup errors
+  }
+  process.exit(0);
+}
+
+process.on('SIGTERM', () => {
+  void handleGracefulShutdown('SIGTERM');
+});
+process.on('SIGINT', () => {
+  void handleGracefulShutdown('SIGINT');
+});
 
 startServer();

@@ -13,6 +13,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { CARDS, DIVISIONS, MEDIA_ASSETS } from '../data/ascendxData';
+import { CURRENT_SEASON_NAME, CURRENT_SEASON_SHORT } from '../data/seasonConfig';
 import { buildApiUrl } from '../utils/apiBase';
 import { CountUpNumber, EDITORIAL_EASE } from './MotionPrimitives';
 
@@ -72,6 +73,12 @@ export interface BotLeaderboardResponse {
     totalClans: number;
     totalCardsCollected: number;
     totalXpPool: number;
+    season?: {
+      number: number;
+      name: string;
+      epoch: string;
+      startedAt: string;
+    };
     activeRaid: {
       tier: number;
       bossName: string;
@@ -220,7 +227,9 @@ export function LiveBotLeaderboard({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#a99ec0]">
-            <span className="ax-kicker">Live Discord Bot Standings</span>
+            <span className="ax-kicker">
+              {botStats?.season ? `Season ${botStats.season.number}` : CURRENT_SEASON_SHORT} · Live Bot Standings
+            </span>
             <span aria-hidden="true" className="text-white/20">·</span>
             <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] text-[#d4cfe1]">
               {botStats?.botOnline ? (
@@ -480,9 +489,12 @@ export function LiveBotLeaderboard({
               ) : filteredEntries.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-12 px-5 text-center text-sm text-[#9a90b0]">
-                    No standings matched in this view yet. Run{' '}
+                    <span className="text-white font-semibold">
+                      {botStats?.season?.name || CURRENT_SEASON_NAME}
+                    </span>{' '}
+                    is live with a fresh ladder! Run{' '}
                     <code className="font-mono-num text-[#ff82b0]">/start</code> or chat in Discord
-                    to climb the board.
+                    to claim #1.
                   </td>
                 </tr>
               ) : (

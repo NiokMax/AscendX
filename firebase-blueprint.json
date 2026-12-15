@@ -20,6 +20,7 @@
         "discordId": { "type": "string", "maxLength": 32, "pattern": "^[0-9]*$" },
         "discordUsername": { "type": "string", "maxLength": 60 },
         "discordAvatar": { "type": "string", "maxLength": 256 },
+        "seasonEpoch": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -84,6 +85,7 @@
         "clanName": { "type": "string", "maxLength": 48 },
         "discordUsername": { "type": "string", "maxLength": 60 },
         "isPublic": { "type": "boolean" },
+        "seasonEpoch": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -102,6 +104,7 @@
         "memberCount": { "type": "number" },
         "totalXp": { "type": "number" },
         "isPublic": { "type": "boolean" },
+        "seasonEpoch": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

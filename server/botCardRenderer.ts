@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp, { type OverlayOptions } from 'sharp';
+import { Resvg } from '@resvg/resvg-js';
 import {
   CARDS,
   DIVISIONS,
@@ -136,6 +137,86 @@ const PUBLIC_ASSETS_DIR = path.resolve(process.cwd(), 'public', 'assets', 'aistu
 const DIST_ASSETS_DIR = path.resolve(process.cwd(), 'dist', 'assets', 'aistudio');
 const ASSET_ROOT_DIRS = [PUBLIC_ASSETS_DIR, DIST_ASSETS_DIR];
 const DEFAULT_BG_FILENAME = 'moonrise_23d2779e.jpg';
+
+const SANS_FONT = 'Liberation Sans, DejaVu Sans, sans-serif';
+const MONO_FONT = 'JetBrains Mono, DejaVu Sans, monospace';
+
+const BUNDLED_FONT_DIR = path.resolve(process.cwd(), 'server', 'fonts');
+const BUNDLED_FONT_FILES: string[] = (() => {
+  try {
+    if (!fs.existsSync(BUNDLED_FONT_DIR)) return [];
+    return fs
+      .readdirSync(BUNDLED_FONT_DIR)
+      .filter((f) => /\.(ttf|otf)$/i.test(f))
+      .sort()
+      .map((f) => path.join(BUNDLED_FONT_DIR, f));
+  } catch {
+    return [];
+  }
+})();
+
+interface RawLayer {
+  data: Buffer;
+  width: number;
+  height: number;
+  channels: 4;
+}
+
+// Bounded in-memory caches (stored as raw RGBA so compositing has ZERO intermediate PNG decode/encode overhead)
+const bgCanvasCache = new Map<string, RawLayer>();
+const badgeBufferCache = new Map<string, RawLayer>();
+const cardArtBufferCache = new Map<string, RawLayer>();
+const avatarBufferCache = new Map<string, { layer: RawLayer | null; expiresAt: number }>();
+const embedAssetBufferCache = new Map<string, Buffer>();
+
+const MAX_BG_CACHE = 24;
+const MAX_BADGE_CACHE = 48;
+const MAX_CARD_ART_CACHE = 64;
+const MAX_AVATAR_CACHE = 200;
+const MAX_EMBED_ASSET_CACHE = 128;
+const AVATAR_CACHE_TTL_MS = 15 * 60_000;
+
+function setBoundedCache<K, V>(cache: Map<K, V>, key: K, value: V, maxSize: number): void {
+  if (cache.has(key)) cache.delete(key);
+  cache.set(key, value);
+  if (cache.size > maxSize) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+}
+
+/**
+ * Rasterizes an SVG overlay using @resvg/resvg-js with our bundled TrueType fonts
+ * in `server/fonts/` directly to a raw RGBA buffer (zero PNG encoding overhead).
+ */
+function rasterizeSvgToRaw(svgMarkup: string): RawLayer {
+  const useBundled = BUNDLED_FONT_FILES.length > 0;
+  const resvg = new Resvg(svgMarkup, {
+    font: {
+      fontFiles: BUNDLED_FONT_FILES,
+      loadSystemFonts: !useBundled,
+      defaultFontFamily: useBundled ? 'Liberation Sans' : 'sans-serif',
+      sansSerifFamily: useBundled ? 'Liberation Sans' : 'sans-serif',
+      monospaceFamily: useBundled ? 'JetBrains Mono' : 'monospace',
+    },
+  });
+  const rendered = resvg.render();
+  return {
+    data: Buffer.from(rendered.pixels),
+    width: rendered.width,
+    height: rendered.height,
+    channels: 4,
+  };
+}
+
+function rawOverlay(layer: RawLayer, top = 0, left = 0): OverlayOptions {
+  return {
+    input: layer.data,
+    raw: { width: layer.width, height: layer.height, channels: 4 },
+    top,
+    left,
+  };
+}
 
 function escapeXml(value: string): string {
   return value
@@ -275,7 +356,7 @@ async function fetchAvatarBuffer(avatarUrl: string | null | undefined): Promise<
     return null;
   }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2200);
+  const timeout = setTimeout(() => controller.abort(), 3500);
   try {
     const res = await fetch(avatarUrl, { signal: controller.signal });
     if (!res.ok) return null;
@@ -289,34 +370,115 @@ async function fetchAvatarBuffer(avatarUrl: string | null | undefined): Promise<
   }
 }
 
-async function createRoundedImage(
+async function createRoundedRawLayer(
   source: string | Buffer,
   width: number,
   height: number,
   radius: number,
   fit: 'cover' | 'contain' = 'cover',
-): Promise<Buffer> {
-  const maskSvg = Buffer.from(
+): Promise<RawLayer> {
+  const maskRaw = rasterizeSvgToRaw(
     `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="${width}" height="${height}" rx="${radius}" ry="${radius}" fill="#ffffff"/></svg>`,
   );
-  return sharp(source)
+  const data = await sharp(source)
     .resize(width, height, {
       fit,
       position: 'top',
       background: { r: 0, g: 0, b: 0, alpha: 0 },
     })
     .ensureAlpha()
-    .composite([{ input: maskSvg, blend: 'dest-in' }])
-    .png()
+    .composite([
+      {
+        input: maskRaw.data,
+        raw: { width: maskRaw.width, height: maskRaw.height, channels: 4 },
+        blend: 'dest-in',
+      },
+    ])
+    .raw()
     .toBuffer();
+  return { data, width, height, channels: 4 };
+}
+
+async function getCachedRoundedAvatar(
+  avatarUrl: string | null | undefined,
+  size: number,
+): Promise<RawLayer | null> {
+  if (!avatarUrl || !/^https:\/\/cdn\.discordapp\.com\//.test(avatarUrl)) {
+    return null;
+  }
+  const cacheKey = `${avatarUrl}:${size}`;
+  const now = Date.now();
+  const cached = avatarBufferCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.layer;
+  }
+  const raw = await fetchAvatarBuffer(avatarUrl);
+  if (!raw) {
+    setBoundedCache(avatarBufferCache, cacheKey, { layer: null, expiresAt: now + 30_000 }, MAX_AVATAR_CACHE);
+    return null;
+  }
+  try {
+    const rounded = await createRoundedRawLayer(raw, size, size, Math.round(size / 2), 'cover');
+    setBoundedCache(
+      avatarBufferCache,
+      cacheKey,
+      { layer: rounded, expiresAt: now + AVATAR_CACHE_TTL_MS },
+      MAX_AVATAR_CACHE,
+    );
+    return rounded;
+  } catch {
+    return null;
+  }
+}
+
+async function getCachedBadgeBuffer(badgePath: string | null, size: number): Promise<RawLayer | null> {
+  if (!badgePath) return null;
+  const cacheKey = `${badgePath}:${size}`;
+  const cached = badgeBufferCache.get(cacheKey);
+  if (cached) return cached;
+  try {
+    const data = await sharp(badgePath)
+      .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .ensureAlpha()
+      .raw()
+      .toBuffer();
+    const layer: RawLayer = { data, width: size, height: size, channels: 4 };
+    setBoundedCache(badgeBufferCache, cacheKey, layer, MAX_BADGE_CACHE);
+    return layer;
+  } catch {
+    return null;
+  }
+}
+
+async function getCachedRoundedCardArt(
+  cardArtPath: string | null,
+  width: number,
+  height: number,
+  radius: number,
+): Promise<RawLayer | null> {
+  if (!cardArtPath) return null;
+  const cacheKey = `${cardArtPath}:${width}x${height}:${radius}`;
+  const cached = cardArtBufferCache.get(cacheKey);
+  if (cached) return cached;
+  try {
+    const layer = await createRoundedRawLayer(cardArtPath, width, height, radius, 'cover');
+    setBoundedCache(cardArtBufferCache, cacheKey, layer, MAX_CARD_ART_CACHE);
+    return layer;
+  } catch {
+    return null;
+  }
 }
 
 async function createBackgroundCanvas(
   width: number,
   height: number,
   palette: ThemePalette,
-): Promise<Buffer> {
-  const gradSvg = Buffer.from(`
+): Promise<RawLayer> {
+  const cacheKey = `${width}x${height}:${palette.bgStart}:${palette.bgEnd}:${palette.bannerStart}:${palette.accent}`;
+  const cached = bgCanvasCache.get(cacheKey);
+  if (cached) return cached;
+
+  const gradRaw = rasterizeSvgToRaw(`
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -339,22 +501,41 @@ async function createBackgroundCanvas(
   `);
 
   const defaultBgPath = resolvePublicAssetFile(`/assets/aistudio/${DEFAULT_BG_FILENAME}`);
-  if (defaultBgPath) {
-    return sharp(defaultBgPath)
-      .resize(width, height, { fit: 'cover', position: 'center' })
-      .blur(2.5)
-      .modulate({ brightness: 0.45, saturation: 1.15 })
-      .composite([{ input: gradSvg }])
-      .png()
-      .toBuffer();
-  }
+  const data = defaultBgPath
+    ? await sharp(defaultBgPath)
+        .resize(width, height, { fit: 'cover', position: 'center' })
+        .blur(2.5)
+        .modulate({ brightness: 0.45, saturation: 1.15 })
+        .ensureAlpha()
+        .composite([rawOverlay(gradRaw)])
+        .raw()
+        .toBuffer()
+    : await sharp({
+        create: { width, height, channels: 4, background: { r: 16, g: 11, b: 29, alpha: 1 } },
+      })
+        .composite([rawOverlay(gradRaw)])
+        .raw()
+        .toBuffer();
 
-  return sharp({
-    create: { width, height, channels: 4, background: { r: 16, g: 11, b: 29, alpha: 1 } },
-  })
-    .composite([{ input: gradSvg }])
-    .png()
-    .toBuffer();
+  const layer: RawLayer = { data, width, height, channels: 4 };
+  setBoundedCache(bgCanvasCache, cacheKey, layer, MAX_BG_CACHE);
+  return layer;
+}
+
+export async function warmCardRendererAssets(): Promise<void> {
+  try {
+    const rookieBadge = resolvePublicAssetFile(getDivisionBadgePath('Rookie'));
+    const starterCard = resolvePublicAssetFile(findCardByQuery('ren')?.image);
+    await Promise.all([
+      createBackgroundCanvas(960, 440, THEME_PALETTES.pulse),
+      createBackgroundCanvas(960, 340, THEME_PALETTES.pulse),
+      getCachedBadgeBuffer(rookieBadge, 84),
+      getCachedBadgeBuffer(rookieBadge, 54),
+      getCachedRoundedCardArt(starterCard, 192, 286, 14),
+    ]);
+  } catch {
+    // Non-fatal startup warmup
+  }
 }
 
 function formatCosmeticLabel(id: string | undefined, fallback: string, stripSlotSuffix = false): string {
@@ -392,9 +573,13 @@ export async function renderProfileCardPng(
 
   const badgePath = resolvePublicAssetFile(getDivisionBadgePath(prog.division));
   const cardArtPath = resolvePublicAssetFile(featuredDef?.image);
-  const avatarBuf = await fetchAvatarBuffer(options?.avatarUrl);
 
-  const bgLayer = await createBackgroundCanvas(width, height, palette);
+  const [bgLayer, roundedAvatar, badgeBuf, cardBuf] = await Promise.all([
+    createBackgroundCanvas(width, height, palette),
+    getCachedRoundedAvatar(options?.avatarUrl, 112),
+    getCachedBadgeBuffer(badgePath, 84),
+    getCachedRoundedCardArt(cardArtPath, 192, 286, 14),
+  ]);
 
   const xpTrackWidth = 522;
   const xpRatio =
@@ -417,7 +602,7 @@ export async function renderProfileCardPng(
 
   const initialLetter = escapeXml((player.displayName || player.username || 'A')[0].toUpperCase());
 
-  const overlaySvg = Buffer.from(`
+  const overlayRaw = rasterizeSvgToRaw(`
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="bannerBar" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -441,25 +626,25 @@ export async function renderProfileCardPng(
       ${renderEffectSvg(player.equipped.effect, palette.accent, width, height)}
 
       <!-- Brand & Rank Top Pill -->
-      <text x="172" y="42" fill="${palette.accent}" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="13" font-weight="700" letter-spacing="2">ASCENDX DEFINITIVE PROFILE</text>
+      <text x="172" y="42" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="13" font-weight="700" letter-spacing="2">ASCENDX SEASON ${getBotState().season.number} PROFILE</text>
       <rect x="526" y="24" width="166" height="30" rx="15" fill="${palette.panelFill}" stroke="${palette.accent}" stroke-opacity="0.65" stroke-width="1.2" />
-      <text x="609" y="44" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">RANK #${rankPos} / ${totalPlayers}</text>
+      <text x="609" y="44" text-anchor="middle" fill="#ffffff" font-family="${MONO_FONT}" font-size="14" font-weight="700">RANK #${rankPos} / ${totalPlayers}</text>
 
       <!-- Display Name & Title -->
-      <text x="172" y="84" fill="#ffffff" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="34" font-weight="800">${escapeXml(clanTag + displayName)}</text>
+      <text x="172" y="84" fill="#ffffff" font-family="${SANS_FONT}" font-size="34" font-weight="700">${escapeXml(clanTag + displayName)}</text>
       <rect x="172" y="114" width="210" height="28" rx="14" fill="${palette.accentSoft}" stroke="${palette.accent}" stroke-opacity="0.6" stroke-width="1" />
-      <text x="277" y="133" text-anchor="middle" fill="#ffffff" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="700">${escapeXml(titleText)}${escapeXml(prestigeTag)}</text>
+      <text x="277" y="133" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="14" font-weight="700">${escapeXml(titleText)}${escapeXml(prestigeTag)}</text>
 
       <!-- Avatar Frame Circle -->
       <circle cx="96" cy="96" r="60" fill="${palette.bgStart}" stroke="${palette.accent}" stroke-width="4" />
-      ${!avatarBuf ? `<text x="96" y="112" text-anchor="middle" fill="${palette.accent}" font-family="Noto Sans, sans-serif" font-size="46" font-weight="800">${initialLetter}</text>` : ''}
+      ${!roundedAvatar ? `<text x="96" y="112" text-anchor="middle" fill="${palette.accent}" font-family="${SANS_FONT}" font-size="46" font-weight="700">${initialLetter}</text>` : ''}
 
       <!-- Rank Division & XP Panel -->
       <rect x="34" y="172" width="658" height="106" rx="18" fill="${palette.panelFill}" stroke="${palette.border}" stroke-width="1.2" />
-      <text x="148" y="205" fill="${palette.accent}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" letter-spacing="1.5">DIVISION RANK</text>
-      <text x="670" y="205" text-anchor="end" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">${totalXpDisplay} TOTAL XP</text>
-      <text x="148" y="233" fill="#ffffff" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="25" font-weight="800">${escapeXml(prog.division.toUpperCase())}  ·  LV. ${prog.level}</text>
-      <text x="670" y="232" text-anchor="end" fill="#e2dcf2" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">${prog.xpIntoLevel} / ${prog.xpForNextLevel} XP (${prog.percent}%)</text>
+      <text x="148" y="205" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="13" font-weight="700" letter-spacing="1.5">DIVISION RANK</text>
+      <text x="670" y="205" text-anchor="end" fill="#b7adc9" font-family="${MONO_FONT}" font-size="12" font-weight="700">${totalXpDisplay} TOTAL XP</text>
+      <text x="148" y="233" fill="#ffffff" font-family="${SANS_FONT}" font-size="25" font-weight="700">${escapeXml(prog.division.toUpperCase())}  ·  LV. ${prog.level}</text>
+      <text x="670" y="232" text-anchor="end" fill="#e2dcf2" font-family="${MONO_FONT}" font-size="14" font-weight="700">${prog.xpIntoLevel} / ${prog.xpForNextLevel} XP (${prog.percent}%)</text>
 
       <!-- XP Progress Bar -->
       <rect x="148" y="247" width="${xpTrackWidth}" height="14" rx="7" fill="rgba(255,255,255,0.12)" />
@@ -467,69 +652,47 @@ export async function renderProfileCardPng(
 
       <!-- 4 Stat Cards -->
       <rect x="34" y="294" width="155" height="84" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="50" y="320" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">ASCEND COINS</text>
-      <text x="50" y="352" fill="#ffd97d" font-family="Noto Sans, sans-serif" font-size="22" font-weight="800">${escapeXml(player.acBalance.toLocaleString())}</text>
-      <text x="50" y="369" fill="#9a8fb0" font-family="JetBrains Mono, monospace" font-size="11">AC WALLET</text>
+      <text x="50" y="320" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700">ASCEND COINS</text>
+      <text x="50" y="352" fill="#ffd97d" font-family="${SANS_FONT}" font-size="22" font-weight="700">${escapeXml(player.acBalance.toLocaleString())}</text>
+      <text x="50" y="369" fill="#9a8fb0" font-family="${MONO_FONT}" font-size="11">AC WALLET</text>
 
       <rect x="202" y="294" width="155" height="84" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="218" y="320" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">CODEX VAULT</text>
-      <text x="218" y="352" fill="#ff87b2" font-family="Noto Sans, sans-serif" font-size="22" font-weight="800">${uniqueCards} / ${CARDS.length}</text>
-      <text x="218" y="369" fill="#9a8fb0" font-family="JetBrains Mono, monospace" font-size="11">${player.cards.length} TOTAL CARDS</text>
+      <text x="218" y="320" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700">CODEX VAULT</text>
+      <text x="218" y="352" fill="#ff87b2" font-family="${SANS_FONT}" font-size="22" font-weight="700">${uniqueCards} / ${CARDS.length}</text>
+      <text x="218" y="369" fill="#9a8fb0" font-family="${MONO_FONT}" font-size="11">${player.cards.length} TOTAL CARDS</text>
 
       <rect x="370" y="294" width="155" height="84" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="386" y="320" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">ARENA ELO</text>
-      <text x="386" y="352" fill="#96e5ff" font-family="Noto Sans, sans-serif" font-size="22" font-weight="800">${player.battleRating}</text>
-      <text x="386" y="369" fill="#9a8fb0" font-family="JetBrains Mono, monospace" font-size="11">${player.battleWins}W · ${player.battleLosses}L</text>
+      <text x="386" y="320" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700">ARENA ELO</text>
+      <text x="386" y="352" fill="#96e5ff" font-family="${SANS_FONT}" font-size="22" font-weight="700">${player.battleRating}</text>
+      <text x="386" y="369" fill="#9a8fb0" font-family="${MONO_FONT}" font-size="11">${player.battleWins}W · ${player.battleLosses}L</text>
 
       <rect x="538" y="294" width="154" height="84" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="554" y="320" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">REP &amp; STREAK</text>
-      <text x="554" y="352" fill="#80dfbd" font-family="Noto Sans, sans-serif" font-size="22" font-weight="800">${player.repReceived} REP</text>
-      <text x="554" y="369" fill="#9a8fb0" font-family="JetBrains Mono, monospace" font-size="11">${player.dailyStreak}D STREAK</text>
+      <text x="554" y="320" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700">REP &amp; STREAK</text>
+      <text x="554" y="352" fill="#80dfbd" font-family="${SANS_FONT}" font-size="22" font-weight="700">${player.repReceived} REP</text>
+      <text x="554" y="369" fill="#9a8fb0" font-family="${MONO_FONT}" font-size="11">${player.dailyStreak}D STREAK</text>
 
       <!-- Cosmetics Footer Strip -->
-      <text x="36" y="408" fill="#cfc7df" font-family="JetBrains Mono, monospace" font-size="12">${escapeXml(truncateText(cosmeticsSummary, 74))}</text>
+      <text x="36" y="408" fill="#cfc7df" font-family="${MONO_FONT}" font-size="12">${escapeXml(truncateText(cosmeticsSummary, 74))}</text>
 
       <!-- Right Featured Card Frame -->
       <rect x="714" y="28" width="216" height="384" rx="20" fill="${palette.panelFill}" stroke="${rarityInfo.color}" stroke-width="2.5" />
-      <text x="822" y="54" text-anchor="middle" fill="${rarityInfo.color}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="1.5">FEATURED CARD</text>
-      <text x="822" y="378" text-anchor="middle" fill="#ffffff" font-family="Noto Sans, sans-serif" font-size="18" font-weight="800">${escapeXml(truncateText(featuredDef?.name ?? 'Ren', 16))}</text>
-      <text x="822" y="398" text-anchor="middle" fill="${rarityInfo.color}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">${escapeXml((featuredOwned?.finishName ?? 'Standard').toUpperCase())}</text>
+      <text x="822" y="54" text-anchor="middle" fill="${rarityInfo.color}" font-family="${MONO_FONT}" font-size="11" font-weight="700" letter-spacing="1.5">FEATURED CARD</text>
+      <text x="822" y="378" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="18" font-weight="700">${escapeXml(truncateText(featuredDef?.name ?? 'Ren', 16))}</text>
+      <text x="822" y="398" text-anchor="middle" fill="${rarityInfo.color}" font-family="${MONO_FONT}" font-size="12" font-weight="700">${escapeXml((featuredOwned?.finishName ?? 'Standard').toUpperCase())}</text>
     </svg>
   `);
 
-  const composites: OverlayOptions[] = [{ input: overlaySvg, top: 0, left: 0 }];
+  const composites: OverlayOptions[] = [rawOverlay(overlayRaw, 0, 0)];
+  if (roundedAvatar) composites.push(rawOverlay(roundedAvatar, 40, 40));
+  if (badgeBuf) composites.push(rawOverlay(badgeBuf, 183, 50));
+  if (cardBuf) composites.push(rawOverlay(cardBuf, 66, 726));
 
-  if (avatarBuf) {
-    try {
-      const roundedAvatar = await createRoundedImage(avatarBuf, 112, 112, 56, 'cover');
-      composites.push({ input: roundedAvatar, top: 40, left: 40 });
-    } catch {
-      // Fallback monogram already rendered on SVG
-    }
-  }
-
-  if (badgePath) {
-    try {
-      const badgeBuf = await sharp(badgePath)
-        .resize(84, 84, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-        .png()
-        .toBuffer();
-      composites.push({ input: badgeBuf, top: 183, left: 50 });
-    } catch {
-      // Skip if badge unreadable
-    }
-  }
-
-  if (cardArtPath) {
-    try {
-      const cardBuf = await createRoundedImage(cardArtPath, 192, 286, 14, 'cover');
-      composites.push({ input: cardBuf, top: 66, left: 726 });
-    } catch {
-      // Skip if art unreadable
-    }
-  }
-
-  return sharp(bgLayer).composite(composites).png({ compressionLevel: 7 }).toBuffer();
+  return sharp(bgLayer.data, {
+    raw: { width: bgLayer.width, height: bgLayer.height, channels: 4 },
+  })
+    .composite(composites)
+    .png({ compressionLevel: 1, adaptiveFiltering: false })
+    .toBuffer();
 }
 
 export async function renderRankCardPng(
@@ -551,8 +714,12 @@ export async function renderRankCardPng(
   );
 
   const badgePath = resolvePublicAssetFile(getDivisionBadgePath(prog.division));
-  const avatarBuf = await fetchAvatarBuffer(options?.avatarUrl);
-  const bgLayer = await createBackgroundCanvas(width, height, palette);
+
+  const [bgLayer, roundedAvatar, badgeBuf] = await Promise.all([
+    createBackgroundCanvas(width, height, palette),
+    getCachedRoundedAvatar(options?.avatarUrl, 108),
+    getCachedBadgeBuffer(badgePath, 116),
+  ]);
 
   const displayName = truncateText(player.displayName || player.username, 22);
   const initialLetter = escapeXml((player.displayName || player.username || 'A')[0].toUpperCase());
@@ -592,12 +759,12 @@ export async function renderRankCardPng(
     return `
       ${idx > 0 ? `<line x1="${cx - 76}" y1="274" x2="${cx}" y2="274" stroke="${isReached ? palette.accent : 'rgba(255,255,255,0.14)'}" stroke-width="3" />` : ''}
       <circle cx="${cx}" cy="274" r="${isCurrent ? 10 : 6.5}" fill="${fill}" stroke="${isCurrent ? '#ffffff' : 'none'}" stroke-width="2" />
-      <text x="${cx}" y="302" text-anchor="middle" fill="${labelColor}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="${isCurrent ? '700' : '500'}">${escapeXml(shortName)}</text>
-      <text x="${cx}" y="316" text-anchor="middle" fill="#8b82a2" font-family="JetBrains Mono, monospace" font-size="9">Lv.${div.level}</text>
+      <text x="${cx}" y="302" text-anchor="middle" fill="${labelColor}" font-family="${MONO_FONT}" font-size="9.5" font-weight="${isCurrent ? '700' : '400'}">${escapeXml(shortName)}</text>
+      <text x="${cx}" y="316" text-anchor="middle" fill="#8b82a2" font-family="${MONO_FONT}" font-size="9">Lv.${div.level}</text>
     `;
   }).join('');
 
-  const overlaySvg = Buffer.from(`
+  const overlayRaw = rasterizeSvgToRaw(`
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="rankBanner" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -615,57 +782,43 @@ export async function renderRankCardPng(
       ${renderEffectSvg(player.equipped.effect, palette.accent, width, height)}
 
       <!-- Header -->
-      <text x="172" y="42" fill="${palette.accent}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" letter-spacing="2">ASCENDX SEASON 5 RANK CARD</text>
-      <text x="172" y="88" fill="#ffffff" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="34" font-weight="800">${escapeXml(displayName)}</text>
-      <text x="172" y="118" fill="#dcd4ee" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">GLOBAL #${rankPos} OF ${totalPlayers}  ·  ${escapeXml(prog.division.toUpperCase())} DIVISION  ·  LV. ${prog.level}</text>
+      <text x="172" y="42" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="13" font-weight="700" letter-spacing="2">ASCENDX SEASON ${getBotState().season.number} RANK CARD</text>
+      <text x="172" y="88" fill="#ffffff" font-family="${SANS_FONT}" font-size="34" font-weight="700">${escapeXml(displayName)}</text>
+      <text x="172" y="118" fill="#dcd4ee" font-family="${MONO_FONT}" font-size="15" font-weight="700">GLOBAL #${rankPos} OF ${totalPlayers}  ·  ${escapeXml(prog.division.toUpperCase())} DIVISION  ·  LV. ${prog.level}</text>
 
       <!-- Avatar Frame -->
       <circle cx="96" cy="112" r="58" fill="${palette.bgStart}" stroke="${palette.accent}" stroke-width="4" />
-      ${!avatarBuf ? `<text x="96" y="128" text-anchor="middle" fill="${palette.accent}" font-family="Noto Sans, sans-serif" font-size="44" font-weight="800">${initialLetter}</text>` : ''}
+      ${!roundedAvatar ? `<text x="96" y="128" text-anchor="middle" fill="${palette.accent}" font-family="${SANS_FONT}" font-size="44" font-weight="700">${initialLetter}</text>` : ''}
 
       <!-- Division Emblem Frame (Right) -->
       <rect x="768" y="30" width="158" height="178" rx="20" fill="${palette.panelFill}" stroke="${palette.accent}" stroke-width="2" />
-      <text x="847" y="182" text-anchor="middle" fill="#ffffff" font-family="Noto Sans, sans-serif" font-size="17" font-weight="800">${escapeXml(prog.division.toUpperCase())}</text>
-      <text x="847" y="199" text-anchor="middle" fill="${palette.accent}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">${nextDiv ? `NEXT: ${nextDiv.name.toUpperCase()} LV.${nextDiv.level}` : 'PEAK IMMORTAL'}</text>
+      <text x="847" y="182" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="17" font-weight="700">${escapeXml(prog.division.toUpperCase())}</text>
+      <text x="847" y="199" text-anchor="middle" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="11" font-weight="700">${nextDiv ? `NEXT: ${nextDiv.name.toUpperCase()} LV.${nextDiv.level}` : 'PEAK IMMORTAL'}</text>
 
       <!-- XP Progress Section -->
       <rect x="172" y="138" width="${barWidth}" height="70" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="190" y="164" fill="#cfc7df" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">LEVEL ${prog.level} PROGRESS  (${totalXpDisplay} TOTAL XP)</text>
-      <text x="728" y="164" text-anchor="end" fill="${palette.accent}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">${prog.xpIntoLevel} / ${prog.xpForNextLevel} XP (${prog.percent}%)</text>
+      <text x="190" y="164" fill="#cfc7df" font-family="${MONO_FONT}" font-size="13" font-weight="700">LEVEL ${prog.level} PROGRESS  (${totalXpDisplay} TOTAL XP)</text>
+      <text x="728" y="164" text-anchor="end" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="13" font-weight="700">${prog.xpIntoLevel} / ${prog.xpForNextLevel} XP (${prog.percent}%)</text>
       <rect x="190" y="178" width="${innerBarWidth}" height="14" rx="7" fill="rgba(255,255,255,0.12)" />
       ${rankBarFill > 0 ? `<rect x="190" y="178" width="${rankBarFill}" height="14" rx="7" fill="url(#rankXp)" />` : ''}
 
       <!-- 12-Division Ladder Strip -->
       <rect x="26" y="232" width="${width - 52}" height="92" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
-      <text x="44" y="252" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="1.2">12 OFFICIAL ASCENDX RANK DIVISIONS</text>
+      <text x="44" y="252" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700" letter-spacing="1.2">12 OFFICIAL ASCENDX RANK DIVISIONS</text>
       ${ladderNodes}
     </svg>
   `);
 
-  const composites: OverlayOptions[] = [{ input: overlaySvg, top: 0, left: 0 }];
+  const composites: OverlayOptions[] = [rawOverlay(overlayRaw, 0, 0)];
+  if (roundedAvatar) composites.push(rawOverlay(roundedAvatar, 58, 42));
+  if (badgeBuf) composites.push(rawOverlay(badgeBuf, 44, 789));
 
-  if (avatarBuf) {
-    try {
-      const roundedAvatar = await createRoundedImage(avatarBuf, 108, 108, 54, 'cover');
-      composites.push({ input: roundedAvatar, top: 58, left: 42 });
-    } catch {
-      // Fallback monogram already in SVG
-    }
-  }
-
-  if (badgePath) {
-    try {
-      const badgeBuf = await sharp(badgePath)
-        .resize(116, 116, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-        .png()
-        .toBuffer();
-      composites.push({ input: badgeBuf, top: 44, left: 789 });
-    } catch {
-      // Skip if badge missing
-    }
-  }
-
-  return sharp(bgLayer).composite(composites).png({ compressionLevel: 7 }).toBuffer();
+  return sharp(bgLayer.data, {
+    raw: { width: bgLayer.width, height: bgLayer.height, channels: 4 },
+  })
+    .composite(composites)
+    .png({ compressionLevel: 1, adaptiveFiltering: false })
+    .toBuffer();
 }
 
 export interface LeaderboardRenderOptions {
@@ -725,8 +878,6 @@ export async function renderLeaderboardCardPng(
         border: 'rgba(128, 223, 189, 0.4)',
       };
 
-  const bgLayer = await createBackgroundCanvas(width, height, palette);
-
   const scopePillText = isGlobal ? 'GLOBAL NETWORK BOARD' : 'LOCAL SERVER BOARD';
   const titleBase = isGlobal
     ? `ASCENDX GLOBAL · ${snapshot.metricTitle.toUpperCase()}`
@@ -740,7 +891,6 @@ export async function renderLeaderboardCardPng(
     { rankLabel: '#3 PODIUM', border: '#f0a875', fill: 'rgba(240, 168, 117, 0.09)', badge: '#f4b486' },
   ];
 
-  const composites: OverlayOptions[] = [];
   const badgeOverlayJobs: Array<{ path: string; top: number; left: number; size: number }> = [];
 
   const podiumSvg = podiumEntries
@@ -766,11 +916,11 @@ export async function renderLeaderboardCardPng(
       return `
         <rect x="${x}" y="${y}" width="${cardW}" height="134" rx="18" fill="${palette.panelFill}" stroke="${highlightStroke}" stroke-width="${idx === 0 ? 2.2 : 1.5}" />
         <rect x="${x}" y="${y}" width="${cardW}" height="34" rx="18" fill="${st.fill}" />
-        <text x="${x + 16}" y="${y + 22}" fill="${st.badge}" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" letter-spacing="1.2">${st.rankLabel}</text>
-        ${entry.isRequester ? `<text x="${x + cardW - 14}" y="${y + 22}" text-anchor="end" fill="#ff87b2" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">YOU</text>` : ''}
-        <text x="${nameX}" y="${y + 72}" fill="#ffffff" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="20" font-weight="800">${escapeXml(truncateText(entry.name, nameMax))}</text>
-        <text x="${nameX}" y="${y + 94}" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">${escapeXml(truncateText(entry.secondaryLabel, subMax))}</text>
-        <text x="${x + cardW - 16}" y="${y + 120}" text-anchor="end" fill="${st.badge}" font-family="JetBrains Mono, monospace" font-size="15.5" font-weight="700">${escapeXml(entry.primaryLabel)}</text>
+        <text x="${x + 16}" y="${y + 22}" fill="${st.badge}" font-family="${MONO_FONT}" font-size="11.5" font-weight="700" letter-spacing="1.2">${st.rankLabel}</text>
+        ${entry.isRequester ? `<text x="${x + cardW - 14}" y="${y + 22}" text-anchor="end" fill="#ff87b2" font-family="${MONO_FONT}" font-size="10.5" font-weight="700">YOU</text>` : ''}
+        <text x="${nameX}" y="${y + 72}" fill="#ffffff" font-family="${SANS_FONT}" font-size="20" font-weight="700">${escapeXml(truncateText(entry.name, nameMax))}</text>
+        <text x="${nameX}" y="${y + 94}" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11.5" font-weight="700">${escapeXml(truncateText(entry.secondaryLabel, subMax))}</text>
+        <text x="${x + cardW - 16}" y="${y + 120}" text-anchor="end" fill="${st.badge}" font-family="${MONO_FONT}" font-size="15.5" font-weight="700">${escapeXml(entry.primaryLabel)}</text>
       `;
     })
     .join('');
@@ -779,8 +929,8 @@ export async function renderLeaderboardCardPng(
     snapshot.entries.length === 0
       ? `
         <rect x="32" y="${tableStartY}" width="${width - 64}" height="120" rx="18" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
-        <text x="${width / 2}" y="${tableStartY + 52}" text-anchor="middle" fill="#ffffff" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="20" font-weight="800">No Rankings Recorded Yet</text>
-        <text x="${width / 2}" y="${tableStartY + 80}" text-anchor="middle" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="13">Chat in this server or run /daily, /pull, and /battle to claim #1!</text>
+        <text x="${width / 2}" y="${tableStartY + 52}" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="20" font-weight="700">No Rankings Recorded Yet</text>
+        <text x="${width / 2}" y="${tableStartY + 80}" text-anchor="middle" fill="#b7adc9" font-family="${MONO_FONT}" font-size="13">Chat in this server or run /daily, /pull, and /battle to claim #1!</text>
       `
       : tableEntries
           .map((entry, idx) => {
@@ -800,19 +950,19 @@ export async function renderLeaderboardCardPng(
 
             return `
               <rect x="32" y="${y}" width="${width - 64}" height="${rowHeight}" rx="12" fill="${rowFill}" stroke="${rowStroke}" stroke-width="${entry.isRequester ? 1.6 : 1}" />
-              <text x="54" y="${y + 25}" fill="${palette.accent}" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">#${entry.rank}</text>
-              <text x="108" y="${y + 25}" fill="#ffffff" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="15.5" font-weight="700">${escapeXml(truncateText(entry.name, 24))}</text>
-              <text x="415" y="${y + 25}" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">${escapeXml(truncateText(entry.secondaryLabel, 28))}</text>
+              <text x="54" y="${y + 25}" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="14" font-weight="700">#${entry.rank}</text>
+              <text x="108" y="${y + 25}" fill="#ffffff" font-family="${SANS_FONT}" font-size="15.5" font-weight="700">${escapeXml(truncateText(entry.name, 24))}</text>
+              <text x="415" y="${y + 25}" fill="#b7adc9" font-family="${MONO_FONT}" font-size="12" font-weight="700">${escapeXml(truncateText(entry.secondaryLabel, 28))}</text>
               <rect x="650" y="${y + 16}" width="${miniBarMax}" height="8" rx="4" fill="rgba(255,255,255,0.10)" />
               ${miniBarFill > 0 ? `<rect x="650" y="${y + 16}" width="${miniBarFill}" height="8" rx="4" fill="url(#lbBar)" />` : ''}
-              <text x="${width - 48}" y="${y + 25}" text-anchor="end" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">${escapeXml(entry.primaryLabel)}</text>
+              <text x="${width - 48}" y="${y + 25}" text-anchor="end" fill="#ffffff" font-family="${MONO_FONT}" font-size="14" font-weight="700">${escapeXml(entry.primaryLabel)}</text>
             `;
           })
           .join('');
 
   const footerY = height - footerHeight - 20;
   let footerLeft = '';
-  let footerRight = `UPDATED ${utcClock} UTC`;
+  const footerRight = `UPDATED ${utcClock} UTC`;
 
   if (options?.isLiveChannelBoard) {
     footerLeft = isGlobal
@@ -829,7 +979,12 @@ export async function renderLeaderboardCardPng(
     footerLeft = 'TAP BUTTONS BELOW TO SWITCH LOCAL / GLOBAL · METRICS · PAGES';
   }
 
-  const overlaySvg = Buffer.from(`
+  const [bgLayer, badgeBuffers] = await Promise.all([
+    createBackgroundCanvas(width, height, palette),
+    Promise.all(badgeOverlayJobs.map((job) => getCachedBadgeBuffer(job.path, job.size))),
+  ]);
+
+  const overlayRaw = rasterizeSvgToRaw(`
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="lbBanner" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -848,12 +1003,12 @@ export async function renderLeaderboardCardPng(
 
       <!-- Header -->
       <rect x="32" y="24" width="${isGlobal ? 204 : 186}" height="24" rx="12" fill="${palette.accentSoft}" stroke="${palette.accent}" stroke-opacity="0.7" stroke-width="1" />
-      <text x="${32 + (isGlobal ? 102 : 93)}" y="40" text-anchor="middle" fill="${palette.accent}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="1.2">${scopePillText}</text>
+      <text x="${32 + (isGlobal ? 102 : 93)}" y="40" text-anchor="middle" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="11" font-weight="700" letter-spacing="1.2">${scopePillText}</text>
 
       <rect x="698" y="24" width="230" height="28" rx="14" fill="${palette.panelFill}" stroke="${palette.border}" stroke-width="1.2" />
-      <text x="813" y="42" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">PAGE ${snapshot.page}/${snapshot.totalPages}  ·  ${snapshot.totalEntries} RANKED</text>
+      <text x="813" y="42" text-anchor="middle" fill="#ffffff" font-family="${MONO_FONT}" font-size="12" font-weight="700">PAGE ${snapshot.page}/${snapshot.totalPages}  ·  ${snapshot.totalEntries} RANKED</text>
 
-      <text x="32" y="84" fill="#ffffff" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="28" font-weight="800">${escapeXml(headerTitle)}</text>
+      <text x="32" y="84" fill="#ffffff" font-family="${SANS_FONT}" font-size="28" font-weight="700">${escapeXml(headerTitle)}</text>
 
       <!-- Podium & Ranked Table -->
       ${podiumSvg}
@@ -861,26 +1016,23 @@ export async function renderLeaderboardCardPng(
 
       <!-- Footer Strip -->
       <rect x="32" y="${footerY}" width="${width - 64}" height="${footerHeight}" rx="14" fill="${palette.panelFill}" stroke="${palette.border}" stroke-width="1.2" />
-      <text x="50" y="${footerY + 31}" fill="${palette.accent}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">${escapeXml(truncateText(footerLeft, 76))}</text>
-      <text x="${width - 50}" y="${footerY + 31}" text-anchor="end" fill="#b7adc9" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">${escapeXml(footerRight)}</text>
+      <text x="50" y="${footerY + 31}" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="12" font-weight="700">${escapeXml(truncateText(footerLeft, 76))}</text>
+      <text x="${width - 50}" y="${footerY + 31}" text-anchor="end" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11.5" font-weight="700">${escapeXml(footerRight)}</text>
     </svg>
   `);
 
-  composites.push({ input: overlaySvg, top: 0, left: 0 });
+  const composites: OverlayOptions[] = [rawOverlay(overlayRaw, 0, 0)];
+  badgeOverlayJobs.forEach((job, idx) => {
+    const layer = badgeBuffers[idx];
+    if (layer) composites.push(rawOverlay(layer, job.top, job.left));
+  });
 
-  for (const job of badgeOverlayJobs) {
-    try {
-      const badgeBuf = await sharp(job.path)
-        .resize(job.size, job.size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-        .png()
-        .toBuffer();
-      composites.push({ input: badgeBuf, top: job.top, left: job.left });
-    } catch {
-      // Skip if badge missing
-    }
-  }
-
-  return sharp(bgLayer).composite(composites).png({ compressionLevel: 7 }).toBuffer();
+  return sharp(bgLayer.data, {
+    raw: { width: bgLayer.width, height: bgLayer.height, channels: 4 },
+  })
+    .composite(composites)
+    .png({ compressionLevel: 1, adaptiveFiltering: false })
+    .toBuffer();
 }
 
 /**
@@ -902,14 +1054,17 @@ export function resolveEmbedLocalAssets(
     const match = /\/assets\/aistudio\/([a-zA-Z0-9._-]+)/.exec(rawUrl);
     if (!match) return null;
     const filename = match[1];
-    const fullPath = path.resolve(PUBLIC_ASSETS_DIR, filename);
-    if (!fullPath.startsWith(PUBLIC_ASSETS_DIR) || !fs.existsSync(fullPath)) {
-      return null;
-    }
+    const fullPath = resolvePublicAssetFile(`/assets/aistudio/${filename}`);
+    if (!fullPath) return null;
     if (!attachedNames.has(filename)) {
       attachedNames.add(filename);
+      let fileBuf = embedAssetBufferCache.get(filename);
+      if (!fileBuf) {
+        fileBuf = fs.readFileSync(fullPath);
+        setBoundedCache(embedAssetBufferCache, filename, fileBuf, MAX_EMBED_ASSET_CACHE);
+      }
       files.push({
-        attachment: fs.readFileSync(fullPath),
+        attachment: fileBuf,
         name: filename,
       });
     }

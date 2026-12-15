@@ -170,8 +170,8 @@ export function handleAscensionCommand(
 
       return helpers.buildResponse(
         {
-          title: '🏛️ AscendX Hall of Fame — Season 5 Legends',
-          description: 'All-time record holders across Ascension XP, 3-Card Battle Arena ELO, and Card Vault collecting.',
+          title: `🏛️ AscendX Hall of Fame — Season ${state.season.number} Legends`,
+          description: `Season ${state.season.number} record holders across Ascension XP, 3-Card Battle Arena ELO, and Card Vault collecting.`,
           color: 0xffd97d,
           fields: [
             {
@@ -236,7 +236,7 @@ export function handleAscensionCommand(
             { name: 'Forge & Achievements', value: `${player.craftsCompleted} crafts · ${player.achievements.length}/${ACHIEVEMENT_CATALOG.length} badges`, inline: true },
             { name: 'Streak & Rep', value: `🔥 ${player.dailyStreak}d · ${player.repReceived} Rep`, inline: true },
           ],
-          footer: { text: 'Keep climbing Season 5 — The Moon Court!' },
+          footer: { text: `Keep climbing ${state.season.name}!` },
         },
         appUrl,
       );
@@ -787,8 +787,8 @@ export function handleAscensionCommand(
           body: 'Run `/rewards view`, `/claim`, and `/packs milestones` to track every AC stipend and level milestone pack up to Lv.500.',
         },
         season: {
-          title: 'ℹ️ Season 5 — The Moon Court',
-          body: 'Featuring the Moon Court faction, 4 exclusive Moon Pool foil mutations, Ninth Bell Raid rotation, and 3-Card Battle Arena ELO rankings.',
+          title: `ℹ️ ${state.season.name}`,
+          body: `Season ${state.season.number} launched ${state.season.startedAt.slice(0, 10)} with a fresh reset across all 7 factions, 12 collector foil mutations, Ninth Bell Raid rotation, and 3-Card Battle Arena ELO rankings.`,
         },
         collection: {
           title: 'ℹ️ 7 Faction Collections',

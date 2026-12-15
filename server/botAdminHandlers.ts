@@ -16,6 +16,7 @@ import {
   getBotState,
   getOrCreateGuildConfig,
   getOrCreatePlayer,
+  resetAllProgressForSeason,
   scheduleBotStateSave,
   setPlayerXp,
   type BotGuildConfig,
@@ -772,13 +773,25 @@ export function handleAdminCommand(
       }
 
       if (subcommand === 'preview') {
+        const nextLevel = player.level + 1;
         const tpl = args['value'] ? String(args['value']).slice(0, 220) : guild.levelup.message;
         const rendered = tpl
           .replace(/\{user\}/gi, `**${player.displayName}**`)
-          .replace(/\{level\}/gi, String(player.level + 1))
-          .replace(/\{division\}/gi, player.division);
+          .replace(/\{level\}/gi, String(nextLevel))
+          .replace(/\{division\}/gi, player.division)
+          .replace(/\{xp\}/gi, player.xp.toLocaleString());
         return helpers.buildResponse(
-          { title: '🔔 Level-Up Preview', description: rendered, color: 0xff87b2 },
+          {
+            title: `✦ LEVEL UP · Level ${nextLevel} (Preview)`,
+            description: `${rendered}\n\`▰▰▰▰▰▱▱▱▱▱\` **250/500 XP** (50%) to Lv.${nextLevel + 1}`,
+            color: 0xff87b2,
+            fields: [
+              { name: 'Level', value: `Lv.${player.level} → **Lv.${nextLevel}**`, inline: true },
+              { name: 'Division', value: `**${player.division}**`, inline: true },
+              { name: 'Bonus Reward', value: `**+${Math.min(750, 50 + nextLevel * 15).toLocaleString()} AC**`, inline: true },
+            ],
+            footer: { text: `Total ${player.xp.toLocaleString()} XP · Use /rank or ax<rank` },
+          },
           appUrl,
         );
       }
@@ -999,12 +1012,43 @@ export function handleAdminCommand(
         );
       }
 
+      if (subcommand === 'reset_season') {
+        const confirmText = String(args['confirm'] || '').trim().toUpperCase();
+        if (confirmText !== 'RESET') {
+          return helpers.buildResponse(
+            {
+              title: 'Confirmation Required',
+              description:
+                'To reset all player progress, clans, and raid data, pass `confirm: RESET` (e.g. `/owner reset_season confirm:RESET season_number:1`).',
+              color: 0xffd97d,
+            },
+            appUrl,
+            { ephemeral: true },
+          );
+        }
+        const nextNum = Number(args['season_number'] ?? 1) || 1;
+        const nextName = args['season_name'] ? String(args['season_name']) : undefined;
+        const result = resetAllProgressForSeason(nextNum, nextName);
+        return helpers.buildResponse(
+          {
+            title: `🌙 ${result.season.name} — Global Reset Complete`,
+            description: `Cleared **${result.clearedPlayers}** player profile(s), **${result.clearedClans}** clan(s), and reset the Ninth Bell Raid back to Tier 1.\nAll server prefixes, welcome banners, level roles, and leaderboard channel bindings were preserved.`,
+            color: 0x80dfbd,
+            fields: [
+              { name: 'Active Season', value: result.season.name, inline: true },
+              { name: 'Started', value: result.season.startedAt.slice(0, 10), inline: true },
+            ],
+          },
+          appUrl,
+        );
+      }
+
       // status
       const owners = getConfiguredOwnerIds();
       return helpers.buildResponse(
         {
           title: '👑 AscendX Owner Control Panel',
-          description: `Verified owner **${player.displayName}** (\`${player.id}\`).`,
+          description: `Verified owner **${player.displayName}** (\`${player.id}\`).\n**Active Season:** ${state.season.name}`,
           color: 0xffd97d,
           fields: [
             { name: 'Configured Owners', value: `${owners.length} owner ID(s)`, inline: true },

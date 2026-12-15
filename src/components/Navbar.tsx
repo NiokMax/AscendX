@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, User as UserIcon, X } from 'lucide-react';
+import { Menu, ShieldCheck, User as UserIcon, X } from 'lucide-react';
 import { useAscendX } from '../context/AscendXContext';
 import { MEDIA_ASSETS } from '../data/ascendxData';
 import { EDITORIAL_EASE } from './MotionPrimitives';
@@ -17,7 +17,8 @@ export type PageRoute =
   | 'account'
   | 'accounts-info'
   | 'privacy'
-  | 'terms';
+  | 'terms'
+  | 'admin';
 
 interface NavbarProps {
   currentPage: PageRoute;
@@ -35,7 +36,7 @@ const PRIMARY_LINKS: { page: PageRoute; label: string }[] = [
 export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { user, authBusy, account, signInWithGoogle, reduceMotion } = useAscendX();
+  const { user, isOwner, authBusy, account, signInWithGoogle, reduceMotion } = useAscendX();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -104,8 +105,22 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Single primary action */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Single primary action (+ owner-only Admin shortcut) */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {isOwner && (
+            <button
+              type="button"
+              onClick={() => handleNav('admin')}
+              className={`px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
+                currentPage === 'admin'
+                  ? 'bg-[#ff87b2]/20 border-[#ff87b2] text-white'
+                  : 'bg-[#171226] border-[#ff87b2]/35 text-[#ff87b2] hover:border-[#ff87b2] hover:text-white'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Admin
+            </button>
+          )}
           {user ? (
             <button
               type="button"
@@ -155,6 +170,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
               { page: 'changelog' as PageRoute, label: 'Changelog' },
               { page: 'support' as PageRoute, label: 'Support & Tickets' },
               { page: 'account' as PageRoute, label: user ? 'My Account' : 'Guest Vault' },
+              ...(isOwner ? [{ page: 'admin' as PageRoute, label: 'Owner Admin Panel' }] : []),
             ].map((item) => (
               <button
                 key={item.page}

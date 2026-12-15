@@ -34,9 +34,11 @@ import {
   RARITY_TIERS,
   type CardDefinition,
 } from '../data/ascendxData';
+import { CURRENT_SEASON_NAME } from '../data/seasonConfig';
 import { useAscendX } from '../context/AscendXContext';
 import { CardVisual } from '../components/CardVisual';
 import { DiscordBotHub } from '../components/DiscordBotHub';
+import { AdminPanel } from '../components/AdminPanel';
 import { LiveBotLeaderboard } from '../components/LiveBotLeaderboard';
 import type { PageRoute } from '../components/Navbar';
 import {
@@ -61,9 +63,10 @@ type BotTabId =
   | 'leaderboard'
   | 'clans'
   | 'commands'
-  | 'connect';
+  | 'connect'
+  | 'admin';
 
-const BOT_TABS: { id: BotTabId; label: string }[] = [
+const PUBLIC_BOT_TABS: { id: BotTabId; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'cards', label: 'Cards & Vault (103)' },
   { id: 'crates', label: 'Crates & Odds' },
@@ -71,7 +74,7 @@ const BOT_TABS: { id: BotTabId; label: string }[] = [
   { id: 'leaderboard', label: 'Leaderboard' },
   { id: 'clans', label: 'Clans' },
   { id: 'commands', label: `Commands (${BOT_COMMANDS.length})` },
-  { id: 'connect', label: 'Bot Host & Discord Link' },
+  { id: 'connect', label: 'Discord Link' },
 ];
 
 interface BotPageProps {
@@ -82,6 +85,7 @@ interface BotPageProps {
 export function BotPage({ initialTab = 'overview' }: BotPageProps) {
   const {
     user,
+    isOwner,
     account,
     inventory,
     leaderboard,
@@ -101,6 +105,11 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
     joinClan,
   } = useAscendX();
 
+  const BOT_TABS = useMemo(
+    () => (isOwner ? [...PUBLIC_BOT_TABS, { id: 'admin' as BotTabId, label: 'Admin Panel' }] : PUBLIC_BOT_TABS),
+    [isOwner],
+  );
+
   const resolvedInitial = BOT_TABS.some((t) => t.id === initialTab)
     ? (initialTab as BotTabId)
     : 'overview';
@@ -119,7 +128,13 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
     if (BOT_TABS.some((t) => t.id === initialTab)) {
       setActiveTab(initialTab as BotTabId);
     }
-  }, [initialTab]);
+  }, [BOT_TABS, initialTab]);
+
+  useEffect(() => {
+    if (activeTab === 'admin' && !isOwner) {
+      setActiveTab('overview');
+    }
+  }, [activeTab, isOwner]);
 
   // Cards & Vault state
   const [seriesFilter, setSeriesFilter] = useState<string>('All');
@@ -1315,7 +1330,15 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-white/[0.07]">
-                            {leaderboard.map((entry, index) => {
+                            {leaderboard.length === 0 ? (
+                              <tr>
+                                <td colSpan={6} className="py-12 px-5 text-center text-sm text-[#9a90b0]">
+                                  <span className="text-white font-semibold">{CURRENT_SEASON_NAME}</span>{' '}
+                                  just launched! Sign in and open a crate or save your Profile Studio card to claim #1.
+                                </td>
+                              </tr>
+                            ) : (
+                              leaderboard.map((entry, index) => {
                               const divObj =
                                 DIVISIONS.find((d) => d.name === entry.division) ?? DIVISIONS[0];
                               return (
@@ -1363,7 +1386,8 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
                                   </td>
                                 </tr>
                               );
-                            })}
+                            })
+                            )}
                           </tbody>
                         </table>
                       </div>
@@ -1385,38 +1409,47 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
                     </h2>
                   </div>
 
-                  {clans.map((clan) => {
-                    const isMember = account.clanId === clan.id;
-                    return (
-                      <article
-                        key={clan.id}
-                        className="ax-surface rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                      >
-                        <div className="space-y-1.5">
-                          <div className="flex items-center gap-2.5">
-                            <span className="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-[#b8a4ff]/15 text-[#b8a4ff] border border-[#b8a4ff]/35">
-                              [{clan.tag}]
-                            </span>
-                            <h3 className="font-display text-2xl text-white">{clan.name}</h3>
-                          </div>
-                          <p className="text-xs text-[#cfc8de]">{clan.motto}</p>
-                          <p className="font-mono-num text-[11px] text-[#a99ec0]">
-                            Leader: {clan.leaderName} · {clan.memberCount} members ·{' '}
-                            {clan.totalXp.toLocaleString()} Total XP
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          disabled={isMember}
-                          onClick={() => void joinClan(clan)}
-                          className="ax-btn-outline px-4 py-2 rounded-lg text-xs shrink-0 cursor-pointer disabled:opacity-50"
+                  {clans.length === 0 ? (
+                    <div className="ax-surface rounded-2xl p-8 text-center space-y-2">
+                      <p className="font-display text-2xl text-white">No Season 1 Clans Yet</p>
+                      <p className="text-sm text-[#a99ec0]">
+                        {CURRENT_SEASON_NAME} starts with a clean slate. Use the form on the right to found the very first clan!
+                      </p>
+                    </div>
+                  ) : (
+                    clans.map((clan) => {
+                      const isMember = account.clanId === clan.id;
+                      return (
+                        <article
+                          key={clan.id}
+                          className="ax-surface rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                         >
-                          {isMember ? 'Joined' : clan.isSeed ? 'Featured' : 'Join Clan'}
-                        </button>
-                      </article>
-                    );
-                  })}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-[#b8a4ff]/15 text-[#b8a4ff] border border-[#b8a4ff]/35">
+                                [{clan.tag}]
+                              </span>
+                              <h3 className="font-display text-2xl text-white">{clan.name}</h3>
+                            </div>
+                            <p className="text-xs text-[#cfc8de]">{clan.motto}</p>
+                            <p className="font-mono-num text-[11px] text-[#a99ec0]">
+                              Leader: {clan.leaderName} · {clan.memberCount} members ·{' '}
+                              {clan.totalXp.toLocaleString()} Total XP
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={isMember}
+                            onClick={() => void joinClan(clan)}
+                            className="ax-btn-outline px-4 py-2 rounded-lg text-xs shrink-0 cursor-pointer disabled:opacity-50"
+                          >
+                            {isMember ? 'Joined' : clan.isSeed ? 'Featured' : 'Join Clan'}
+                          </button>
+                        </article>
+                      );
+                    })
+                  )}
                 </div>
 
                 <div className="lg:col-span-5 ax-surface rounded-2xl p-6 space-y-4">
@@ -1571,8 +1604,13 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
               </div>
             )}
 
-            {/* BOT HOST & DISCORD LINK TAB */}
-            {activeTab === 'connect' && <DiscordBotHub />}
+            {/* DISCORD LINK TAB (Public-safe) */}
+            {activeTab === 'connect' && (
+              <DiscordBotHub onOpenAdmin={isOwner ? () => selectTab('admin') : undefined} />
+            )}
+
+            {/* OWNER ADMIN PANEL TAB (Strictly Owner Only) */}
+            {activeTab === 'admin' && isOwner && <AdminPanel />}
           </motion.div>
         </AnimatePresence>
       </div>

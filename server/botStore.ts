@@ -14,6 +14,12 @@ import {
   type CardDefinition,
   type CrateDefinition,
 } from '../src/data/ascendxData.ts';
+import {
+  CURRENT_SEASON_EPOCH,
+  CURRENT_SEASON_NAME,
+  CURRENT_SEASON_NUMBER,
+  CURRENT_SEASON_STARTED_AT,
+} from '../src/data/seasonConfig.ts';
 import { calculateLevelAndDivision } from '../src/utils/gameLogic.ts';
 
 export interface BotOwnedCard {
@@ -209,6 +215,8 @@ export interface BotPlayerRecord {
   activityByDay: Record<string, number>;
   guildIds: string[];
   guildXp: Record<string, number>;
+  lastAnnouncedLevel?: number;
+  lastLevelUpAnnouncedAt?: number;
 }
 
 export interface BotClanRecord {
@@ -265,8 +273,16 @@ export interface BotPollRecord {
   createdAt: string;
 }
 
+export interface BotSeasonState {
+  number: number;
+  name: string;
+  epoch: string;
+  startedAt: string;
+}
+
 interface PersistedBotState {
   version: number;
+  season: BotSeasonState;
   players: Record<string, BotPlayerRecord>;
   clans: Record<string, BotClanRecord>;
   raid: BotRaidState;
@@ -358,34 +374,21 @@ function createInitialRaid(tier = 1, defeatedCount = 0): BotRaidState {
   };
 }
 
+function createDefaultSeason(
+  number = CURRENT_SEASON_NUMBER,
+  name = CURRENT_SEASON_NAME,
+  epoch = CURRENT_SEASON_EPOCH,
+  startedAt = CURRENT_SEASON_STARTED_AT,
+): BotSeasonState {
+  return { number, name, epoch, startedAt };
+}
+
 function createDefaultState(): PersistedBotState {
   return {
-    version: 1,
+    version: 2,
+    season: createDefaultSeason(),
     players: {},
-    clans: {
-      'moon-court': {
-        id: 'moon-court',
-        name: 'Moon Court Syndicate',
-        tag: 'MOON',
-        motto: 'Seek the 1-in-1,000,000 Eclipse foil.',
-        leaderId: 'system',
-        memberIds: [],
-        totalXp: 42000,
-        raidDamage: 18500,
-        createdAt: '2026-01-01T00:00:00.000Z',
-      },
-      'crimson-dawn': {
-        id: 'crimson-dawn',
-        name: 'Crimson Dawn Vanguard',
-        tag: 'DAWN',
-        motto: 'Rise above every ninth bell.',
-        leaderId: 'system',
-        memberIds: [],
-        totalXp: 36500,
-        raidDamage: 14200,
-        createdAt: '2026-01-01T00:00:00.000Z',
-      },
-    },
+    clans: {},
     raid: createInitialRaid(1, 0),
     trades: {},
     polls: {},
@@ -420,7 +423,8 @@ const messageXpCooldowns = new Map<string, number>();
 let activeGuildXpMultiplier = 1;
 let activeGuildId: string | null = null;
 
-export const MESSAGE_XP_COOLDOWN_MS = 15_000;
+export const MESSAGE_XP_COOLDOWN_MS = 60_000;
+export const LEVELUP_ANNOUNCE_COOLDOWN_MS = 60_000;
 export const MESSAGE_XP_MIN = 20;
 export const MESSAGE_XP_MAX = 35;
 
@@ -450,32 +454,63 @@ function loadStateFromDisk(): PersistedBotState {
       const raw = fs.readFileSync(STORE_PATH, 'utf8');
       const parsed = JSON.parse(raw) as Partial<PersistedBotState>;
       const fallback = createDefaultState();
+      const preservedServerSettings =
+        parsed.serverSettings && typeof parsed.serverSettings === 'object'
+          ? parsed.serverSettings
+          : fallback.serverSettings;
+      const preservedGuilds =
+        parsed.guilds && typeof parsed.guilds === 'object' ? parsed.guilds : {};
+      const preservedCustomCommands =
+        parsed.customCommands && typeof parsed.customCommands === 'object'
+          ? parsed.customCommands
+          : {};
+      const preservedGlobalBoard =
+        parsed.globalLeaderboardChannel && typeof parsed.globalLeaderboardChannel === 'object'
+          ? {
+              ...fallback.globalLeaderboardChannel,
+              ...parsed.globalLeaderboardChannel,
+            }
+          : fallback.globalLeaderboardChannel;
+
+      // If persisted state predates the current Season 1 reset epoch, wipe all player/clan/raid progress
+      // while preserving guild configurations and custom commands.
+      if (!parsed.season || parsed.season.epoch !== CURRENT_SEASON_EPOCH) {
+        const migrated: PersistedBotState = {
+          ...fallback,
+          customCommands: preservedCustomCommands,
+          serverSettings: preservedServerSettings,
+          guilds: preservedGuilds,
+          globalLeaderboardChannel: { ...preservedGlobalBoard, updatedAt: '' },
+        };
+        if (process.env['NODE_ENV'] !== 'test') {
+          try {
+            const tmp = `${STORE_PATH}.tmp`;
+            fs.writeFileSync(tmp, JSON.stringify(migrated), 'utf8');
+            fs.renameSync(tmp, STORE_PATH);
+          } catch {
+            // ignore disk write errors during boot migration
+          }
+        }
+        return migrated;
+      }
+
       return {
-        version: 1,
+        version: 2,
+        season: {
+          ...fallback.season,
+          ...parsed.season,
+        },
         players: parsed.players && typeof parsed.players === 'object' ? parsed.players : {},
-        clans:
-          parsed.clans && typeof parsed.clans === 'object' ? parsed.clans : fallback.clans,
+        clans: parsed.clans && typeof parsed.clans === 'object' ? parsed.clans : {},
         raid: parsed.raid && typeof parsed.raid === 'object' ? parsed.raid : fallback.raid,
         trades: parsed.trades && typeof parsed.trades === 'object' ? parsed.trades : {},
         polls: parsed.polls && typeof parsed.polls === 'object' ? parsed.polls : {},
         giveaways:
           parsed.giveaways && typeof parsed.giveaways === 'object' ? parsed.giveaways : {},
-        customCommands:
-          parsed.customCommands && typeof parsed.customCommands === 'object'
-            ? parsed.customCommands
-            : {},
-        serverSettings:
-          parsed.serverSettings && typeof parsed.serverSettings === 'object'
-            ? parsed.serverSettings
-            : fallback.serverSettings,
-        guilds: parsed.guilds && typeof parsed.guilds === 'object' ? parsed.guilds : {},
-        globalLeaderboardChannel:
-          parsed.globalLeaderboardChannel && typeof parsed.globalLeaderboardChannel === 'object'
-            ? {
-                ...fallback.globalLeaderboardChannel,
-                ...parsed.globalLeaderboardChannel,
-              }
-            : fallback.globalLeaderboardChannel,
+        customCommands: preservedCustomCommands,
+        serverSettings: preservedServerSettings,
+        guilds: preservedGuilds,
+        globalLeaderboardChannel: preservedGlobalBoard,
       };
     }
   } catch (err) {
@@ -518,6 +553,49 @@ export function resetBotStoreForTests(): void {
   messageXpCooldowns.clear();
   activeGuildXpMultiplier = 1;
   activeGuildId = null;
+}
+
+export function resetAllProgressForSeason(
+  seasonNumber = CURRENT_SEASON_NUMBER,
+  seasonName?: string,
+): {
+  clearedPlayers: number;
+  clearedClans: number;
+  season: BotSeasonState;
+} {
+  const safeNum = Math.max(1, Math.min(99, Math.round(seasonNumber) || CURRENT_SEASON_NUMBER));
+  const safeName =
+    seasonName && seasonName.trim()
+      ? seasonName.trim().slice(0, 64)
+      : safeNum === 1
+        ? CURRENT_SEASON_NAME
+        : `Season ${safeNum}`;
+  const clearedPlayers = Object.keys(state.players).length;
+  const clearedClans = Object.keys(state.clans).length;
+
+  state.players = {};
+  state.clans = {};
+  state.raid = createInitialRaid(1, 0);
+  state.trades = {};
+  state.polls = {};
+  state.giveaways = {};
+  state.season = createDefaultSeason(
+    safeNum,
+    safeName,
+    safeNum === CURRENT_SEASON_NUMBER && safeName === CURRENT_SEASON_NAME
+      ? CURRENT_SEASON_EPOCH
+      : `season-${safeNum}-${Date.now()}`,
+    new Date().toISOString(),
+  );
+  if (state.globalLeaderboardChannel) {
+    state.globalLeaderboardChannel.updatedAt = '';
+  }
+
+  commandCooldowns.clear();
+  messageXpCooldowns.clear();
+  flushBotStateSave();
+
+  return { clearedPlayers, clearedClans, season: state.season };
 }
 
 export function getBotState(): PersistedBotState {
@@ -731,6 +809,19 @@ export function getOrCreatePlayer(
     const syncedProg = calculateLevelAndDivision(existing.xp);
     existing.level = syncedProg.level;
     existing.division = syncedProg.division;
+    if (
+      typeof existing.lastAnnouncedLevel !== 'number' ||
+      !Number.isFinite(existing.lastAnnouncedLevel) ||
+      existing.lastAnnouncedLevel < 1
+    ) {
+      existing.lastAnnouncedLevel = Math.max(1, syncedProg.level);
+    }
+    if (
+      typeof existing.lastLevelUpAnnouncedAt !== 'number' ||
+      !Number.isFinite(existing.lastLevelUpAnnouncedAt)
+    ) {
+      existing.lastLevelUpAnnouncedAt = 0;
+    }
     return { player: existing, isNew: false };
   }
 
@@ -817,6 +908,8 @@ export function getOrCreatePlayer(
     activityByDay: { [today]: 1 },
     guildIds: [],
     guildXp: {},
+    lastAnnouncedLevel: 1,
+    lastLevelUpAnnouncedAt: 0,
   };
 
   state.players[safeId] = created;
@@ -931,6 +1024,7 @@ export function setPlayerXp(
   const prog = calculateLevelAndDivision(player.xp);
   player.level = prog.level;
   player.division = prog.division;
+  player.lastAnnouncedLevel = prog.level;
 
   const packsAwarded: Array<{ packId: string; count: number }> = [];
   for (const ms of OFFICIAL_MILESTONES) {
@@ -986,9 +1080,11 @@ export interface AwardMessageXpResult {
   announcementPing?: string;
   announcementText?: string;
   announcementEmbed?: {
+    author?: { name: string; icon_url?: string };
     title: string;
     description: string;
     color: number;
+    fields?: Array<{ name: string; value: string; inline?: boolean }>;
     thumbnail?: { url: string };
     footer?: { text: string };
   };
@@ -1098,25 +1194,47 @@ export function awardMessageXp(params: AwardMessageXpParams): AwardMessageXpResu
     OFFICIAL_MILESTONES.some((m) => m.level === res.newLevel) ||
     isDivisionPromotion;
 
+  const prevAnnouncedLevel =
+    typeof player.lastAnnouncedLevel === 'number' && Number.isFinite(player.lastAnnouncedLevel)
+      ? player.lastAnnouncedLevel
+      : 1;
+  const lastAnnouncedAt =
+    typeof player.lastLevelUpAnnouncedAt === 'number' && Number.isFinite(player.lastLevelUpAnnouncedAt)
+      ? player.lastLevelUpAnnouncedAt
+      : 0;
+
+  const isHigherThanLastAnnounced = res.newLevel > prevAnnouncedLevel;
+  const announceCooldownClear =
+    lastAnnouncedAt === 0 || now - lastAnnouncedAt >= LEVELUP_ANNOUNCE_COOLDOWN_MS;
+
   const shouldAnnounceLevelUp =
     res.leveledUp &&
+    isHigherThanLastAnnounced &&
+    announceCooldownClear &&
     guild.levelup.enabled &&
     res.newLevel >= guild.levelup.minLevel &&
     (!guild.levelup.milestonesOnly || isMilestoneLevel);
 
-  const userTag = player.levelUpPings ? `<@${player.id}>` : `**${player.displayName}**`;
+  if (shouldAnnounceLevelUp) {
+    player.lastAnnouncedLevel = res.newLevel;
+    player.lastLevelUpAnnouncedAt = now;
+    scheduleBotStateSave();
+  }
+
+  const displayNameSafe = player.displayName || player.username || 'Wayfinder';
   const rawTemplate = guild.levelup.message?.trim() || DEFAULT_LEVELUP_TEMPLATE;
   const usesCustomTemplate = rawTemplate !== DEFAULT_LEVELUP_TEMPLATE;
 
+  // Keep mention cleanly in content only (never duplicated inside embed body)
   const headline = usesCustomTemplate
     ? rawTemplate
-        .replace(/\{user\}/gi, userTag)
+        .replace(/\{user\}/gi, `**${displayNameSafe}**`)
         .replace(/\{level\}/gi, String(res.newLevel))
         .replace(/\{division\}/gi, res.newDivision)
         .replace(/\{xp\}/gi, player.xp.toLocaleString())
     : isDivisionPromotion
-      ? `${userTag} broke through to **Level ${res.newLevel}** and promoted from **${res.prevDivision}** → **${res.newDivision}**!`
-      : `${userTag} ascended to **Level ${res.newLevel}** in **${res.newDivision}** Division!`;
+      ? `**${displayNameSafe}** promoted from **${res.prevDivision}** → **${res.newDivision}** Division!`
+      : `**${displayNameSafe}** reached **Level ${res.newLevel}**!`;
 
   const prog = calculateLevelAndDivision(player.xp);
   const filledBars = Math.max(0, Math.min(10, Math.round((prog.percent / 100) * 10)));
@@ -1134,31 +1252,51 @@ export function awardMessageXp(params: AwardMessageXpParams): AwardMessageXpResu
 
   const descLines: string[] = [
     headline,
-    `\`${xpBar}\` **${prog.xpIntoLevel}/${prog.xpForNextLevel} XP** to Lv.${res.newLevel + 1} · **+${levelUpBonusAc.toLocaleString()} AC**` +
-      (nextDivObj ? ` · Next Rank: **${nextDivObj.name}** (Lv.${nextDivObj.level})` : ' · **Max Division**'),
+    `\`${xpBar}\` **${prog.xpIntoLevel.toLocaleString()}/${prog.xpForNextLevel.toLocaleString()} XP** (${prog.percent}%) to Lv.${res.newLevel + 1}`,
   ];
 
   if (res.packsAwarded.length > 0) {
     const packSummary = res.packsAwarded
       .map((p) => `${p.count}× ${p.packId}`)
       .join(', ');
-    descLines.push(`🎁 Milestone Reward: **${packSummary}**`);
+    descLines.push(`🎁 **Milestone Pack:** ${packSummary}`);
   }
 
   if (newlyUnlockedRoles.length > 0) {
-    descLines.push(`🏷️ Level Role Unlocked: **${newlyUnlockedRoles.join(', ')}**`);
+    descLines.push(`🏷️ **Role Unlocked:** ${newlyUnlockedRoles.join(', ')}`);
   }
+
+  const embedFields: Array<{ name: string; value: string; inline?: boolean }> = [
+    {
+      name: 'Level',
+      value: `Lv.${res.prevLevel} → **Lv.${res.newLevel}**`,
+      inline: true,
+    },
+    {
+      name: 'Division',
+      value: nextDivObj
+        ? `**${res.newDivision}**\nNext: ${nextDivObj.name} (Lv.${nextDivObj.level})`
+        : `**${res.newDivision}**\nPeak Division`,
+      inline: true,
+    },
+    {
+      name: 'Bonus Reward',
+      value: `**+${levelUpBonusAc.toLocaleString()} AC**`,
+      inline: true,
+    },
+  ];
 
   const announcementText = descLines.join('\n');
   const announcementEmbed = {
     title: isDivisionPromotion
       ? `👑 DIVISION PROMOTION · ${res.newDivision.toUpperCase()}`
-      : `✦ LEVEL UP · Lv.${res.prevLevel} → Lv.${res.newLevel}`,
+      : `✦ LEVEL UP · Level ${res.newLevel}`,
     description: descLines.join('\n'),
     color: DIVISION_EMBED_COLORS[res.newDivision] ?? 0xb8a4ff,
+    fields: embedFields,
     thumbnail: { url: currentDivObj.badgeImage },
     footer: {
-      text: `AscendX Progression · Total ${player.xp.toLocaleString()} XP · Use /rank or ax<rank`,
+      text: `Total ${player.xp.toLocaleString()} XP · Use /rank or ax<rank`,
     },
   };
 

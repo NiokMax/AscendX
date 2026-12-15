@@ -24,12 +24,17 @@ service cloud.firestore {
     function isAdmin() {
       return isVerifiedUser() && (
         request.auth.token.email == 'bikashmayur@gmail.com' ||
+        request.auth.token.email == 'thekinggodoflord@gmail.com' ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSeasonEpoch(val) {
+      return val is string && val.size() >= 1 && val.size() <= 48 && val.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
     function incoming() {
@@ -59,7 +64,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'uid', 'displayName', 'email', 'acBalance', 'xp', 'level',
           'division', 'clanId', 'lastDailyClaim', 'discordId', 'discordUsername', 'discordAvatar',
-          'createdAt', 'updatedAt'
+          'seasonEpoch', 'createdAt', 'updatedAt'
         ]) &&
         data.uid == userId &&
         data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
@@ -73,6 +78,7 @@ service cloud.firestore {
         (!('discordId' in data) || (data.discordId is string && data.discordId.size() <= 32 && data.discordId.matches('^[0-9]*$'))) &&
         (!('discordUsername' in data) || (data.discordUsername is string && data.discordUsername.size() <= 60)) &&
         (!('discordAvatar' in data) || (data.discordAvatar is string && data.discordAvatar.size() <= 256 && (data.discordAvatar == '' || data.discordAvatar.matches('^https://cdn\\.discordapp\\.com/.*$')))) &&
+        (!('seasonEpoch' in data) || isValidSeasonEpoch(data.seasonEpoch)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -132,7 +138,8 @@ service cloud.firestore {
         data.keys().hasOnly([
           'uid', 'displayName', 'title', 'level', 'xp', 'cardCount', 'division',
           'banner', 'portraitCardId', 'featuredCardId', 'effect', 'frame',
-          'accentColor', 'clanName', 'discordUsername', 'isPublic', 'createdAt', 'updatedAt'
+          'accentColor', 'clanName', 'discordUsername', 'isPublic', 'seasonEpoch',
+          'createdAt', 'updatedAt'
         ]) &&
         data.uid == userId &&
         data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
@@ -150,6 +157,7 @@ service cloud.firestore {
         data.clanName is string && data.clanName.size() <= 48 &&
         (!('discordUsername' in data) || (data.discordUsername is string && data.discordUsername.size() <= 60)) &&
         data.isPublic is bool &&
+        (!('seasonEpoch' in data) || isValidSeasonEpoch(data.seasonEpoch)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -161,7 +169,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'name', 'tag', 'motto', 'leaderId', 'leaderName',
-          'memberCount', 'totalXp', 'isPublic', 'createdAt', 'updatedAt'
+          'memberCount', 'totalXp', 'isPublic', 'seasonEpoch', 'createdAt', 'updatedAt'
         ]) &&
         data.name is string && data.name.size() >= 2 && data.name.size() <= 48 &&
         data.tag is string && data.tag.size() >= 2 && data.tag.size() <= 8 && data.tag.matches('^[A-Z0-9]+$') &&
@@ -171,6 +179,7 @@ service cloud.firestore {
         data.memberCount is number && data.memberCount >= 1 && data.memberCount <= 500 &&
         data.totalXp is number && data.totalXp >= 0 && data.totalXp <= 1000000000 &&
         data.isPublic is bool &&
+        (!('seasonEpoch' in data) || isValidSeasonEpoch(data.seasonEpoch)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -276,7 +285,7 @@ service cloud.firestore {
             isOwner(userId) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'displayName', 'acBalance', 'xp', 'level', 'division', 'clanId', 'lastDailyClaim',
-              'discordId', 'discordUsername', 'discordAvatar', 'updatedAt'
+              'discordId', 'discordUsername', 'discordAvatar', 'seasonEpoch', 'updatedAt'
             ])
           )
         );
@@ -350,7 +359,7 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly([
               'displayName', 'title', 'level', 'xp', 'cardCount', 'division',
               'banner', 'portraitCardId', 'featuredCardId', 'effect', 'frame',
-              'accentColor', 'clanName', 'discordUsername', 'isPublic', 'updatedAt'
+              'accentColor', 'clanName', 'discordUsername', 'isPublic', 'seasonEpoch', 'updatedAt'
             ])
           )
         );

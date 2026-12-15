@@ -47,6 +47,9 @@ const PrivacyPage = lazy(() =>
 const TermsPage = lazy(() =>
   import('./pages/DocsSupportPages').then((m) => ({ default: m.TermsPage })),
 );
+const AdminPanel = lazy(() =>
+  import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })),
+);
 
 const ROUTE_ORDER: PageRoute[] = [
   'home',
@@ -61,6 +64,7 @@ const ROUTE_ORDER: PageRoute[] = [
   'accounts-info',
   'privacy',
   'terms',
+  'admin',
 ];
 
 function RouteLoadingFallback() {
@@ -160,6 +164,11 @@ function AscendXShell() {
               {currentPage === 'accounts-info' && <AccountsInfoPage onNavigate={navigate} />}
               {currentPage === 'privacy' && <PrivacyPage />}
               {currentPage === 'terms' && <TermsPage />}
+              {currentPage === 'admin' && (
+                <div className="max-w-[1240px] mx-auto px-5 sm:px-8 py-12">
+                  <AdminPanel />
+                </div>
+              )}
             </Suspense>
           </motion.div>
         </AnimatePresence>

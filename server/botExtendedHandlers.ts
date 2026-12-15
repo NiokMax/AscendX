@@ -1445,19 +1445,19 @@ export function handleExtendedCommand(
       );
       return helpers.buildResponse(
         {
-          title: '🌙 Season 5 — The Moon Court (v5.0)',
+          title: `🌙 ${state.season.name}`,
           description:
-            'The Definitive Edition season featuring the **Moon Court** collection, 4 exclusive Moon Pool foil mutations (up to Eclipse 6×), the Ninth Bell Raid rotation, and the 3-Card Battle Arena.',
+            `Welcome to **Season ${state.season.number}**! Everyone starts fresh on an even playing field — collect all 103 cards, chase 12 collector foil mutations (up to 1-in-1,000,000 Singularity), battle in the 3-Card Arena, and rally your clan against the Ninth Bell Raid.`,
           color: 0xff87b2,
           fields: [
+            { name: 'Season Launched', value: state.season.startedAt.slice(0, 10), inline: true },
             { name: 'Factions & Codex', value: `${CARD_SERIES.length} factions · ${CARDS.length} cards`, inline: true },
             { name: 'Ranked Divisions', value: `${DIVISIONS.length} tiers (Rookie → Immortal)`, inline: true },
             { name: 'Foil Finishes', value: `${FINISHES.length} finishes (up to 1-in-1,000,000)`, inline: true },
             { name: 'Active Raid Boss', value: `Tier ${state.raid.tier} ${state.raid.bossName} (${state.raid.defeatedCount} defeated)`, inline: true },
-            { name: 'Community Activity', value: `${totalPlayers} players · ${totalBattles} arena battles`, inline: true },
-            { name: 'Slash Commands', value: `${ASCENDX_SLASH_COMMANDS.length} live command groups`, inline: true },
+            { name: 'Season Activity', value: `${totalPlayers} players · ${totalBattles} arena battles`, inline: true },
           ],
-          footer: { text: 'Use /packs milestones to check every seasonal pack reward up to Lv.500.' },
+          footer: { text: `Season ${state.season.number} · Use /packs milestones to check every seasonal pack reward up to Lv.500.` },
         },
         appUrl,
       );

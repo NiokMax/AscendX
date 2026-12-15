@@ -12,6 +12,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   limit,
   onSnapshot,
   query,
@@ -22,6 +23,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
+import { CURRENT_SEASON_EPOCH, CURRENT_SEASON_NAME } from '../data/seasonConfig';
 import {
   CARDS,
   CRATES,
@@ -94,6 +96,8 @@ export interface GatewayBotStatus {
 export interface DiscordStatus {
   loaded: boolean;
   connected: boolean;
+  isOwner: boolean;
+  ownerLabel: string | null;
   oauthConfigured: boolean;
   botConfigured: boolean;
   commandCount: number;
@@ -116,6 +120,7 @@ export interface UserAccountState {
   discordId?: string;
   discordUsername?: string;
   discordAvatar?: string;
+  seasonEpoch?: string;
 }
 
 export interface InventoryItem {
@@ -161,6 +166,7 @@ export interface PublicProfileRecord {
   clanName: string;
   discordUsername?: string;
   isPublic: boolean;
+  seasonEpoch?: string;
 }
 
 export interface ClanRecord {
@@ -173,6 +179,7 @@ export interface ClanRecord {
   memberCount: number;
   totalXp: number;
   isPublic: boolean;
+  seasonEpoch?: string;
   isSeed?: boolean;
 }
 
@@ -211,6 +218,9 @@ export interface AscendXContextValue {
   user: User | null;
   authReady: boolean;
   authBusy: boolean;
+  isOwner: boolean;
+  ownerLabel: string | null;
+  getOwnerAuthHeaders: () => Promise<Record<string, string>>;
   discordStatus: DiscordStatus;
   discordBusy: boolean;
   reduceMotion: boolean;
@@ -325,6 +335,8 @@ const DEFAULT_GATEWAY_STATUS: GatewayBotStatus = {
 const DEFAULT_DISCORD_STATUS: DiscordStatus = {
   loaded: false,
   connected: false,
+  isOwner: false,
+  ownerLabel: null,
   oauthConfigured: false,
   botConfigured: false,
   commandCount: 8,
@@ -425,9 +437,24 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const getOwnerAuthHeaders = useCallback(async (): Promise<Record<string, string>> => {
+    const current = auth.currentUser;
+    if (!current) return {};
+    try {
+      const idToken = await current.getIdToken();
+      return idToken ? { Authorization: `Bearer ${idToken}` } : {};
+    } catch {
+      return {};
+    }
+  }, []);
+
   const refreshDiscordStatus = useCallback(async () => {
     try {
-      const res = await fetch(buildApiUrl('/api/auth/status'), { credentials: 'include' });
+      const headers = await getOwnerAuthHeaders();
+      const res = await fetch(buildApiUrl('/api/auth/status'), {
+        credentials: 'include',
+        headers,
+      });
       if (!res.ok) return;
       const data = (await res.json()) as Partial<Omit<DiscordStatus, 'loaded'>>;
       setDiscordStatus((prev) => {
@@ -437,6 +464,8 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         return {
           ...prev,
           ...data,
+          isOwner: Boolean(data.isOwner),
+          ownerLabel: data.isOwner ? (data.ownerLabel ?? null) : null,
           connected: resolvedConnected,
           user: resolvedUser ?? null,
           gateway: data.gateway ?? prev.gateway ?? DEFAULT_GATEWAY_STATUS,
@@ -446,11 +475,11 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     } catch {
       setDiscordStatus((prev) => ({ ...prev, loaded: true }));
     }
-  }, []);
+  }, [getOwnerAuthHeaders]);
 
   useEffect(() => {
     void refreshDiscordStatus();
-  }, [refreshDiscordStatus]);
+  }, [refreshDiscordStatus, user]);
 
   useEffect(() => {
     const trustedOrigins = getTrustedOAuthOrigins();
@@ -520,8 +549,8 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         notify(
           data.error ||
             (res.status === 404
-              ? 'Discord OAuth backend returned 404. Publish/redeploy the AscendX backend so /api/auth/url is live, then try again.'
-              : 'Discord OAuth2 is not configured yet. Add DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET in Secrets.'),
+              ? 'Discord linking service is currently unavailable. Please try again shortly.'
+              : 'Discord linking is currently unavailable. Please try again later.'),
         );
         setDiscordBusy(false);
         return;
@@ -592,9 +621,11 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
 
   const registerBotCommands = useCallback(async (): Promise<boolean> => {
     try {
+      const headers = await getOwnerAuthHeaders();
       const res = await fetch(buildApiUrl('/api/discord/register-commands'), {
         method: 'POST',
         credentials: 'include',
+        headers,
       });
       const data = (await res.json()) as { registeredCount?: number; error?: string };
       if (!res.ok) {
@@ -607,13 +638,15 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
       notify('Network error while registering Discord commands.');
       return false;
     }
-  }, [notify]);
+  }, [getOwnerAuthHeaders, notify]);
 
   const bringBotOnline = useCallback(async (): Promise<boolean> => {
     try {
+      const headers = await getOwnerAuthHeaders();
       const res = await fetch(buildApiUrl('/api/discord/bot/start'), {
         method: 'POST',
         credentials: 'include',
+        headers,
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -624,10 +657,7 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         setDiscordStatus((prev) => ({ ...prev, gateway: data.gateway!, loaded: true }));
       }
       if (!res.ok || !data.ok) {
-        notify(
-          data.error ||
-            'Add DISCORD_BOT_TOKEN in AI Studio Settings > Secrets first, then try again.',
-        );
+        notify(data.error || 'Owner authorization required to control the bot gateway.');
         return false;
       }
       const tag = data.gateway?.botTag ? ` as ${data.gateway.botTag}` : '';
@@ -640,7 +670,7 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
       notify('Could not reach the bot host endpoint.');
       return false;
     }
-  }, [notify, refreshDiscordStatus]);
+  }, [getOwnerAuthHeaders, notify, refreshDiscordStatus]);
 
   const ensureUserDocuments = useCallback(async (firebaseUser: User) => {
     const uid = firebaseUser.uid;
@@ -649,6 +679,10 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
 
     const userRef = doc(db, 'users', uid);
     const userSnap = await getDoc(userRef);
+    const profileRef = doc(db, 'publicProfiles', uid);
+    const profileSnap = await getDoc(profileRef);
+
+    let needsSeasonReset = false;
 
     if (!userSnap.exists()) {
       await setDoc(userRef, {
@@ -661,6 +695,7 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         division: 'Rookie',
         clanId: '',
         lastDailyClaim: '',
+        seasonEpoch: CURRENT_SEASON_EPOCH,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -677,10 +712,41 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
+    } else if (userSnap.data()?.seasonEpoch !== CURRENT_SEASON_EPOCH) {
+      needsSeasonReset = true;
+      const oldInvSnap = await getDocs(
+        query(collection(db, 'users', uid, 'inventory'), where('ownerId', '==', uid), limit(200)),
+      );
+      const batch = writeBatch(db);
+      for (const invDoc of oldInvSnap.docs) {
+        batch.delete(invDoc.ref);
+      }
+      const starterRef = doc(collection(db, 'users', uid, 'inventory'));
+      batch.set(starterRef, {
+        ownerId: uid,
+        cardId: 'ren',
+        cardName: 'Ren',
+        rarity: 'Common',
+        finish: 'Standard',
+        edition: 'Awakening',
+        favorite: true,
+        acquiredVia: 'Starter Pack',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      batch.update(userRef, {
+        acBalance: 500,
+        xp: 0,
+        level: 1,
+        division: 'Rookie',
+        clanId: '',
+        lastDailyClaim: '',
+        seasonEpoch: CURRENT_SEASON_EPOCH,
+        updatedAt: serverTimestamp(),
+      });
+      await batch.commit();
     }
 
-    const profileRef = doc(db, 'publicProfiles', uid);
-    const profileSnap = await getDoc(profileRef);
     if (!profileSnap.exists()) {
       await setDoc(profileRef, {
         uid,
@@ -698,11 +764,27 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         accentColor: '#ff87b2',
         clanName: '',
         isPublic: true,
+        seasonEpoch: CURRENT_SEASON_EPOCH,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
+    } else if (needsSeasonReset || profileSnap.data()?.seasonEpoch !== CURRENT_SEASON_EPOCH) {
+      await updateDoc(profileRef, {
+        level: 1,
+        xp: 0,
+        cardCount: 1,
+        division: 'Rookie',
+        clanName: '',
+        featuredCardId: 'ren',
+        seasonEpoch: CURRENT_SEASON_EPOCH,
+        updatedAt: serverTimestamp(),
+      });
     }
-  }, []);
+
+    if (needsSeasonReset) {
+      notify(`${CURRENT_SEASON_NAME} has begun! Your cloud progress has been reset for the new season.`);
+    }
+  }, [notify]);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -809,25 +891,29 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     const qProfiles = query(
       collection(db, 'publicProfiles'),
       where('isPublic', '==', true),
-      limit(40),
+      limit(100),
     );
     const unsubProfiles = onSnapshot(
       qProfiles,
       (snap) => {
-        const items = snap.docs.map((d) => d.data() as PublicProfileRecord);
+        const items = snap.docs
+          .map((d) => d.data() as PublicProfileRecord)
+          .filter((p) => p.seasonEpoch === CURRENT_SEASON_EPOCH);
         setLiveProfiles(items);
       },
       (err) => console.warn('Leaderboard listener:', err.message),
     );
 
-    const qClans = query(collection(db, 'clans'), where('isPublic', '==', true), limit(40));
+    const qClans = query(collection(db, 'clans'), where('isPublic', '==', true), limit(100));
     const unsubClans = onSnapshot(
       qClans,
       (snap) => {
-        const items = snap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<ClanRecord, 'id'>),
-        }));
+        const items = snap.docs
+          .map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<ClanRecord, 'id'>),
+          }))
+          .filter((c) => c.seasonEpoch === CURRENT_SEASON_EPOCH);
         setLiveClans(items);
       },
       (err) => console.warn('Clans listener:', err.message),
@@ -1308,6 +1394,7 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         memberCount: 1,
         totalXp: account.xp,
         isPublic: true,
+        seasonEpoch: CURRENT_SEASON_EPOCH,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -1563,6 +1650,9 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         user,
         authReady,
         authBusy,
+        isOwner: discordStatus.isOwner,
+        ownerLabel: discordStatus.ownerLabel,
+        getOwnerAuthHeaders,
         discordStatus,
         discordBusy,
         reduceMotion,

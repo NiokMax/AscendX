@@ -6244,7 +6244,7 @@ export const PLAYER_GUIDES: PlayerGuide[] = [
     sections: [
       {
         heading: 'One-Click OAuth2 Link',
-        body: 'Open AscendX Bot → Bot Host & Discord Link and click Login with Discord. AscendX only requests the read-only identify scope and never reads private messages.',
+        body: 'Open AscendX Bot → Discord Link and click Login with Discord. AscendX only requests the read-only identify scope and never reads private messages.',
       },
       {
         heading: 'Hosted Slash Commands',
@@ -6377,104 +6377,34 @@ export const CHANGELOG_ENTRIES = [
   },
 ];
 
-export const SEED_LEADERBOARD = [
-  {
-    uid: 'seed-sora',
-    displayName: 'SoraKitsune',
-    title: 'Moon Court Warden',
-    level: 84,
-    xp: 41600,
-    cardCount: 42,
-    division: 'Master',
-    banner: 'Moonrise' as const,
-    portraitCardId: 'mizuki',
-    featuredCardId: 'isen',
-    effect: 'Sakura' as const,
-    frame: 'Diamond' as const,
-    accentColor: '#ff87b2',
-    clanName: 'Sakura Eclipse',
-    discordUsername: 'sorakitsune',
-    isPublic: true,
-  },
-  {
-    uid: 'seed-kaede',
-    displayName: 'KaedeBuilds',
-    title: 'Dawn Courier',
-    level: 63,
-    xp: 31200,
-    cardCount: 31,
-    division: 'Diamond',
-    banner: 'Dawn' as const,
-    portraitCardId: 'ren',
-    featuredCardId: 'lune',
-    effect: 'Orbit' as const,
-    frame: 'Circle' as const,
-    accentColor: '#b8a4ff',
-    clanName: 'Moonlight Forge',
-    discordUsername: 'kaedebuilds',
-    isPublic: true,
-  },
-  {
-    uid: 'seed-mira',
-    displayName: 'MiraLantern',
-    title: 'Keeper of Wishes',
-    level: 48,
-    xp: 23500,
-    cardCount: 27,
-    division: 'Platinum',
-    banner: 'Night' as const,
-    portraitCardId: 'koharu',
-    featuredCardId: 'amara',
-    effect: 'Sakura' as const,
-    frame: 'Square' as const,
-    accentColor: '#96e5ff',
-    clanName: 'Reed Guild',
-    discordUsername: 'miralantern',
-    isPublic: true,
-  },
-  {
-    uid: 'seed-taku',
-    displayName: 'TakuVanguard',
-    title: 'Wayfinder',
-    level: 29,
-    xp: 14100,
-    cardCount: 16,
-    division: 'Gold',
-    banner: 'Moonrise' as const,
-    portraitCardId: 'daigo',
-    featuredCardId: 'kuro',
-    effect: 'None' as const,
-    frame: 'Diamond' as const,
-    accentColor: '#ffd97d',
-    clanName: 'Iron Vow',
-    discordUsername: 'takuvanguard',
-    isPublic: true,
-  },
-];
+export const SEED_LEADERBOARD: Array<{
+  uid: string;
+  displayName: string;
+  title: string;
+  level: number;
+  xp: number;
+  cardCount: number;
+  division: string;
+  banner: 'Moonrise' | 'Night' | 'Dawn';
+  portraitCardId: string;
+  featuredCardId: string;
+  effect: 'Sakura' | 'Orbit' | 'None';
+  frame: 'Circle' | 'Diamond' | 'Square';
+  accentColor: string;
+  clanName: string;
+  discordUsername?: string;
+  isPublic: boolean;
+}> = [];
 
-export const SEED_CLANS = [
-  {
-    id: 'seed-clan-sakura',
-    name: 'Sakura Eclipse',
-    tag: 'SKRA',
-    motto: 'Chasing Moon Court Eclipse finishes and Ninth Bell raid clears every month.',
-    leaderId: 'seed-sora',
-    leaderName: 'SoraKitsune',
-    memberCount: 28,
-    totalXp: 342000,
-    isPublic: true,
-    isSeed: true,
-  },
-  {
-    id: 'seed-clan-forge',
-    name: 'Moonlight Forge',
-    tag: 'FORGE',
-    motto: 'Fabric builders, Minecraft streamers, and AscendX Client beta testers.',
-    leaderId: 'seed-kaede',
-    leaderName: 'KaedeBuilds',
-    memberCount: 19,
-    totalXp: 218500,
-    isPublic: true,
-    isSeed: true,
-  },
-];
+export const SEED_CLANS: Array<{
+  id: string;
+  name: string;
+  tag: string;
+  motto: string;
+  leaderId: string;
+  leaderName: string;
+  memberCount: number;
+  totalXp: number;
+  isPublic: boolean;
+  isSeed?: boolean;
+}> = [];
