@@ -1,0 +1,5287 @@
+{
+  "docs": [
+    {
+      "name": "monthly",
+      "args": "",
+      "description": "Claim a monthly activity bonus.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "claim",
+      "args": "",
+      "description": "Collect all eligible personal bonuses.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "wallet",
+      "args": "",
+      "description": "See your private wallet and lifetime totals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "economy stats",
+      "args": "",
+      "description": "Inspect your private ledger.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "economy history",
+      "args": "",
+      "description": "Inspect your private ledger.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "crates shop",
+      "args": "",
+      "description": "Review exact odds and spend earned AC.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "crates buy",
+      "args": "<crate> [count]",
+      "description": "Review exact odds and spend earned AC.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "crates inventory",
+      "args": "",
+      "description": "Review exact odds and spend earned AC.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "crates open",
+      "args": "<crate>",
+      "description": "Review exact odds and spend earned AC.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "crates info",
+      "args": "<crate>",
+      "description": "Review exact odds and spend earned AC.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "crates odds",
+      "args": "<crate>",
+      "description": "Review exact odds and spend earned AC.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "crates history",
+      "args": "",
+      "description": "Review exact odds and spend earned AC.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "book view",
+      "args": "[collection]",
+      "description": "Complete collection chapters for rewards.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Player Hub"
+    },
+    {
+      "name": "book claim",
+      "args": "<collection>",
+      "description": "Complete collection chapters for rewards.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Player Hub"
+    },
+    {
+      "name": "hub",
+      "args": "",
+      "description": "Open your player hub.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Player Hub"
+    },
+    {
+      "name": "start",
+      "args": "",
+      "description": "Learn AscendX in ten steps.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Player Hub"
+    },
+    {
+      "name": "progress",
+      "args": "",
+      "description": "Check your next earned milestone and rank.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Player Hub"
+    },
+    {
+      "name": "passport",
+      "args": "",
+      "description": "View your adventure passport.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Player Hub"
+    },
+    {
+      "name": "museum",
+      "args": "",
+      "description": "Explore historical issuance records.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Player Hub"
+    },
+    {
+      "name": "friend request",
+      "args": "<user>",
+      "description": "Manage mutual friendships.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "friend accept",
+      "args": "<user>",
+      "description": "Manage mutual friendships.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "friend remove",
+      "args": "<user>",
+      "description": "Manage mutual friendships.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "friend list",
+      "args": "",
+      "description": "Manage mutual friendships.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "friend leaderboard",
+      "args": "",
+      "description": "Manage mutual friendships.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "rep give",
+      "args": "<user>",
+      "description": "Give appreciation without XP or coin rewards.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "rep profile",
+      "args": "[user]",
+      "description": "Give appreciation without XP or coin rewards.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "goals add",
+      "args": "<metric> <target>",
+      "description": "Track a private progression target.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "goals view",
+      "args": "",
+      "description": "Track a private progression target.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "goals progress",
+      "args": "",
+      "description": "Track a private progression target.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "goals remove",
+      "args": "",
+      "description": "Track a private progression target.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "birthday set",
+      "args": "<date> [publish]",
+      "description": "Set a month and day. Public greetings require opt-in.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "birthday view",
+      "args": "",
+      "description": "Set a month and day. Public greetings require opt-in.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "birthday remove",
+      "args": "",
+      "description": "Set a month and day. Public greetings require opt-in.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "birthday channel",
+      "args": "<channel>",
+      "description": "Set a month and day. Public greetings require opt-in.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "welcome channel",
+      "args": "<channel>",
+      "description": "Configure welcome messages for this server.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Community Tools"
+    },
+    {
+      "name": "welcome preview",
+      "args": "",
+      "description": "Configure welcome messages for this server.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Community Tools"
+    },
+    {
+      "name": "welcome message",
+      "args": "<value>",
+      "description": "Configure welcome messages for this server.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Community Tools"
+    },
+    {
+      "name": "welcome enable",
+      "args": "",
+      "description": "Configure welcome messages for this server.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Community Tools"
+    },
+    {
+      "name": "welcome disable",
+      "args": "",
+      "description": "Configure welcome messages for this server.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Community Tools"
+    },
+    {
+      "name": "poll",
+      "args": "<hours> <multiple> <value>",
+      "description": "Post a native poll. Separate the question and choices with |.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Community Tools"
+    },
+    {
+      "name": "giveaway",
+      "args": "<channel> <hours> <winners> [role] [value]",
+      "description": "Host a free community recognition draw.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Community Tools"
+    },
+    {
+      "name": "remind create",
+      "args": "<minutes> <value>",
+      "description": "Schedule a private reminder in minutes.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "remind list",
+      "args": "",
+      "description": "Schedule a private reminder in minutes.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "remind cancel",
+      "args": "<id>",
+      "description": "Schedule a private reminder in minutes.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Social"
+    },
+    {
+      "name": "game guess",
+      "args": "",
+      "description": "Play a friendly game without wagers.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "game trivia",
+      "args": "",
+      "description": "Play a friendly game without wagers.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "game tic",
+      "args": "<user>",
+      "description": "Play a friendly game without wagers.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "game rps",
+      "args": "<user>",
+      "description": "Play a friendly game without wagers.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "game number",
+      "args": "",
+      "description": "Play a friendly game without wagers.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "hug",
+      "args": "[user]",
+      "description": "Send a hug reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "pat",
+      "args": "[user]",
+      "description": "Send a pat reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "highfive",
+      "args": "[user]",
+      "description": "Send a highfive reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "wave",
+      "args": "[user]",
+      "description": "Send a wave reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "poke",
+      "args": "[user]",
+      "description": "Send a poke reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "cheer",
+      "args": "[user]",
+      "description": "Send a cheer reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "dance",
+      "args": "[user]",
+      "description": "Send a dance reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "blush",
+      "args": "[user]",
+      "description": "Send a blush reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "laugh",
+      "args": "[user]",
+      "description": "Send a laugh reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "cry",
+      "args": "[user]",
+      "description": "Send a cry reaction.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Reactions"
+    },
+    {
+      "name": "fortune",
+      "args": "",
+      "description": "Receive a fictional fortune.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "character",
+      "args": "",
+      "description": "Meet your anime counterpart.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "match",
+      "args": "<user>",
+      "description": "Fictional compatibility for fun.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "8ball",
+      "args": "<value>",
+      "description": "Ask a fictional oracle.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "roll",
+      "args": "[sides]",
+      "description": "Roll a die for fun.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "coinflip",
+      "args": "",
+      "description": "Flip a coin for fun.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "choose",
+      "args": "<value>",
+      "description": "Choose between options separated by |.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "random",
+      "args": "[limit]",
+      "description": "Choose a random integer from 1 to a limit.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Entertainment"
+    },
+    {
+      "name": "language personal",
+      "args": "<value>",
+      "description": "Choose en, es, hi or auto. Spanish and Hindi are partial previews.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "language server",
+      "args": "<value>",
+      "description": "Choose en, es, hi or auto. Spanish and Hindi are partial previews.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "language view",
+      "args": "",
+      "description": "Choose en, es, hi or auto. Spanish and Hindi are partial previews.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan create",
+      "args": "<value>",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan join",
+      "args": "<value>",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan leave",
+      "args": "",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan invite",
+      "args": "<user>",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan info",
+      "args": "",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan members",
+      "args": "",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan leaderboard",
+      "args": "",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan transfer",
+      "args": "<user>",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan promote",
+      "args": "<user>",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "clan demote",
+      "args": "<user>",
+      "description": "Build a cross-server clan.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "rival request",
+      "args": "<user>",
+      "description": "Start a friendly rivalry by mutual consent.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "rival accept",
+      "args": "<user>",
+      "description": "Start a friendly rivalry by mutual consent.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "rival compare",
+      "args": "<user>",
+      "description": "Start a friendly rivalry by mutual consent.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "rival remove",
+      "args": "<user>",
+      "description": "Start a friendly rivalry by mutual consent.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "server profile",
+      "args": "",
+      "description": "View global server standings or your server profile.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "server leaderboard",
+      "args": "[value]",
+      "description": "View global server standings or your server profile.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "serverlb",
+        "serverleaderboard"
+      ],
+      "section": "Ascension"
+    },
+    {
+      "name": "server customize",
+      "args": "<value>",
+      "description": "View global server standings or your server profile.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "battle register",
+      "args": "",
+      "description": "Monthly server competitions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "battle status",
+      "args": "",
+      "description": "Monthly server competitions.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "battle rules",
+      "args": "",
+      "description": "Monthly server competitions.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "battle leaderboard",
+      "args": "",
+      "description": "Monthly server competitions.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "battle rewards",
+      "args": "[value]",
+      "description": "Monthly server competitions.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "quests daily",
+      "args": "",
+      "description": "Work toward shared monthly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "quests weekly",
+      "args": "",
+      "description": "Work toward shared monthly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "quests monthly",
+      "args": "",
+      "description": "Work toward shared monthly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "quests seasonal",
+      "args": "",
+      "description": "Work toward shared monthly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "quests claim",
+      "args": "",
+      "description": "Work toward shared monthly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "quests history",
+      "args": "",
+      "description": "Work toward shared monthly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "quests community",
+      "args": "",
+      "description": "Work toward shared monthly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "quests clan",
+      "args": "",
+      "description": "Work toward shared monthly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "quests rewards",
+      "args": "<value>",
+      "description": "Work toward shared monthly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "raid status",
+      "args": "",
+      "description": "Face the Ninth Bell together.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "raid history",
+      "args": "",
+      "description": "Face the Ninth Bell together.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "raid leaderboard",
+      "args": "",
+      "description": "Face the Ninth Bell together.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "raid rewards",
+      "args": "[value]",
+      "description": "Face the Ninth Bell together.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "halloffame history",
+      "args": "",
+      "description": "View verified historical milestones.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "activity heatmap",
+      "args": "[value]",
+      "description": "Private activity calendar.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "rewind monthly",
+      "args": "[value]",
+      "description": "View personal UTC recaps.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "rewind yearly",
+      "args": "[value]",
+      "description": "View personal UTC recaps.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "craft recipes",
+      "args": "",
+      "description": "Craft a guaranteed Crane Festival Yua.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "craft preview",
+      "args": "",
+      "description": "Craft a guaranteed Crane Festival Yua.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "craft history",
+      "args": "",
+      "description": "Craft a guaranteed Crane Festival Yua.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "wishlist add",
+      "args": "<value>",
+      "description": "Save favourite editions and check availability.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "wishlist remove",
+      "args": "<value>",
+      "description": "Save favourite editions and check availability.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "wishlist favourite",
+      "args": "<value>",
+      "description": "Save favourite editions and check availability.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "wishlist view",
+      "args": "[value]",
+      "description": "Save favourite editions and check availability.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "lore universe",
+      "args": "",
+      "description": "Read the Ninth Bell chronicles.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "lore character",
+      "args": "<value>",
+      "description": "Read the Ninth Bell chronicles.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "lore faction",
+      "args": "<value>",
+      "description": "Read the Ninth Bell chronicles.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "lore chapter",
+      "args": "",
+      "description": "Read the Ninth Bell chronicles.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "album list",
+      "args": "",
+      "description": "Organize your copies into albums.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "album create",
+      "args": "<value>",
+      "description": "Organize your copies into albums.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "album add",
+      "args": "<value>",
+      "description": "Organize your copies into albums.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "album remove",
+      "args": "<value>",
+      "description": "Organize your copies into albums.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "album edit",
+      "args": "<value>",
+      "description": "Organize your copies into albums.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "album visibility",
+      "args": "<value>",
+      "description": "Organize your copies into albums.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "album view",
+      "args": "<value> [user]",
+      "description": "Organize your copies into albums.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "showcase add",
+      "args": "<value>",
+      "description": "Arrange a three-card gallery.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "showcase remove",
+      "args": "<value>",
+      "description": "Arrange a three-card gallery.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "showcase edit",
+      "args": "<value>",
+      "description": "Arrange a three-card gallery.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "showcase visibility",
+      "args": "<value>",
+      "description": "Arrange a three-card gallery.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "showcase view",
+      "args": "[user]",
+      "description": "Arrange a three-card gallery.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "trade request",
+      "args": "<user>",
+      "description": "Review one-for-one exchanges. Opt in under /preferences.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "trade accept",
+      "args": "<value>",
+      "description": "Review one-for-one exchanges. Opt in under /preferences.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "trade offer",
+      "args": "<value>",
+      "description": "Review one-for-one exchanges. Opt in under /preferences.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "trade cancel",
+      "args": "<value>",
+      "description": "Review one-for-one exchanges. Opt in under /preferences.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "trade view",
+      "args": "<value>",
+      "description": "Review one-for-one exchanges. Opt in under /preferences.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "trade history",
+      "args": "",
+      "description": "Review one-for-one exchanges. Opt in under /preferences.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "trade report",
+      "args": "<value>",
+      "description": "Review one-for-one exchanges. Opt in under /preferences.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Ascension"
+    },
+    {
+      "name": "levelroles list",
+      "args": "",
+      "description": "Set local level roles, retention and assignment mode.",
+      "access": "Manage Server + role checks",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelroles add",
+      "args": "<level> <role>",
+      "description": "Set local level roles, retention and assignment mode.",
+      "access": "Manage Server + role checks",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelroles edit",
+      "args": "<level> <role>",
+      "description": "Set local level roles, retention and assignment mode.",
+      "access": "Manage Server + role checks",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelroles remove",
+      "args": "<level>",
+      "description": "Set local level roles, retention and assignment mode.",
+      "access": "Manage Server + role checks",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelroles mode",
+      "args": "<mode>",
+      "description": "Set local level roles, retention and assignment mode.",
+      "access": "Manage Server + role checks",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelroles sync",
+      "args": "",
+      "description": "Set local level roles, retention and assignment mode.",
+      "access": "Manage Server + role checks",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelroles preview",
+      "args": "<level>",
+      "description": "Set local level roles, retention and assignment mode.",
+      "access": "Manage Server + role checks",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelroles reset",
+      "args": "",
+      "description": "Set local level roles, retention and assignment mode.",
+      "access": "Manage Server + role checks",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelroles settings",
+      "args": "<retain>",
+      "description": "Set local level roles, retention and assignment mode.",
+      "access": "Manage Server + role checks",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "customcommand create",
+      "args": "<key> <value>",
+      "description": "Preview server replies or edit text, colours and permissions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "customcommand edit",
+      "args": "<key> <value>",
+      "description": "Preview server replies or edit text, colours and permissions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "customcommand delete",
+      "args": "<key>",
+      "description": "Preview server replies or edit text, colours and permissions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "customcommand list",
+      "args": "",
+      "description": "Preview server replies or edit text, colours and permissions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "customcommand preview",
+      "args": "<key> [value]",
+      "description": "Preview server replies or edit text, colours and permissions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "customcommand enable",
+      "args": "<key>",
+      "description": "Preview server replies or edit text, colours and permissions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "customcommand disable",
+      "args": "<key>",
+      "description": "Preview server replies or edit text, colours and permissions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "customcommand permissions",
+      "args": "<key> <seconds> [role] [channel]",
+      "description": "Preview server replies or edit text, colours and permissions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "aliases add",
+      "args": "<key> <value>",
+      "description": "Manage local shortcuts for public commands.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "aliases remove",
+      "args": "<key>",
+      "description": "Manage local shortcuts for public commands.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "aliases list",
+      "args": "",
+      "description": "Manage local shortcuts for public commands.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "commandsettings set",
+      "args": "<key> <seconds> [role] [channel]",
+      "description": "Set local cooldowns and restrictions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "commandsettings reset",
+      "args": "<key>",
+      "description": "Set local cooldowns and restrictions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "commandsettings list",
+      "args": "",
+      "description": "Set local cooldowns and restrictions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "commandsettings enable",
+      "args": "<key>",
+      "description": "Set local cooldowns and restrictions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "commandsettings disable",
+      "args": "<key>",
+      "description": "Set local cooldowns and restrictions.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "prefix view",
+      "args": "",
+      "description": "View or manage this server’s command prefix.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Getting Started"
+    },
+    {
+      "name": "prefix set",
+      "args": "<prefix>",
+      "description": "View or manage this server’s command prefix.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Getting Started"
+    },
+    {
+      "name": "prefix reset",
+      "args": "",
+      "description": "View or manage this server’s command prefix.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Getting Started"
+    },
+    {
+      "name": "cards evolve",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards lineage",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards collection",
+      "args": "[user] [edition]",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "col"
+      ],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards index",
+      "args": "",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards sets",
+      "args": "",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards inspect",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards showcase",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards banner",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards background",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards clear",
+      "args": "",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards rarest",
+      "args": "[user]",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards circulation",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards compare",
+      "args": "<user>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards leaderboard",
+      "args": "[metric] [scope]",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards lock",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards unlock",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "cards recycle",
+      "args": "<card>",
+      "description": "Collect, inspect and equip cards across seven collections.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "packs inventory",
+      "args": "",
+      "description": "Check earned packs, exact odds and opening history.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "pack"
+      ],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "packs info",
+      "args": "<pack>",
+      "description": "Check earned packs, exact odds and opening history.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "packs open",
+      "args": "<pack> [count]",
+      "description": "Check earned packs, exact odds and opening history.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "open"
+      ],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "packs history",
+      "args": "",
+      "description": "Check earned packs, exact odds and opening history.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cards & Packs"
+    },
+    {
+      "name": "profile",
+      "args": "[action] [user]",
+      "description": "View your profile or another member’s card.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "p"
+      ],
+      "section": "Getting Started"
+    },
+    {
+      "name": "rank",
+      "args": "[user] [scope]",
+      "description": "Check a level, rank tier and position.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "r"
+      ],
+      "section": "Profiles & Rankings"
+    },
+    {
+      "name": "stats",
+      "args": "[user] [scope] [category]",
+      "description": "See progress by activity.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Activity & Progression"
+    },
+    {
+      "name": "leaderboard",
+      "args": "[scope] [category] [period]",
+      "description": "Browse players or use /leaderboard scope:servers for global server ranks.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "lb",
+        "top"
+      ],
+      "section": "Profiles & Rankings"
+    },
+    {
+      "name": "compare",
+      "args": "<user>",
+      "description": "Compare lifetime XP with another player.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Profiles & Rankings"
+    },
+    {
+      "name": "achievements",
+      "args": "[user]",
+      "description": "Review badges and progress.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "ach"
+      ],
+      "section": "Achievements"
+    },
+    {
+      "name": "balance",
+      "args": "",
+      "description": "See your private Ascend Coins balance.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "bal"
+      ],
+      "section": "Economy & Shop"
+    },
+    {
+      "name": "daily",
+      "args": "",
+      "description": "Collect your daily allowance.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "weekly",
+      "args": "",
+      "description": "Claim your bonus after a weekly challenge.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "shop",
+      "args": "",
+      "description": "Preview cosmetics before buying.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cosmetics"
+    },
+    {
+      "name": "inventory",
+      "args": "",
+      "description": "See the items you own.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "inv"
+      ],
+      "section": "Cosmetics"
+    },
+    {
+      "name": "buy",
+      "args": "<item>",
+      "description": "Purchase a cosmetic with Ascend Coins.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cosmetics"
+    },
+    {
+      "name": "equip",
+      "args": "<item>",
+      "description": "Wear an item from your collection.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cosmetics"
+    },
+    {
+      "name": "unequip",
+      "args": "<item>",
+      "description": "Remove an equipped item.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Cosmetics"
+    },
+    {
+      "name": "customize",
+      "args": "",
+      "description": "Profile Studio · Preview owned gear, effects and cards before saving.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "studio",
+        "custom"
+      ],
+      "section": "Cosmetics"
+    },
+    {
+      "name": "transactions",
+      "args": "",
+      "description": "Review recent coin activity.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Economy & Shop"
+    },
+    {
+      "name": "season",
+      "args": "[name]",
+      "description": "View a current or past season.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Profiles & Rankings"
+    },
+    {
+      "name": "challenges",
+      "args": "",
+      "description": "Track daily and weekly goals.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Activity & Progression"
+    },
+    {
+      "name": "prestige",
+      "args": "",
+      "description": "Check eligibility and confirm prestige.",
+      "access": "Member",
+      "prefix": false,
+      "aliases": [],
+      "section": "Profiles & Rankings"
+    },
+    {
+      "name": "rewards view",
+      "args": "",
+      "description": "Review upcoming and available rewards.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "rewards claim",
+      "args": "",
+      "description": "Review upcoming and available rewards.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "rewards history",
+      "args": "",
+      "description": "Review upcoming and available rewards.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "rewards upcoming",
+      "args": "",
+      "description": "Review upcoming and available rewards.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Rewards & Crates"
+    },
+    {
+      "name": "setup",
+      "args": "",
+      "description": "Configure your community.",
+      "access": "Manage Server",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "settings",
+      "args": "",
+      "description": "Change activity rules and features.",
+      "access": "Manage Server",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "xp add",
+      "args": "<user> <amount> [category]",
+      "description": "Manage local XP.",
+      "access": "Manage Server",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "xp remove",
+      "args": "<user> <amount> [category]",
+      "description": "Manage local XP.",
+      "access": "Manage Server",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "xp reset",
+      "args": "<user>",
+      "description": "Manage local XP.",
+      "access": "Manage Server",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "xp multiplier",
+      "args": "<value> [role]",
+      "description": "Manage local XP.",
+      "access": "Manage Server",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "ignore channel",
+      "args": "<channel>",
+      "description": "Toggle a channel or role exclusion.",
+      "access": "Manage Server",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "ignore role",
+      "args": "<role>",
+      "description": "Toggle a channel or role exclusion.",
+      "access": "Manage Server",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "role-reward add",
+      "args": "<role> <level>",
+      "description": "Link a role to a level.",
+      "access": "Manage Server + role checks",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "role-reward remove",
+      "args": "<role>",
+      "description": "Link a role to a level.",
+      "access": "Manage Server + role checks",
+      "prefix": false,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelup settings",
+      "args": "",
+      "description": "Set an announcement channel and message.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelup channel",
+      "args": "<mode> [channel]",
+      "description": "Set an announcement channel and message.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelup enable",
+      "args": "",
+      "description": "Set an announcement channel and message.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelup disable",
+      "args": "",
+      "description": "Set an announcement channel and message.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelup message",
+      "args": "<value>",
+      "description": "Set an announcement channel and message.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelup preview",
+      "args": "[value]",
+      "description": "Set an announcement channel and message.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "levelup policy",
+      "args": "<minimum> <milestones>",
+      "description": "Set an announcement channel and message.",
+      "access": "Manage Server",
+      "prefix": true,
+      "aliases": [],
+      "section": "Server Administration"
+    },
+    {
+      "name": "info feature",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info crates",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info levels",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info profile",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info website",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info levelroles",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info effects",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info customization",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info customcommands",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info rewards",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info mutations",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info bot",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info command",
+      "args": "<command>",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info user",
+      "args": "[user]",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info server",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info ranks",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info xp",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info economy",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info season",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info privacy",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info updates",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info cards",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info packs",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info rarity",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "info collection",
+      "args": "",
+      "description": "Learn about AscendX and its progression rules.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "preferences",
+      "args": "",
+      "description": "Choose what to share and which updates to receive.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "help",
+      "args": "[command]",
+      "description": "Explore AscendX commands.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [
+        "h"
+      ],
+      "section": "Getting Started"
+    },
+    {
+      "name": "about",
+      "args": "",
+      "description": "Meet AscendX and its developer.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Getting Started"
+    },
+    {
+      "name": "ping",
+      "args": "",
+      "description": "Check the gateway response time.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "invite",
+      "args": "",
+      "description": "Add AscendX to a server.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "support",
+      "args": "",
+      "description": "Find help for your community.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "privacy",
+      "args": "",
+      "description": "Choose coin visibility and reward notifications.",
+      "access": "Member",
+      "prefix": true,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "data export",
+      "args": "",
+      "description": "Export your data or request deletion.",
+      "access": "Member",
+      "prefix": false,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    },
+    {
+      "name": "data delete",
+      "args": "",
+      "description": "Export your data or request deletion.",
+      "access": "Member",
+      "prefix": false,
+      "aliases": [],
+      "section": "Utilities & Privacy"
+    }
+  ],
+  "rarity": [
+    "Common",
+    "Uncommon",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Divine",
+    "Celestial",
+    "Transcendent",
+    "Singularity"
+  ],
+  "sources": [
+    {
+      "moon": false,
+      "name": "starter",
+      "requirement": "Global level 5",
+      "slots": 3,
+      "total": 100,
+      "entries": [
+        {
+          "id": "ren",
+          "w": 60
+        },
+        {
+          "id": "yua",
+          "w": 30
+        },
+        {
+          "id": "orin",
+          "w": 10
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "ascension",
+      "requirement": "Global level 10, 20 and every ten levels outside special milestones",
+      "slots": 3,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "ren",
+          "w": 600000
+        },
+        {
+          "id": "yua",
+          "w": 250000
+        },
+        {
+          "id": "orin",
+          "w": 100000
+        },
+        {
+          "id": "zai",
+          "w": 40000
+        },
+        {
+          "id": "kuro",
+          "w": 9000
+        },
+        {
+          "id": "sera",
+          "w": 800
+        },
+        {
+          "id": "lune",
+          "w": 150
+        },
+        {
+          "id": "vey",
+          "w": 49
+        },
+        {
+          "id": "io",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "elite",
+      "requirement": "Levels 30, 50 and 75",
+      "slots": 3,
+      "total": 100000,
+      "entries": [
+        {
+          "id": "orin",
+          "w": 60000
+        },
+        {
+          "id": "zai",
+          "w": 30000
+        },
+        {
+          "id": "kuro",
+          "w": 9000
+        },
+        {
+          "id": "sera",
+          "w": 850
+        },
+        {
+          "id": "lune",
+          "w": 120
+        },
+        {
+          "id": "vey",
+          "w": 29
+        },
+        {
+          "id": "io",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "prestige",
+      "requirement": "Prestige or levels 100 and 150",
+      "slots": 3,
+      "total": 10000,
+      "entries": [
+        {
+          "id": "kuro",
+          "w": 7000
+        },
+        {
+          "id": "sera",
+          "w": 2200
+        },
+        {
+          "id": "kuro-prestige",
+          "w": 650
+        },
+        {
+          "id": "vey",
+          "w": 130
+        },
+        {
+          "id": "io-prestige",
+          "w": 19
+        },
+        {
+          "id": "io",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "seasonal",
+      "requirement": "Season settlement with eligible XP",
+      "slots": 3,
+      "total": 100,
+      "entries": [
+        {
+          "id": "yua",
+          "w": 60
+        },
+        {
+          "id": "yua-sakura",
+          "w": 30
+        },
+        {
+          "id": "sera",
+          "w": 9
+        },
+        {
+          "id": "lune",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "founder",
+      "requirement": "Reach level 5 before 1 February 2027 UTC",
+      "slots": 1,
+      "total": 100,
+      "entries": [
+        {
+          "id": "ren-founder",
+          "w": 100
+        }
+      ]
+    },
+    {
+      "moon": true,
+      "name": "moon",
+      "requirement": "Earned levels 15, 45 and 95",
+      "slots": 3,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "nagi",
+          "w": 480000
+        },
+        {
+          "id": "koharu",
+          "w": 280000
+        },
+        {
+          "id": "daigo",
+          "w": 150000
+        },
+        {
+          "id": "mizuki",
+          "w": 75000
+        },
+        {
+          "id": "raku",
+          "w": 13000
+        },
+        {
+          "id": "amara",
+          "w": 1600
+        },
+        {
+          "id": "shion",
+          "w": 350
+        },
+        {
+          "id": "eira",
+          "w": 49
+        },
+        {
+          "id": "isen",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "transcendent",
+      "requirement": "Levels 200, 300 and 500",
+      "slots": 3,
+      "total": 10000,
+      "entries": [
+        {
+          "id": "sera",
+          "w": 5000
+        },
+        {
+          "id": "lune",
+          "w": 3000
+        },
+        {
+          "id": "vey",
+          "w": 1800
+        },
+        {
+          "id": "io-prestige",
+          "w": 199
+        },
+        {
+          "id": "io",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "frost",
+      "requirement": "Earned global level 25",
+      "slots": 3,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "lumi",
+          "w": 260000
+        },
+        {
+          "id": "toma",
+          "w": 210000
+        },
+        {
+          "id": "mina",
+          "w": 170000
+        },
+        {
+          "id": "borin",
+          "w": 120000
+        },
+        {
+          "id": "yori",
+          "w": 90000
+        },
+        {
+          "id": "sven",
+          "w": 65000
+        },
+        {
+          "id": "neve",
+          "w": 42000
+        },
+        {
+          "id": "fenna",
+          "w": 25000
+        },
+        {
+          "id": "jin",
+          "w": 11000
+        },
+        {
+          "id": "ursa",
+          "w": 4800
+        },
+        {
+          "id": "haneul",
+          "w": 1600
+        },
+        {
+          "id": "runa",
+          "w": 450
+        },
+        {
+          "id": "akiro",
+          "w": 120
+        },
+        {
+          "id": "kelan",
+          "w": 25
+        },
+        {
+          "id": "sola",
+          "w": 4
+        },
+        {
+          "id": "vael",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "tide",
+      "requirement": "Earned global level 35",
+      "slots": 3,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "kai",
+          "w": 260000
+        },
+        {
+          "id": "rin",
+          "w": 210000
+        },
+        {
+          "id": "bran",
+          "w": 170000
+        },
+        {
+          "id": "pico",
+          "w": 120000
+        },
+        {
+          "id": "aoi",
+          "w": 90000
+        },
+        {
+          "id": "nara",
+          "w": 65000
+        },
+        {
+          "id": "pip",
+          "w": 42000
+        },
+        {
+          "id": "maris",
+          "w": 25000
+        },
+        {
+          "id": "irie",
+          "w": 11000
+        },
+        {
+          "id": "garr",
+          "w": 4800
+        },
+        {
+          "id": "lyra",
+          "w": 1600
+        },
+        {
+          "id": "reef",
+          "w": 450
+        },
+        {
+          "id": "seth",
+          "w": 120
+        },
+        {
+          "id": "nami",
+          "w": 25
+        },
+        {
+          "id": "marea",
+          "w": 4
+        },
+        {
+          "id": "thal",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "ember",
+      "requirement": "Earned global level 55",
+      "slots": 3,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "suzu",
+          "w": 260000
+        },
+        {
+          "id": "emi",
+          "w": 210000
+        },
+        {
+          "id": "goro",
+          "w": 170000
+        },
+        {
+          "id": "shu",
+          "w": 120000
+        },
+        {
+          "id": "aya",
+          "w": 90000
+        },
+        {
+          "id": "mei",
+          "w": 65000
+        },
+        {
+          "id": "iwa",
+          "w": 42000
+        },
+        {
+          "id": "zahra",
+          "w": 25000
+        },
+        {
+          "id": "tori",
+          "w": 11000
+        },
+        {
+          "id": "saya",
+          "w": 4800
+        },
+        {
+          "id": "kenzo",
+          "w": 1600
+        },
+        {
+          "id": "raiga",
+          "w": 450
+        },
+        {
+          "id": "taro",
+          "w": 120
+        },
+        {
+          "id": "yomi",
+          "w": 25
+        },
+        {
+          "id": "akuma",
+          "w": 4
+        },
+        {
+          "id": "hinata",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "grove",
+      "requirement": "Earned global level 65",
+      "slots": 3,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "moss",
+          "w": 260000
+        },
+        {
+          "id": "fia",
+          "w": 210000
+        },
+        {
+          "id": "elio",
+          "w": 170000
+        },
+        {
+          "id": "tull",
+          "w": 120000
+        },
+        {
+          "id": "briar",
+          "w": 90000
+        },
+        {
+          "id": "iris",
+          "w": 65000
+        },
+        {
+          "id": "roa",
+          "w": 42000
+        },
+        {
+          "id": "ash",
+          "w": 25000
+        },
+        {
+          "id": "poppy",
+          "w": 11000
+        },
+        {
+          "id": "pan",
+          "w": 4800
+        },
+        {
+          "id": "delta",
+          "w": 1600
+        },
+        {
+          "id": "idris",
+          "w": 450
+        },
+        {
+          "id": "alba",
+          "w": 120
+        },
+        {
+          "id": "lupin",
+          "w": 25
+        },
+        {
+          "id": "papillon",
+          "w": 4
+        },
+        {
+          "id": "sylva",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "name": "astral",
+      "requirement": "Earned global level 85",
+      "slots": 3,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "leo",
+          "w": 260000
+        },
+        {
+          "id": "mira",
+          "w": 210000
+        },
+        {
+          "id": "orr",
+          "w": 170000
+        },
+        {
+          "id": "vivi",
+          "w": 120000
+        },
+        {
+          "id": "rosa",
+          "w": 90000
+        },
+        {
+          "id": "alix",
+          "w": 65000
+        },
+        {
+          "id": "sol",
+          "w": 42000
+        },
+        {
+          "id": "iman",
+          "w": 25000
+        },
+        {
+          "id": "nyx",
+          "w": 11000
+        },
+        {
+          "id": "cael",
+          "w": 4800
+        },
+        {
+          "id": "mau",
+          "w": 1600
+        },
+        {
+          "id": "vesper",
+          "w": 450
+        },
+        {
+          "id": "selene",
+          "w": 120
+        },
+        {
+          "id": "altair",
+          "w": 25
+        },
+        {
+          "id": "aura",
+          "w": 4
+        },
+        {
+          "id": "umbra",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "price": 500,
+      "name": "adventurer",
+      "requirement": "500 AC · /crates buy · starter pool",
+      "slots": 1,
+      "total": 100,
+      "entries": [
+        {
+          "id": "ren",
+          "w": 60
+        },
+        {
+          "id": "yua",
+          "w": 30
+        },
+        {
+          "id": "orin",
+          "w": 10
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "price": 1750,
+      "name": "elite-box",
+      "requirement": "1750 AC · /crates buy · elite pool",
+      "slots": 3,
+      "total": 100000,
+      "entries": [
+        {
+          "id": "orin",
+          "w": 60000
+        },
+        {
+          "id": "zai",
+          "w": 30000
+        },
+        {
+          "id": "kuro",
+          "w": 9000
+        },
+        {
+          "id": "sera",
+          "w": 850
+        },
+        {
+          "id": "lune",
+          "w": 120
+        },
+        {
+          "id": "vey",
+          "w": 29
+        },
+        {
+          "id": "io",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": true,
+      "price": 4500,
+      "name": "mythic",
+      "requirement": "4500 AC · /crates buy · moon pool",
+      "slots": 5,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "nagi",
+          "w": 480000
+        },
+        {
+          "id": "koharu",
+          "w": 280000
+        },
+        {
+          "id": "daigo",
+          "w": 150000
+        },
+        {
+          "id": "mizuki",
+          "w": 75000
+        },
+        {
+          "id": "raku",
+          "w": 13000
+        },
+        {
+          "id": "amara",
+          "w": 1600
+        },
+        {
+          "id": "shion",
+          "w": 350
+        },
+        {
+          "id": "eira",
+          "w": 49
+        },
+        {
+          "id": "isen",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "price": 8500,
+      "name": "celestial",
+      "requirement": "8500 AC · /crates buy · frost pool",
+      "slots": 8,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "lumi",
+          "w": 260000
+        },
+        {
+          "id": "toma",
+          "w": 210000
+        },
+        {
+          "id": "mina",
+          "w": 170000
+        },
+        {
+          "id": "borin",
+          "w": 120000
+        },
+        {
+          "id": "yori",
+          "w": 90000
+        },
+        {
+          "id": "sven",
+          "w": 65000
+        },
+        {
+          "id": "neve",
+          "w": 42000
+        },
+        {
+          "id": "fenna",
+          "w": 25000
+        },
+        {
+          "id": "jin",
+          "w": 11000
+        },
+        {
+          "id": "ursa",
+          "w": 4800
+        },
+        {
+          "id": "haneul",
+          "w": 1600
+        },
+        {
+          "id": "runa",
+          "w": 450
+        },
+        {
+          "id": "akiro",
+          "w": 120
+        },
+        {
+          "id": "kelan",
+          "w": 25
+        },
+        {
+          "id": "sola",
+          "w": 4
+        },
+        {
+          "id": "vael",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "price": 16000,
+      "name": "ascendant",
+      "requirement": "16000 AC · /crates buy · astral pool",
+      "slots": 12,
+      "total": 1000000,
+      "entries": [
+        {
+          "id": "leo",
+          "w": 260000
+        },
+        {
+          "id": "mira",
+          "w": 210000
+        },
+        {
+          "id": "orr",
+          "w": 170000
+        },
+        {
+          "id": "vivi",
+          "w": 120000
+        },
+        {
+          "id": "rosa",
+          "w": 90000
+        },
+        {
+          "id": "alix",
+          "w": 65000
+        },
+        {
+          "id": "sol",
+          "w": 42000
+        },
+        {
+          "id": "iman",
+          "w": 25000
+        },
+        {
+          "id": "nyx",
+          "w": 11000
+        },
+        {
+          "id": "cael",
+          "w": 4800
+        },
+        {
+          "id": "mau",
+          "w": 1600
+        },
+        {
+          "id": "vesper",
+          "w": 450
+        },
+        {
+          "id": "selene",
+          "w": 120
+        },
+        {
+          "id": "altair",
+          "w": 25
+        },
+        {
+          "id": "aura",
+          "w": 4
+        },
+        {
+          "id": "umbra",
+          "w": 1
+        }
+      ]
+    },
+    {
+      "moon": false,
+      "price": 32000,
+      "name": "singularity",
+      "requirement": "32000 AC · /crates buy · transcendent pool",
+      "slots": 20,
+      "total": 10000,
+      "entries": [
+        {
+          "id": "sera",
+          "w": 5000
+        },
+        {
+          "id": "lune",
+          "w": 3000
+        },
+        {
+          "id": "vey",
+          "w": 1800
+        },
+        {
+          "id": "io-prestige",
+          "w": 199
+        },
+        {
+          "id": "io",
+          "w": 1
+        }
+      ]
+    }
+  ],
+  "finishes": [
+    {
+      "name": "Standard",
+      "description": "Original print",
+      "base": 888888,
+      "moon": 900000
+    },
+    {
+      "name": "Shiny",
+      "description": "Golden star glints",
+      "base": 100000,
+      "moon": 0
+    },
+    {
+      "name": "Holographic",
+      "description": "Iridescent facets",
+      "base": 10000,
+      "moon": 0
+    },
+    {
+      "name": "Manga",
+      "description": "Halftone ink",
+      "base": 1000,
+      "moon": 0
+    },
+    {
+      "name": "Shadow",
+      "description": "Crimson shards",
+      "base": 100,
+      "moon": 0
+    },
+    {
+      "name": "Celestial",
+      "description": "Violet orbits",
+      "base": 10,
+      "moon": 0
+    },
+    {
+      "name": "Prismatic",
+      "description": "Spectrum foil",
+      "base": 1,
+      "moon": 0
+    },
+    {
+      "name": "Singularity",
+      "description": "Golden rings",
+      "base": 1,
+      "moon": 0
+    },
+    {
+      "name": "Sakura Bloom",
+      "description": "Windblown petals",
+      "base": 0,
+      "moon": 80000
+    },
+    {
+      "name": "Frozen Soul",
+      "description": "Six-point ice crystals",
+      "base": 0,
+      "moon": 19000
+    },
+    {
+      "name": "Divine Gold",
+      "description": "Gilded diamonds",
+      "base": 0,
+      "moon": 990
+    },
+    {
+      "name": "Eclipse",
+      "description": "Concentric violet eclipse",
+      "base": 0,
+      "moon": 10
+    }
+  ],
+  "mutations": true,
+  "milestones": {
+    "5": [
+      "starter",
+      1
+    ],
+    "10": [
+      "ascension",
+      1
+    ],
+    "15": [
+      "moon",
+      1
+    ],
+    "20": [
+      "ascension",
+      1
+    ],
+    "25": [
+      "frost",
+      1
+    ],
+    "30": [
+      "elite",
+      1
+    ],
+    "35": [
+      "tide",
+      1
+    ],
+    "45": [
+      "moon",
+      1
+    ],
+    "50": [
+      "elite",
+      2
+    ],
+    "55": [
+      "ember",
+      1
+    ],
+    "65": [
+      "grove",
+      1
+    ],
+    "75": [
+      "elite",
+      3
+    ],
+    "85": [
+      "astral",
+      1
+    ],
+    "95": [
+      "moon",
+      2
+    ],
+    "100": [
+      "prestige",
+      1
+    ],
+    "150": [
+      "prestige",
+      3
+    ],
+    "200": [
+      "transcendent",
+      1
+    ],
+    "300": [
+      "transcendent",
+      2
+    ],
+    "500": [
+      "transcendent",
+      5
+    ]
+  },
+  "divisions": [
+    {
+      "id": "rookie",
+      "name": "Rookie",
+      "level": 1,
+      "coins": 0
+    },
+    {
+      "id": "bronze",
+      "name": "Bronze",
+      "level": 5,
+      "coins": 250
+    },
+    {
+      "id": "silver",
+      "name": "Silver",
+      "level": 10,
+      "coins": 250
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "level": 20,
+      "coins": 250
+    },
+    {
+      "id": "platinum",
+      "name": "Platinum",
+      "level": 35,
+      "coins": 250
+    },
+    {
+      "id": "diamond",
+      "name": "Diamond",
+      "level": 50,
+      "coins": 250
+    },
+    {
+      "id": "master",
+      "name": "Master",
+      "level": 75,
+      "coins": 250
+    },
+    {
+      "id": "grandmaster",
+      "name": "Grandmaster",
+      "level": 100,
+      "coins": 250
+    },
+    {
+      "id": "champion",
+      "name": "Champion",
+      "level": 150,
+      "coins": 250
+    },
+    {
+      "id": "legend",
+      "name": "Legend",
+      "level": 200,
+      "coins": 250
+    },
+    {
+      "id": "mythic",
+      "name": "Mythic",
+      "level": 300,
+      "coins": 250
+    },
+    {
+      "id": "immortal",
+      "name": "Immortal",
+      "level": 500,
+      "coins": 250
+    }
+  ],
+  "cards": [
+    {
+      "id": "ren",
+      "name": "Ren",
+      "title": "The Wanderer",
+      "lore": "He carries the last letter from a city erased at dawn.",
+      "tier": 0,
+      "edition": "Awakening",
+      "faction": "Storm Vanguard",
+      "variant": "Standard",
+      "series": "Awakening",
+      "forms": [
+        "The Wanderer",
+        "Dawn Courier",
+        "Keeper of the Sun"
+      ]
+    },
+    {
+      "id": "yua",
+      "name": "Yua",
+      "title": "Sakura Guardian",
+      "lore": "Each blossom in her hair remembers a promise the city forgot.",
+      "tier": 1,
+      "edition": "Awakening",
+      "faction": "Sakura Covenant",
+      "variant": "Standard",
+      "series": "Awakening",
+      "forms": [
+        "Sakura Guardian"
+      ]
+    },
+    {
+      "id": "orin",
+      "name": "Orin",
+      "title": "Frostbound Knight",
+      "lore": "He froze the eastern gate one second before the bells fell silent.",
+      "tier": 2,
+      "edition": "Awakening",
+      "faction": "Frostbound",
+      "variant": "Standard",
+      "series": "Awakening",
+      "forms": [
+        "Frostbound Knight"
+      ]
+    },
+    {
+      "id": "zai",
+      "name": "Zai",
+      "title": "Stormcaller",
+      "lore": "She hears the missing bell in every burst of static.",
+      "tier": 3,
+      "edition": "Awakening",
+      "faction": "Storm Vanguard",
+      "variant": "Standard",
+      "series": "Awakening",
+      "forms": [
+        "Stormcaller"
+      ]
+    },
+    {
+      "id": "kuro",
+      "name": "Kuro",
+      "title": "Phantom Ronin",
+      "lore": "His shadow crossed the gate alone and came back wearing a mask.",
+      "tier": 4,
+      "edition": "Awakening",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Awakening",
+      "forms": [
+        "Phantom Ronin"
+      ]
+    },
+    {
+      "id": "sera",
+      "name": "Sera",
+      "title": "Crimson Sovereign",
+      "lore": "She traded her crown for a single minute of yesterday.",
+      "tier": 5,
+      "edition": "Awakening",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Awakening",
+      "forms": [
+        "Crimson Sovereign"
+      ]
+    },
+    {
+      "id": "lune",
+      "name": "Lune",
+      "title": "Astral Empress",
+      "lore": "Her star charts trace the streets of the vanished city.",
+      "tier": 6,
+      "edition": "Awakening",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Awakening",
+      "forms": [
+        "Astral Empress"
+      ]
+    },
+    {
+      "id": "vey",
+      "name": "Vey",
+      "title": "Void Emperor",
+      "lore": "He keeps the stolen dawn inside an empty sun.",
+      "tier": 7,
+      "edition": "Awakening",
+      "faction": "Voidborn",
+      "variant": "Standard",
+      "series": "Awakening",
+      "forms": [
+        "Void Emperor"
+      ]
+    },
+    {
+      "id": "io",
+      "name": "Io",
+      "title": "The First Ascendant",
+      "lore": "She opens the letter. In her own handwriting it reads, ring the ninth bell.",
+      "tier": 9,
+      "edition": "Awakening",
+      "faction": "The Ascendants",
+      "variant": "Standard",
+      "series": "Awakening",
+      "forms": [
+        "The First Ascendant"
+      ]
+    },
+    {
+      "id": "ren-founder",
+      "name": "Ren",
+      "title": "The Wanderer",
+      "lore": "He carries the last letter from a city erased at dawn.",
+      "tier": 2,
+      "edition": "Founder",
+      "faction": "Storm Vanguard",
+      "variant": "Manga",
+      "series": "Awakening",
+      "forms": [
+        "The Wanderer"
+      ]
+    },
+    {
+      "id": "yua-sakura",
+      "name": "Yua",
+      "title": "Sakura Guardian",
+      "lore": "Each blossom in her hair remembers a promise the city forgot.",
+      "tier": 4,
+      "edition": "Sakura",
+      "faction": "Sakura Covenant",
+      "variant": "Petal foil",
+      "series": "Awakening",
+      "forms": [
+        "Sakura Guardian"
+      ]
+    },
+    {
+      "id": "kuro-prestige",
+      "name": "Kuro",
+      "title": "Phantom Ronin",
+      "lore": "His shadow crossed the gate alone and came back wearing a mask.",
+      "tier": 6,
+      "edition": "Prestige",
+      "faction": "Crimson Eclipse",
+      "variant": "Monochrome",
+      "series": "Awakening",
+      "forms": [
+        "Phantom Ronin"
+      ]
+    },
+    {
+      "id": "io-prestige",
+      "name": "Io",
+      "title": "The First Ascendant",
+      "lore": "She opens the letter. In her own handwriting it reads, ring the ninth bell.",
+      "tier": 8,
+      "edition": "Prestige",
+      "faction": "The Ascendants",
+      "variant": "Prism",
+      "series": "Awakening",
+      "forms": [
+        "The First Ascendant"
+      ]
+    },
+    {
+      "id": "yua-crane",
+      "name": "Yua",
+      "title": "Keeper of Wishes",
+      "lore": "Each blossom in her hair remembers a promise the city forgot.",
+      "tier": 4,
+      "edition": "Crane Festival",
+      "faction": "Sakura Covenant",
+      "variant": "Crafted",
+      "series": "Awakening",
+      "forms": [
+        "Keeper of Wishes"
+      ]
+    },
+    {
+      "id": "nagi",
+      "name": "Nagi",
+      "title": "River Piper",
+      "lore": "His tune calls drowned bridges back to the surface.",
+      "tier": 0,
+      "edition": "Moon Court",
+      "faction": "Reed Guild",
+      "variant": "Standard",
+      "series": "Moon Court",
+      "forms": [
+        "River Piper"
+      ]
+    },
+    {
+      "id": "koharu",
+      "name": "Koharu",
+      "title": "Foxfire Keeper",
+      "lore": "She counts every lantern on the way home. Tonight there is one too many.",
+      "tier": 1,
+      "edition": "Moon Court",
+      "faction": "Reed Guild",
+      "variant": "Standard",
+      "series": "Moon Court",
+      "forms": [
+        "Foxfire Keeper"
+      ]
+    },
+    {
+      "id": "daigo",
+      "name": "Daigo",
+      "title": "The Red Gate",
+      "lore": "No army has crossed his bridge. Children pay a toll of one good joke.",
+      "tier": 2,
+      "edition": "Moon Court",
+      "faction": "Iron Vow",
+      "variant": "Standard",
+      "series": "Moon Court",
+      "forms": [
+        "The Red Gate"
+      ]
+    },
+    {
+      "id": "mizuki",
+      "name": "Mizuki",
+      "title": "Blade of Spring",
+      "lore": "Her blade cuts the ribbon that binds the capital to its reflection.",
+      "tier": 3,
+      "edition": "Moon Court",
+      "faction": "Moon Court",
+      "variant": "Standard",
+      "series": "Moon Court",
+      "forms": [
+        "Blade of Spring"
+      ]
+    },
+    {
+      "id": "raku",
+      "name": "Raku",
+      "title": "Keeper of Crows",
+      "lore": "Every crow carries a name he refused to give the emperor.",
+      "tier": 4,
+      "edition": "Moon Court",
+      "faction": "Night Watch",
+      "variant": "Standard",
+      "series": "Moon Court",
+      "forms": [
+        "Keeper of Crows"
+      ]
+    },
+    {
+      "id": "amara",
+      "name": "Amara",
+      "title": "Sun Weaver",
+      "lore": "She braids the last light of each day into a map of tomorrow.",
+      "tier": 5,
+      "edition": "Moon Court",
+      "faction": "Sun Archive",
+      "variant": "Standard",
+      "series": "Moon Court",
+      "forms": [
+        "Sun Weaver"
+      ]
+    },
+    {
+      "id": "shion",
+      "name": "Shion",
+      "title": "Exiled Horn",
+      "lore": "He waits beneath the red maple for a pardon he will never accept.",
+      "tier": 6,
+      "edition": "Moon Court",
+      "faction": "Iron Vow",
+      "variant": "Standard",
+      "series": "Moon Court",
+      "forms": [
+        "Exiled Horn"
+      ]
+    },
+    {
+      "id": "eira",
+      "name": "Eira",
+      "title": "Winter Oracle",
+      "lore": "The snow in her palm falls upward when a prophecy changes.",
+      "tier": 7,
+      "edition": "Moon Court",
+      "faction": "Night Watch",
+      "variant": "Standard",
+      "series": "Moon Court",
+      "forms": [
+        "Winter Oracle"
+      ]
+    },
+    {
+      "id": "isen",
+      "name": "Isen",
+      "title": "The Hollow Sun",
+      "lore": "He swallowed the ninth bell to keep the moon from rising twice.",
+      "tier": 9,
+      "edition": "Moon Court",
+      "faction": "Sun Archive",
+      "variant": "Standard",
+      "series": "Moon Court",
+      "forms": [
+        "The Hollow Sun"
+      ]
+    },
+    {
+      "id": "lumi",
+      "name": "Lumi",
+      "title": "Owl Post",
+      "lore": "The owl will only deliver letters written on the first snow.",
+      "tier": 0,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Owl Post"
+      ]
+    },
+    {
+      "id": "toma",
+      "name": "Toma",
+      "title": "Sled Racer",
+      "lore": "He races the shadow of the mountain before it reaches the pass.",
+      "tier": 0,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Sled Racer"
+      ]
+    },
+    {
+      "id": "mina",
+      "name": "Mina",
+      "title": "Seal Keeper",
+      "lore": "The little seal finds breathing holes in the palace floor.",
+      "tier": 1,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Seal Keeper"
+      ]
+    },
+    {
+      "id": "borin",
+      "name": "Borin",
+      "title": "Pass Keeper",
+      "lore": "He marks the height of the glacier on his staff each winter.",
+      "tier": 1,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Pass Keeper"
+      ]
+    },
+    {
+      "id": "yori",
+      "name": "Yori",
+      "title": "Lantern Healer",
+      "lore": "Her flame restores warmth at the cost of a summer memory.",
+      "tier": 1,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Lantern Healer"
+      ]
+    },
+    {
+      "id": "sven",
+      "name": "Sven",
+      "title": "Horn of Ice",
+      "lore": "His horn sounds a day before the avalanche.",
+      "tier": 2,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Horn of Ice"
+      ]
+    },
+    {
+      "id": "neve",
+      "name": "Neve",
+      "title": "Blind Oracle",
+      "lore": "Her veil is woven from the paths she chose to forget.",
+      "tier": 2,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Blind Oracle"
+      ]
+    },
+    {
+      "id": "fenna",
+      "name": "Fenna",
+      "title": "Sable Fox",
+      "lore": "She leaves two trails in the snow. Neither leads to her den.",
+      "tier": 3,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Sable Fox"
+      ]
+    },
+    {
+      "id": "jin",
+      "name": "Jin",
+      "title": "Jade Archivist",
+      "lore": "His jade tablet names a queen erased from every family tree.",
+      "tier": 3,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Jade Archivist"
+      ]
+    },
+    {
+      "id": "ursa",
+      "name": "Ursa",
+      "title": "Polar Guard",
+      "lore": "The royal vault is safe while the bear dreams.",
+      "tier": 4,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Polar Guard"
+      ]
+    },
+    {
+      "id": "haneul",
+      "name": "Haneul",
+      "title": "Night Queen",
+      "lore": "Her coronation moon has hung in the sky for thirty years.",
+      "tier": 4,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Night Queen"
+      ]
+    },
+    {
+      "id": "runa",
+      "name": "Runa",
+      "title": "Scarlet Exile",
+      "lore": "She stole the royal seal to sign a truce.",
+      "tier": 5,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Scarlet Exile"
+      ]
+    },
+    {
+      "id": "akiro",
+      "name": "Akiro",
+      "title": "Blue Tempest",
+      "lore": "He was once a storm that wished to feel the cold.",
+      "tier": 6,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Blue Tempest"
+      ]
+    },
+    {
+      "id": "kelan",
+      "name": "Kelan",
+      "title": "Winter Judge",
+      "lore": "He weighs each lie against a feather of frost.",
+      "tier": 7,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Winter Judge"
+      ]
+    },
+    {
+      "id": "sola",
+      "name": "Sola",
+      "title": "Crystal Regent",
+      "lore": "Her crown splinters whenever a subject leaves the valley.",
+      "tier": 8,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "Crystal Regent"
+      ]
+    },
+    {
+      "id": "vael",
+      "name": "Vael",
+      "title": "White Sovereign",
+      "lore": "The mountains are the folded wings of his first form.",
+      "tier": 9,
+      "edition": "Frozen Dynasty",
+      "faction": "Frozen Dynasty",
+      "variant": "Standard",
+      "series": "Frozen Dynasty",
+      "forms": [
+        "White Sovereign"
+      ]
+    },
+    {
+      "id": "kai",
+      "name": "Kai",
+      "title": "Pearl Runner",
+      "lore": "He can hear the harbour market inside a pearl.",
+      "tier": 0,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Pearl Runner"
+      ]
+    },
+    {
+      "id": "rin",
+      "name": "Rin",
+      "title": "Reef Diver",
+      "lore": "She follows bubbles down instead of up.",
+      "tier": 0,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Reef Diver"
+      ]
+    },
+    {
+      "id": "bran",
+      "name": "Bran",
+      "title": "Net Master",
+      "lore": "Each morning he releases one dream caught in his nets.",
+      "tier": 1,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Net Master"
+      ]
+    },
+    {
+      "id": "pico",
+      "name": "Pico",
+      "title": "Gull Courier",
+      "lore": "He refuses payment until his passenger stops crying.",
+      "tier": 1,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Gull Courier"
+      ]
+    },
+    {
+      "id": "aoi",
+      "name": "Aoi",
+      "title": "Wave Singer",
+      "lore": "She composes a new current for every departing ship.",
+      "tier": 1,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Wave Singer"
+      ]
+    },
+    {
+      "id": "nara",
+      "name": "Nara",
+      "title": "Captain of Noon",
+      "lore": "Her crew navigates by the coins sewn to her coat.",
+      "tier": 2,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Captain of Noon"
+      ]
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "title": "Living Atlas",
+      "lore": "Green ink crawls across her charts whenever a new island surfaces.",
+      "tier": 2,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Living Atlas"
+      ]
+    },
+    {
+      "id": "maris",
+      "name": "Maris",
+      "title": "Beacon Keeper",
+      "lore": "She keeps a light burning for the ship that carried away the sun.",
+      "tier": 3,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Beacon Keeper"
+      ]
+    },
+    {
+      "id": "irie",
+      "name": "Irie",
+      "title": "Coral Oracle",
+      "lore": "Her crown grows a branch for every safe return.",
+      "tier": 3,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Coral Oracle"
+      ]
+    },
+    {
+      "id": "garr",
+      "name": "Garr",
+      "title": "Salt Admiral",
+      "lore": "The fleet he commands sank before he was born.",
+      "tier": 4,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Salt Admiral"
+      ]
+    },
+    {
+      "id": "lyra",
+      "name": "Lyra",
+      "title": "Violet Siren",
+      "lore": "The wrecks in her bay belong to sailors who stayed for an encore.",
+      "tier": 4,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Violet Siren"
+      ]
+    },
+    {
+      "id": "reef",
+      "name": "Reef",
+      "title": "Shark Knight",
+      "lore": "The treaty with the deep is etched inside his helm.",
+      "tier": 5,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Shark Knight"
+      ]
+    },
+    {
+      "id": "seth",
+      "name": "Seth",
+      "title": "Serpent of Gold",
+      "lore": "His scales pay a kingdom’s tribute to the tide.",
+      "tier": 6,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Serpent of Gold"
+      ]
+    },
+    {
+      "id": "nami",
+      "name": "Nami",
+      "title": "Jellyfish Veil",
+      "lore": "Her court glows in the midnight zone.",
+      "tier": 7,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Jellyfish Veil"
+      ]
+    },
+    {
+      "id": "marea",
+      "name": "Marea",
+      "title": "Empress Below",
+      "lore": "She gave the ocean its name and kept its voice.",
+      "tier": 8,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "Empress Below"
+      ]
+    },
+    {
+      "id": "thal",
+      "name": "Thal",
+      "title": "The Last Conch",
+      "lore": "A sea without shores waits inside his shell.",
+      "tier": 9,
+      "edition": "Azure Isles",
+      "faction": "Azure Isles",
+      "variant": "Standard",
+      "series": "Azure Isles",
+      "forms": [
+        "The Last Conch"
+      ]
+    },
+    {
+      "id": "suzu",
+      "name": "Suzu",
+      "title": "Fox at Dusk",
+      "lore": "A painted grin hides the name of a fallen house.",
+      "tier": 0,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Fox at Dusk"
+      ]
+    },
+    {
+      "id": "emi",
+      "name": "Emi",
+      "title": "Little Spark",
+      "lore": "She lights the signal fires with a snap of her fingers.",
+      "tier": 0,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Little Spark"
+      ]
+    },
+    {
+      "id": "goro",
+      "name": "Goro",
+      "title": "Cinder Smith",
+      "lore": "Every hammer stroke brings the furnace closer to waking.",
+      "tier": 1,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Cinder Smith"
+      ]
+    },
+    {
+      "id": "shu",
+      "name": "Shu",
+      "title": "Smoke Thief",
+      "lore": "He left the treasury empty except for the tax records.",
+      "tier": 1,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Smoke Thief"
+      ]
+    },
+    {
+      "id": "aya",
+      "name": "Aya",
+      "title": "Blue Cipher",
+      "lore": "Her letters can only be read by firelight.",
+      "tier": 1,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Blue Cipher"
+      ]
+    },
+    {
+      "id": "mei",
+      "name": "Mei",
+      "title": "Fan of Crows",
+      "lore": "One turn of her fan calls a hundred black wings.",
+      "tier": 2,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Fan of Crows"
+      ]
+    },
+    {
+      "id": "iwa",
+      "name": "Iwa",
+      "title": "Ash Elder",
+      "lore": "His smoke rings frame scenes of the old capital.",
+      "tier": 2,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Ash Elder"
+      ]
+    },
+    {
+      "id": "zahra",
+      "name": "Zahra",
+      "title": "Sun Dancer",
+      "lore": "The last step of her dance breaks the siege bell.",
+      "tier": 3,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Sun Dancer"
+      ]
+    },
+    {
+      "id": "tori",
+      "name": "Tori",
+      "title": "Raven Priest",
+      "lore": "He feeds the temple birds the names of lost pilgrims.",
+      "tier": 3,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Raven Priest"
+      ]
+    },
+    {
+      "id": "saya",
+      "name": "Saya",
+      "title": "Red Whisper",
+      "lore": "She can cross an autumn forest without stirring a leaf.",
+      "tier": 4,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Red Whisper"
+      ]
+    },
+    {
+      "id": "kenzo",
+      "name": "Kenzo",
+      "title": "Old Flame",
+      "lore": "His scar aches when the south gate opens.",
+      "tier": 4,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Old Flame"
+      ]
+    },
+    {
+      "id": "raiga",
+      "name": "Raiga",
+      "title": "Oni Keeper",
+      "lore": "He puts on the mask so the spirit cannot escape.",
+      "tier": 5,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Oni Keeper"
+      ]
+    },
+    {
+      "id": "taro",
+      "name": "Taro",
+      "title": "Gilded Throne",
+      "lore": "Gold melts from his crown into the city below.",
+      "tier": 6,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Gilded Throne"
+      ]
+    },
+    {
+      "id": "yomi",
+      "name": "Yomi",
+      "title": "Ash Sorceress",
+      "lore": "She grows a maple from the ashes of each fallen banner.",
+      "tier": 7,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Ash Sorceress"
+      ]
+    },
+    {
+      "id": "akuma",
+      "name": "Akuma",
+      "title": "Horn of Dawn",
+      "lore": "The rising sun catches on the tips of his horns.",
+      "tier": 8,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Horn of Dawn"
+      ]
+    },
+    {
+      "id": "hinata",
+      "name": "Hinata",
+      "title": "Phoenix Eternal",
+      "lore": "Every century she returns to the same cold hearth.",
+      "tier": 9,
+      "edition": "Crimson Eclipse",
+      "faction": "Crimson Eclipse",
+      "variant": "Standard",
+      "series": "Crimson Eclipse",
+      "forms": [
+        "Phoenix Eternal"
+      ]
+    },
+    {
+      "id": "moss",
+      "name": "Moss",
+      "title": "Root Scholar",
+      "lore": "His medicine blooms in the footprints of giants.",
+      "tier": 0,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Root Scholar"
+      ]
+    },
+    {
+      "id": "fia",
+      "name": "Fia",
+      "title": "Mushroom Guide",
+      "lore": "She carries the roof of her first home on her head.",
+      "tier": 0,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Mushroom Guide"
+      ]
+    },
+    {
+      "id": "elio",
+      "name": "Elio",
+      "title": "Beetle Scribe",
+      "lore": "He translates the tiny marks left in ancient bark.",
+      "tier": 1,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Beetle Scribe"
+      ]
+    },
+    {
+      "id": "tull",
+      "name": "Tull",
+      "title": "Seed Elder",
+      "lore": "The oldest oak still calls him grandfather.",
+      "tier": 1,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Seed Elder"
+      ]
+    },
+    {
+      "id": "briar",
+      "name": "Briar",
+      "title": "Trail Warden",
+      "lore": "She knots her braids at every fork in the path.",
+      "tier": 1,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Trail Warden"
+      ]
+    },
+    {
+      "id": "iris",
+      "name": "Iris",
+      "title": "Orchid Dryad",
+      "lore": "Her tree flowers only when an oath is broken.",
+      "tier": 2,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Orchid Dryad"
+      ]
+    },
+    {
+      "id": "roa",
+      "name": "Roa",
+      "title": "Tiger Captain",
+      "lore": "His laugh shakes the honey out of the canopy.",
+      "tier": 2,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Tiger Captain"
+      ]
+    },
+    {
+      "id": "ash",
+      "name": "Ash",
+      "title": "Masked Envoy",
+      "lore": "The trees taught him a language of silence.",
+      "tier": 3,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Masked Envoy"
+      ]
+    },
+    {
+      "id": "poppy",
+      "name": "Poppy",
+      "title": "Copper Fae",
+      "lore": "She stores summer sunlight in her freckles.",
+      "tier": 3,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Copper Fae"
+      ]
+    },
+    {
+      "id": "pan",
+      "name": "Pan",
+      "title": "Bramble Piper",
+      "lore": "A single note can open the hedge maze.",
+      "tier": 4,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Bramble Piper"
+      ]
+    },
+    {
+      "id": "delta",
+      "name": "Delta",
+      "title": "Pool Witch",
+      "lore": "She lends her reflection to travellers without a face.",
+      "tier": 4,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Pool Witch"
+      ]
+    },
+    {
+      "id": "idris",
+      "name": "Idris",
+      "title": "Emerald General",
+      "lore": "His troops march to the rhythm of falling rain.",
+      "tier": 5,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Emerald General"
+      ]
+    },
+    {
+      "id": "alba",
+      "name": "Alba",
+      "title": "White Willow",
+      "lore": "Her prayers drift like pollen across the frontier.",
+      "tier": 6,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "White Willow"
+      ]
+    },
+    {
+      "id": "lupin",
+      "name": "Lupin",
+      "title": "Wolf Prince",
+      "lore": "He renounced his title at the first howl of winter.",
+      "tier": 7,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Wolf Prince"
+      ]
+    },
+    {
+      "id": "papillon",
+      "name": "Papillon",
+      "title": "Queen of Wings",
+      "lore": "A thousand butterflies lift her train above the moss.",
+      "tier": 8,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Queen of Wings"
+      ]
+    },
+    {
+      "id": "sylva",
+      "name": "Sylva",
+      "title": "Crown of Roots",
+      "lore": "Her antlers hold up the forest sky.",
+      "tier": 9,
+      "edition": "Jade Rebellion",
+      "faction": "Jade Rebellion",
+      "variant": "Standard",
+      "series": "Jade Rebellion",
+      "forms": [
+        "Crown of Roots"
+      ]
+    },
+    {
+      "id": "leo",
+      "name": "Leo",
+      "title": "Sky Watch",
+      "lore": "He first saw the missing star through a cracked lens.",
+      "tier": 0,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Sky Watch"
+      ]
+    },
+    {
+      "id": "mira",
+      "name": "Mira",
+      "title": "Stardust",
+      "lore": "She counts a new constellation across her cheeks each spring.",
+      "tier": 0,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Stardust"
+      ]
+    },
+    {
+      "id": "orr",
+      "name": "Orr",
+      "title": "Vault Keeper",
+      "lore": "He oils the gears that turn the night.",
+      "tier": 1,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Vault Keeper"
+      ]
+    },
+    {
+      "id": "vivi",
+      "name": "Vivi",
+      "title": "Comet Runner",
+      "lore": "She walks the bright thread between two falling stars.",
+      "tier": 1,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Comet Runner"
+      ]
+    },
+    {
+      "id": "rosa",
+      "name": "Rosa",
+      "title": "Arc of Light",
+      "lore": "Her arrows draw the lines on the charts of heaven.",
+      "tier": 1,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Arc of Light"
+      ]
+    },
+    {
+      "id": "alix",
+      "name": "Alix",
+      "title": "Fortune Teller",
+      "lore": "Every reading ends with the same blank card.",
+      "tier": 2,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Fortune Teller"
+      ]
+    },
+    {
+      "id": "sol",
+      "name": "Sol",
+      "title": "Morning Guard",
+      "lore": "He guards the east until the first ray touches his visor.",
+      "tier": 2,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Morning Guard"
+      ]
+    },
+    {
+      "id": "iman",
+      "name": "Iman",
+      "title": "Star Reader",
+      "lore": "She reads the sky reflected in a cup of tea.",
+      "tier": 3,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Star Reader"
+      ]
+    },
+    {
+      "id": "nyx",
+      "name": "Nyx",
+      "title": "Witch of Dusk",
+      "lore": "The point of her hat always finds north.",
+      "tier": 3,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Witch of Dusk"
+      ]
+    },
+    {
+      "id": "cael",
+      "name": "Cael",
+      "title": "Platinum Saint",
+      "lore": "He answers prayers meant for forgotten stars.",
+      "tier": 4,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Platinum Saint"
+      ]
+    },
+    {
+      "id": "mau",
+      "name": "Mau",
+      "title": "Familiar",
+      "lore": "He has spent eight lives chasing the tail of a comet.",
+      "tier": 4,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Familiar"
+      ]
+    },
+    {
+      "id": "vesper",
+      "name": "Vesper",
+      "title": "Heaven’s Gate",
+      "lore": "No shadow crosses the threshold while he stands watch.",
+      "tier": 5,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Heaven’s Gate"
+      ]
+    },
+    {
+      "id": "selene",
+      "name": "Selene",
+      "title": "Dark Moon",
+      "lore": "She keeps the hidden face of the moon warm.",
+      "tier": 6,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Dark Moon"
+      ]
+    },
+    {
+      "id": "altair",
+      "name": "Altair",
+      "title": "Crown of Stars",
+      "lore": "He trades one jewel from his crown for every wish.",
+      "tier": 7,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Crown of Stars"
+      ]
+    },
+    {
+      "id": "aura",
+      "name": "Aura",
+      "title": "Goddess of Noon",
+      "lore": "Her hair catches the first and last light of each world.",
+      "tier": 8,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Goddess of Noon"
+      ]
+    },
+    {
+      "id": "umbra",
+      "name": "Umbra",
+      "title": "Event Horizon",
+      "lore": "Even the sound of the ninth bell cannot leave his orbit.",
+      "tier": 9,
+      "edition": "Astral Order",
+      "faction": "Astral Order",
+      "variant": "Standard",
+      "series": "Astral Order",
+      "forms": [
+        "Event Horizon"
+      ]
+    }
+  ],
+  "craft": true,
+  "shop": [
+    {
+      "id": "pulse-banner",
+      "price": 100,
+      "slot": "banner"
+    },
+    {
+      "id": "pulse-background",
+      "price": 100,
+      "slot": "background"
+    },
+    {
+      "id": "pulse-accent",
+      "price": 100,
+      "slot": "accent"
+    },
+    {
+      "id": "pulse-frame",
+      "price": 100,
+      "slot": "frame"
+    },
+    {
+      "id": "pulse-title",
+      "price": 100,
+      "slot": "title"
+    },
+    {
+      "id": "pulse-badge",
+      "price": 100,
+      "slot": "badge"
+    },
+    {
+      "id": "pulse-bar",
+      "price": 100,
+      "slot": "bar"
+    },
+    {
+      "id": "pulse-theme",
+      "price": 100,
+      "slot": "theme"
+    },
+    {
+      "id": "frost-banner",
+      "price": 200,
+      "slot": "banner"
+    },
+    {
+      "id": "frost-background",
+      "price": 200,
+      "slot": "background"
+    },
+    {
+      "id": "frost-accent",
+      "price": 200,
+      "slot": "accent"
+    },
+    {
+      "id": "frost-frame",
+      "price": 200,
+      "slot": "frame"
+    },
+    {
+      "id": "frost-title",
+      "price": 200,
+      "slot": "title"
+    },
+    {
+      "id": "frost-badge",
+      "price": 200,
+      "slot": "badge"
+    },
+    {
+      "id": "frost-bar",
+      "price": 200,
+      "slot": "bar"
+    },
+    {
+      "id": "frost-theme",
+      "price": 200,
+      "slot": "theme"
+    },
+    {
+      "id": "nova-banner",
+      "price": 300,
+      "slot": "banner"
+    },
+    {
+      "id": "nova-background",
+      "price": 300,
+      "slot": "background"
+    },
+    {
+      "id": "nova-accent",
+      "price": 300,
+      "slot": "accent"
+    },
+    {
+      "id": "nova-frame",
+      "price": 300,
+      "slot": "frame"
+    },
+    {
+      "id": "nova-title",
+      "price": 300,
+      "slot": "title"
+    },
+    {
+      "id": "nova-badge",
+      "price": 300,
+      "slot": "badge"
+    },
+    {
+      "id": "nova-bar",
+      "price": 300,
+      "slot": "bar"
+    },
+    {
+      "id": "nova-theme",
+      "price": 300,
+      "slot": "theme"
+    },
+    {
+      "id": "solar-banner",
+      "price": 400,
+      "slot": "banner"
+    },
+    {
+      "id": "solar-background",
+      "price": 400,
+      "slot": "background"
+    },
+    {
+      "id": "solar-accent",
+      "price": 400,
+      "slot": "accent"
+    },
+    {
+      "id": "solar-frame",
+      "price": 400,
+      "slot": "frame"
+    },
+    {
+      "id": "solar-title",
+      "price": 400,
+      "slot": "title"
+    },
+    {
+      "id": "solar-badge",
+      "price": 400,
+      "slot": "badge"
+    },
+    {
+      "id": "solar-bar",
+      "price": 400,
+      "slot": "bar"
+    },
+    {
+      "id": "solar-theme",
+      "price": 400,
+      "slot": "theme"
+    },
+    {
+      "id": "prism-banner",
+      "price": 500,
+      "slot": "banner"
+    },
+    {
+      "id": "prism-background",
+      "price": 500,
+      "slot": "background"
+    },
+    {
+      "id": "prism-accent",
+      "price": 500,
+      "slot": "accent"
+    },
+    {
+      "id": "prism-frame",
+      "price": 500,
+      "slot": "frame"
+    },
+    {
+      "id": "prism-title",
+      "price": 500,
+      "slot": "title"
+    },
+    {
+      "id": "prism-badge",
+      "price": 500,
+      "slot": "badge"
+    },
+    {
+      "id": "prism-bar",
+      "price": 500,
+      "slot": "bar"
+    },
+    {
+      "id": "prism-theme",
+      "price": 500,
+      "slot": "theme"
+    },
+    {
+      "id": "eclipse-banner",
+      "price": 600,
+      "slot": "banner"
+    },
+    {
+      "id": "eclipse-background",
+      "price": 600,
+      "slot": "background"
+    },
+    {
+      "id": "eclipse-accent",
+      "price": 600,
+      "slot": "accent"
+    },
+    {
+      "id": "eclipse-frame",
+      "price": 600,
+      "slot": "frame"
+    },
+    {
+      "id": "eclipse-title",
+      "price": 600,
+      "slot": "title"
+    },
+    {
+      "id": "eclipse-badge",
+      "price": 600,
+      "slot": "badge"
+    },
+    {
+      "id": "eclipse-bar",
+      "price": 600,
+      "slot": "bar"
+    },
+    {
+      "id": "eclipse-theme",
+      "price": 600,
+      "slot": "theme"
+    },
+    {
+      "id": "aether-banner",
+      "price": 700,
+      "slot": "banner"
+    },
+    {
+      "id": "aether-background",
+      "price": 700,
+      "slot": "background"
+    },
+    {
+      "id": "aether-accent",
+      "price": 700,
+      "slot": "accent"
+    },
+    {
+      "id": "aether-frame",
+      "price": 700,
+      "slot": "frame"
+    },
+    {
+      "id": "aether-title",
+      "price": 700,
+      "slot": "title"
+    },
+    {
+      "id": "aether-badge",
+      "price": 700,
+      "slot": "badge"
+    },
+    {
+      "id": "aether-bar",
+      "price": 700,
+      "slot": "bar"
+    },
+    {
+      "id": "aether-theme",
+      "price": 700,
+      "slot": "theme"
+    },
+    {
+      "id": "soft-sparkles",
+      "price": 150,
+      "slot": "effect"
+    },
+    {
+      "id": "sakura-petals",
+      "price": 300,
+      "slot": "effect"
+    },
+    {
+      "id": "snowfall",
+      "price": 450,
+      "slot": "effect"
+    },
+    {
+      "id": "crimson-embers",
+      "price": 600,
+      "slot": "effect"
+    },
+    {
+      "id": "celestial-orbit",
+      "price": 750,
+      "slot": "effect"
+    },
+    {
+      "id": "eclipse-halo",
+      "price": 900,
+      "slot": "effect"
+    }
+  ],
+  "configured": true
+}

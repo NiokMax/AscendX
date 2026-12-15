@@ -1,0 +1,503 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'bikashmayur@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidDivision(div) {
+      return div in [
+        'Rookie', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond',
+        'Master', 'Grandmaster', 'Champion', 'Legend', 'Mythic', 'Immortal'
+      ];
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'acBalance', 'xp', 'level',
+          'division', 'clanId', 'lastDailyClaim', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'acBalance', 'xp', 'level',
+          'division', 'clanId', 'lastDailyClaim', 'discordId', 'discordUsername', 'discordAvatar',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.acBalance is number && data.acBalance >= 0 && data.acBalance <= 10000000 &&
+        data.xp is number && data.xp >= 0 && data.xp <= 100000000 &&
+        data.level is number && data.level >= 1 && data.level <= 999 &&
+        data.division is string && isValidDivision(data.division) &&
+        data.clanId is string && data.clanId.size() <= 128 &&
+        data.lastDailyClaim is string && data.lastDailyClaim.size() <= 16 &&
+        (!('discordId' in data) || (data.discordId is string && data.discordId.size() <= 32 && data.discordId.matches('^[0-9]*$'))) &&
+        (!('discordUsername' in data) || (data.discordUsername is string && data.discordUsername.size() <= 60)) &&
+        (!('discordAvatar' in data) || (data.discordAvatar is string && data.discordAvatar.size() <= 256 && (data.discordAvatar == '' || data.discordAvatar.matches('^https://cdn\\.discordapp\\.com/.*$')))) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryCard(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'cardId', 'cardName', 'rarity', 'finish',
+          'edition', 'favorite', 'acquiredVia', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'cardId', 'cardName', 'rarity', 'finish',
+          'edition', 'favorite', 'acquiredVia', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.cardId) && data.cardId.size() <= 64 &&
+        data.cardName is string && data.cardName.size() >= 1 && data.cardName.size() <= 64 &&
+        data.rarity is string && data.rarity.size() >= 1 && data.rarity.size() <= 32 &&
+        data.finish is string && data.finish.size() >= 1 && data.finish.size() <= 32 &&
+        data.edition is string && data.edition.size() >= 1 && data.edition.size() <= 32 &&
+        data.favorite is bool &&
+        data.acquiredVia is string && data.acquiredVia.size() >= 1 && data.acquiredVia.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidHudPreset(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'mode', 'showChat', 'showViewers', 'showTimer',
+          'showGoal', 'showLatestEvent', 'skinPreset', 'accentColor', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'mode', 'showChat', 'showViewers', 'showTimer',
+          'showGoal', 'showLatestEvent', 'skinPreset', 'accentColor', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.mode in ['stream', 'focus', 'multi-chat'] &&
+        data.showChat is bool &&
+        data.showViewers is bool &&
+        data.showTimer is bool &&
+        data.showGoal is bool &&
+        data.showLatestEvent is bool &&
+        data.skinPreset in ['rose', 'violet', 'frost', 'custom'] &&
+        isValidHexColor(data.accentColor) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'title', 'level', 'xp', 'cardCount', 'division',
+          'banner', 'portraitCardId', 'featuredCardId', 'effect', 'frame',
+          'accentColor', 'clanName', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'title', 'level', 'xp', 'cardCount', 'division',
+          'banner', 'portraitCardId', 'featuredCardId', 'effect', 'frame',
+          'accentColor', 'clanName', 'discordUsername', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 48 &&
+        data.level is number && data.level >= 1 && data.level <= 999 &&
+        data.xp is number && data.xp >= 0 && data.xp <= 100000000 &&
+        data.cardCount is number && data.cardCount >= 0 && data.cardCount <= 10000 &&
+        data.division is string && isValidDivision(data.division) &&
+        data.banner in ['Moonrise', 'Night', 'Dawn'] &&
+        data.portraitCardId is string && data.portraitCardId.size() >= 1 && data.portraitCardId.size() <= 64 &&
+        data.featuredCardId is string && data.featuredCardId.size() >= 1 && data.featuredCardId.size() <= 64 &&
+        data.effect in ['Sakura', 'Orbit', 'None'] &&
+        data.frame in ['Circle', 'Diamond', 'Square'] &&
+        isValidHexColor(data.accentColor) &&
+        data.clanName is string && data.clanName.size() <= 48 &&
+        (!('discordUsername' in data) || (data.discordUsername is string && data.discordUsername.size() <= 60)) &&
+        data.isPublic is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClan(data) {
+      return data.keys().hasAll([
+          'name', 'tag', 'motto', 'leaderId', 'leaderName',
+          'memberCount', 'totalXp', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'tag', 'motto', 'leaderId', 'leaderName',
+          'memberCount', 'totalXp', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 48 &&
+        data.tag is string && data.tag.size() >= 2 && data.tag.size() <= 8 && data.tag.matches('^[A-Z0-9]+$') &&
+        data.motto is string && data.motto.size() >= 2 && data.motto.size() <= 140 &&
+        isValidId(data.leaderId) &&
+        data.leaderName is string && data.leaderName.size() >= 1 && data.leaderName.size() <= 60 &&
+        data.memberCount is number && data.memberCount >= 1 && data.memberCount <= 500 &&
+        data.totalXp is number && data.totalXp >= 0 && data.totalXp <= 1000000000 &&
+        data.isPublic is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClanMember(data, memberId) {
+      return data.keys().hasAll(['userId', 'displayName', 'role', 'joinedAt']) &&
+        data.keys().hasOnly(['userId', 'displayName', 'role', 'joinedAt']) &&
+        data.userId == memberId &&
+        data.userId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.role in ['leader', 'member'] &&
+        data.joinedAt is timestamp;
+    }
+
+    function isValidRoadmapVote(data) {
+      return data.keys().hasAll(['phaseId', 'userId', 'isPublic', 'createdAt']) &&
+        data.keys().hasOnly(['phaseId', 'userId', 'isPublic', 'createdAt']) &&
+        data.phaseId in ['phase-1', 'phase-2', 'phase-3', 'phase-4', 'phase-5', 'phase-6'] &&
+        data.userId == request.auth.uid &&
+        data.isPublic == true &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidFeatureRequest(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'product', 'title',
+          'description', 'status', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorId', 'authorName', 'product', 'title',
+          'description', 'status', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.product in ['Bot', 'Client', 'Ecosystem'] &&
+        data.title is string && data.title.size() >= 4 && data.title.size() <= 100 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 600 &&
+        data.status in ['open', 'planned', 'shipped'] &&
+        data.isPublic is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'category', 'platform',
+          'subject', 'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorId', 'authorName', 'category', 'platform',
+          'subject', 'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.category in ['Client Bug', 'Bot Issue', 'Account & API', 'Creator Mode', 'General'] &&
+        data.platform in ['Windows 10/11', 'Linux', 'Discord', 'Web'] &&
+        data.subject is string && data.subject.size() >= 4 && data.subject.size() <= 100 &&
+        data.message is string && data.message.size() >= 10 && data.message.size() <= 1500 &&
+        data.status in ['open', 'in_progress', 'resolved'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBetaSignup(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'platform', 'minecraftIgn',
+          'creatorModeInterest', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'platform', 'minecraftIgn',
+          'creatorModeInterest', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.platform in ['Windows 10/11', 'Linux AppImage', 'Linux DEB/RPM', 'Portable'] &&
+        data.minecraftIgn is string && data.minecraftIgn.size() <= 32 &&
+        data.creatorModeInterest is bool &&
+        data.status in ['waitlisted', 'invited'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isOwner(adminUid);
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'acBalance', 'xp', 'level', 'division', 'clanId', 'lastDailyClaim',
+              'discordId', 'discordUsername', 'discordAvatar', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && (isVerifiedOwner(userId) || isAdmin());
+
+      match /inventory/{cardEntryId} {
+        allow get: if isValidId(userId) && isValidId(cardEntryId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(cardEntryId) &&
+          isValidInventoryCard(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(cardEntryId) &&
+          isValidInventoryCard(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().cardId == existing().cardId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt']) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(cardEntryId) && (isVerifiedOwner(userId) || isAdmin());
+      }
+
+      match /hudPresets/{presetId} {
+        allow get: if isValidId(userId) && isValidId(presetId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(presetId) &&
+          isValidHudPreset(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(presetId) &&
+          isValidHudPreset(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'mode', 'showChat', 'showViewers', 'showTimer',
+            'showGoal', 'showLatestEvent', 'skinPreset', 'accentColor', 'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(presetId) && (isVerifiedOwner(userId) || isAdmin());
+      }
+    }
+
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId) && (resource.data.isPublic == true || isOwner(userId) || isAdmin());
+      allow list: if resource.data.isPublic == true;
+      allow create: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidPublicProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidPublicProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'title', 'level', 'xp', 'cardCount', 'division',
+              'banner', 'portraitCardId', 'featuredCardId', 'effect', 'frame',
+              'accentColor', 'clanName', 'discordUsername', 'isPublic', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && (isVerifiedOwner(userId) || isAdmin());
+    }
+
+    match /clans/{clanId} {
+      allow get: if isValidId(clanId) && (resource.data.isPublic == true || isAdmin());
+      allow list: if resource.data.isPublic == true;
+      allow create: if isVerifiedUser() &&
+        isValidId(clanId) &&
+        isValidClan(incoming()) &&
+        incoming().leaderId == request.auth.uid &&
+        incoming().memberCount == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(clanId) &&
+        isValidClan(incoming()) &&
+        incoming().leaderId == existing().leaderId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            existing().leaderId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'motto', 'isPublic', 'updatedAt'])
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'totalXp', 'updatedAt']) &&
+            (
+              (incoming().memberCount == existing().memberCount + 1 &&
+                existsAfter(/databases/$(database)/documents/clans/$(clanId)/members/$(request.auth.uid))) ||
+              (incoming().memberCount == existing().memberCount - 1 &&
+                !existsAfter(/databases/$(database)/documents/clans/$(clanId)/members/$(request.auth.uid)))
+            )
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(clanId) && (existing().leaderId == request.auth.uid || isAdmin());
+
+      match /members/{memberId} {
+        allow get: if isValidId(clanId) && isValidId(memberId) && isSignedIn() &&
+          exists(/databases/$(database)/documents/clans/$(clanId));
+        allow list: if isValidId(clanId) && isSignedIn() &&
+          resource.data.role in ['leader', 'member'] &&
+          exists(/databases/$(database)/documents/clans/$(clanId));
+        allow create: if isVerifiedOwner(memberId) &&
+          isValidId(clanId) &&
+          isValidId(memberId) &&
+          isValidClanMember(incoming(), memberId) &&
+          incoming().joinedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/clans/$(clanId)) && (
+            incoming().role == 'member' ||
+            getAfter(/databases/$(database)/documents/clans/$(clanId)).data.leaderId == request.auth.uid
+          );
+        allow update: if false;
+        allow delete: if isValidId(clanId) && isValidId(memberId) && (isVerifiedOwner(memberId) || isAdmin());
+      }
+    }
+
+    match /roadmapVotes/{voteId} {
+      allow get: if isValidId(voteId) && resource.data.isPublic == true;
+      allow list: if resource.data.isPublic == true;
+      allow create: if isVerifiedUser() &&
+        isValidId(voteId) &&
+        voteId == incoming().phaseId + '_' + request.auth.uid &&
+        isValidRoadmapVote(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(voteId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /featureRequests/{requestId} {
+      allow get: if isValidId(requestId) && (resource.data.isPublic == true || isAdmin());
+      allow list: if resource.data.isPublic == true;
+      allow create: if isVerifiedUser() &&
+        isValidId(requestId) &&
+        isValidFeatureRequest(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().isPublic == true &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(requestId) &&
+        isValidFeatureRequest(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().authorId == request.auth.uid &&
+            existing().status == 'open' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(requestId) && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isSignedIn() && (existing().authorId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(ticketId) &&
+        isValidSupportTicket(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(ticketId) &&
+        isValidSupportTicket(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().authorId == request.auth.uid &&
+            existing().status != 'resolved' &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'message', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(ticketId) && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    match /betaSignups/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidBetaSignup(incoming(), userId) &&
+        incoming().status == 'waitlisted' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidBetaSignup(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'platform', 'minecraftIgn', 'creatorModeInterest', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && (isVerifiedOwner(userId) || isAdmin());
+    }
+  }
+}

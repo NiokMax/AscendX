@@ -1,0 +1,468 @@
+@font-face {
+  font-family: Manrope;
+  src: url(../assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2);
+}
+@font-face {
+  font-family: Barlow;
+  src: url(../assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2);
+  font-style: italic;
+  font-weight: 800;
+}
+@font-face {
+  font-family: Marker;
+  src: url(../assets/permanent-marker-latin-400-normal-BF23djCy.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  scroll-padding: 90px;
+}
+body {
+  --pink: #ff87b2;
+  --line: #ffffff24;
+  background:
+    radial-gradient(ellipse at 85% 240px, #352053, transparent 660px), #100d19;
+  color: #faf7ff;
+  font: 550 16px/1.65 Manrope;
+  margin: 0;
+}
+.wrap {
+  width: min(88%, 1240px);
+  margin: auto;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 750;
+}
+a:hover,
+b,
+em,
+small,
+summary:hover,
+.active {
+  color: var(--pink);
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  background: #100d19f5;
+  border-bottom: 1px solid var(--line);
+}
+header .wrap,
+nav,
+.brand,
+.actions,
+footer,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+header .wrap {
+  height: 76px;
+  justify-content: space-between;
+  width: min(92%, 1380px);
+}
+.brand {
+  gap: 0;
+  font: italic 800 29px Barlow;
+}
+.brand img {
+  width: 43px;
+  margin-right: 10px;
+}
+nav,
+footer,
+.actions,
+article a {
+  font-size: 14px;
+}
+details {
+  position: relative;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+  font-weight: 750;
+}
+summary:after {
+  content: " ⌄";
+}
+details div {
+  position: absolute;
+  background: #21192f;
+  border-radius: 12px;
+  top: 36px;
+  width: 175px;
+  padding: 14px;
+}
+details a {
+  display: block;
+  padding: 8px;
+}
+.join {
+  border: 1px solid #ff87b280;
+  color: var(--pink);
+  padding: 9px 16px;
+  border-radius: 9px;
+}
+#menu {
+  display: none;
+}
+.hero {
+  isolation: isolate;
+  position: relative;
+  background:
+    linear-gradient(0deg, #100d19, transparent 30%),
+    linear-gradient(90deg, #100d19 2%, #120d20bf 29%, transparent 64%),
+    url(../media/moonrise.webp) center 29% / cover;
+  padding: clamp(60px, 6.2vw, 106px) 0 100px;
+  overflow: hidden;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ffacd9 1px, transparent 2px) 0 0/183px 167px,
+    radial-gradient(circle, #fff 1px, transparent 1.5px) 0 0/293px 143px;
+  opacity: 0.4;
+  animation: drift 16s linear infinite;
+}
+@keyframes drift {
+  to {
+    transform: translateY(-110px);
+  }
+}
+small,
+label {
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+small {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+small:before {
+  content: "";
+  width: 34px;
+  height: 2px;
+  background: currentColor;
+}
+h1,
+h2,
+h3 {
+  font: italic 800 clamp(54px, 7vw, 104px)/0.98 Barlow;
+  text-transform: uppercase;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+.hero h1 {
+  font-size: clamp(90px, 10.7vw, 170px);
+  line-height: 0.84;
+  margin: 22px 0 32px;
+  letter-spacing: -0.025em;
+}
+em {
+  display: block;
+  font: 400 0.425em/1 Marker;
+  transform: rotate(-4deg);
+  width: fit-content;
+  margin: -0.06em 0 0 0.45em;
+  letter-spacing: -0.04em;
+  text-shadow: 1px 4px 20px #281123;
+}
+p {
+  color: #d4cfe1;
+  max-width: 68ch;
+  margin: 16px 0 24px;
+}
+.hero p,
+.launch p {
+  max-width: 465px;
+  font-size: 18px;
+}
+.btn,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pink);
+  color: #190f21;
+  border: 1px solid transparent;
+  padding: 14px 22px;
+  font: 850 14px Manrope;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: 0.22s;
+}
+.btn:hover,
+button:hover {
+  transform: translateY(-2px);
+  background: #ffc3da;
+  color: #140f1c;
+}
+.alt {
+  background: #21182bbb;
+  border-color: #ffffff45;
+  color: white;
+}
+h2 {
+  font-size: clamp(38px, 4vw, 62px);
+  margin-top: 40px;
+}
+h3 {
+  font-size: 32px;
+}
+.products,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 22px 0 42px;
+}
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+article,
+.tile {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #251c33, #161320);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 30px;
+  transition: 0.3s;
+}
+article:hover,
+.tile:hover {
+  border-color: #ff87b299;
+  transform: translateY(-3px);
+}
+article label {
+  color: var(--pink);
+}
+.products article {
+  background: radial-gradient(circle at 90%, #963660, transparent 61%), #251728;
+  padding: 36px;
+}
+.products h2 {
+  margin: 12px 0;
+  font-size: clamp(38px, 3.8vw, 60px);
+}
+.products p {
+  max-width: 56%;
+}
+.products a {
+  margin: 5px 14px 5px 0;
+  position: relative;
+}
+.products .client {
+  background: radial-gradient(circle at 85%, #44349a, transparent 61%), #1b1732;
+}
+.client label {
+  color: #bbadff;
+}
+.client .btn {
+  background: #b8a4ff;
+}
+.deck {
+  position: absolute;
+  right: 1%;
+  width: 39%;
+  top: 18%;
+  transform: rotate(10deg);
+}
+.deck img {
+  position: absolute;
+  width: 66%;
+  border-radius: 7%;
+  box-shadow: 0 8px 25px #12051999;
+  transition: 0.4s;
+}
+.deck img:first-child {
+  transform: rotate(-20deg);
+}
+.deck img:nth-child(2) {
+  left: 45%;
+  transform: rotate(15deg);
+}
+.deck img:last-child {
+  left: 19%;
+  top: -15px;
+}
+.bot:hover .deck img:last-child {
+  transform: translateY(-12px);
+}
+footer.wrap {
+  border-top: 1px solid var(--line);
+  padding: 38px 0;
+  color: #c9bfd6;
+  margin-top: 70px;
+}
+.inner,
+.launch {
+  padding: 80px 0;
+  min-height: 65vh;
+}
+.inner {
+  max-width: 1060px;
+}
+.inner article {
+  margin: 18px 0;
+}
+.inner a,
+section > .actions > a:not(.btn) {
+  color: var(--pink);
+}
+.inner .btn {
+  color: #130e1b;
+}
+figure {
+  margin: 0;
+  font-size: 14px;
+  color: #cbc2df;
+}
+figure img {
+  width: 100%;
+  border-radius: 14px;
+}
+@media (max-width: 1150px) {
+  #menu {
+    display: block;
+    padding: 8px 14px;
+  }
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    padding: 24px 6%;
+    background: #161120;
+    max-height: 80vh;
+    overflow: auto;
+    gap: 14px;
+  }
+  details div {
+    position: static;
+    width: auto;
+  }
+  .products article {
+    padding: 24px;
+  }
+}
+@media (max-width: 900px) {
+  .products {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    background-position: 57% center;
+  }
+  .hero p {
+    width: 55%;
+  }
+  .deck {
+    max-width: 230px;
+  }
+}
+@media (max-width: 650px) {
+  header .wrap {
+    height: 62px;
+  }
+  .hero {
+    background:
+      linear-gradient(0deg, #100d19 15%, #100d19c9 46%, transparent 78%),
+      url(../media/moonrise.webp) 70% top/auto 370px no-repeat;
+    padding: 204px 0 52px;
+  }
+  .hero h1 {
+    font-size: 24vw;
+  }
+  .hero p {
+    width: auto;
+    font-size: 16px;
+  }
+  .inner {
+    padding: 44px 0;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .btn {
+    padding: 13px;
+    font-size: 13px;
+  }
+
+  .products article {
+    padding: 20px;
+  }
+  .products p {
+    font-size: 14px;
+  }
+  .products h2 {
+    font-size: 32px;
+  }
+  .deck {
+    top: 32%;
+  }
+
+  .products a {
+    font-size: 12px;
+  }
+  .controls {
+    gap: 12px;
+  }
+  .inner h1 {
+    font-size: 13vw;
+  }
+  article {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  :before {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+#releases p,
+.inner a {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .hero {
+    background-image:
+      linear-gradient(0deg, #100d19 2%, #100d19d9 22%, transparent 72%),
+      url(../media/moonrise.webp);
+    background-size:
+      100% 371px,
+      auto 370px;
+    background-repeat: no-repeat;
+    background-position:
+      center top,
+      70% top;
+  }
+}
+@media (max-width: 400px) {
+  .products .client h2 {
+    font-size: 28px;
+  }
+}

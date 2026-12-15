@@ -1,0 +1,197 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account state including AC coin balance, global XP, level, division, private email, and optional linked Discord account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "acBalance": { "type": "number" },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "division": {
+          "type": "string",
+          "enum": ["Rookie", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master", "Grandmaster", "Champion", "Legend", "Mythic", "Immortal"]
+        },
+        "clanId": { "type": "string", "maxLength": 128 },
+        "lastDailyClaim": { "type": "string", "maxLength": 16 },
+        "discordId": { "type": "string", "maxLength": 32, "pattern": "^[0-9]*$" },
+        "discordUsername": { "type": "string", "maxLength": 60 },
+        "discordAvatar": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "acBalance", "xp", "level", "division", "clanId", "lastDailyClaim", "createdAt", "updatedAt"]
+    },
+    "InventoryCard": {
+      "title": "InventoryCard",
+      "description": "An anime card instance owned by a user inside their personal vault subcollection.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cardId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cardName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "rarity": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "finish": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "edition": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "favorite": { "type": "boolean" },
+        "acquiredVia": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "cardId", "cardName", "rarity", "finish", "edition", "favorite", "acquiredVia", "createdAt", "updatedAt"]
+    },
+    "HudPreset": {
+      "title": "HudPreset",
+      "description": "Saved AscendX Client Creator Mode HUD configuration for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mode": { "type": "string", "enum": ["stream", "focus", "multi-chat"] },
+        "showChat": { "type": "boolean" },
+        "showViewers": { "type": "boolean" },
+        "showTimer": { "type": "boolean" },
+        "showGoal": { "type": "boolean" },
+        "showLatestEvent": { "type": "boolean" },
+        "skinPreset": { "type": "string", "enum": ["rose", "violet", "frost", "custom"] },
+        "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "mode", "showChat", "showViewers", "showTimer", "showGoal", "showLatestEvent", "skinPreset", "accentColor", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "PII-free public player profile card shown on global leaderboards and Profile Studio.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "cardCount": { "type": "number" },
+        "division": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "banner": { "type": "string", "enum": ["Moonrise", "Night", "Dawn"] },
+        "portraitCardId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "featuredCardId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "effect": { "type": "string", "enum": ["Sakura", "Orbit", "None"] },
+        "frame": { "type": "string", "enum": ["Circle", "Diamond", "Square"] },
+        "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "clanName": { "type": "string", "maxLength": 48 },
+        "discordUsername": { "type": "string", "maxLength": 60 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "title", "level", "xp", "cardCount", "division", "banner", "portraitCardId", "featuredCardId", "effect", "frame", "accentColor", "clanName", "isPublic", "createdAt", "updatedAt"]
+    },
+    "Clan": {
+      "title": "Clan",
+      "description": "Public AscendX community clan participating in monthly raids and server battles.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "tag": { "type": "string", "minLength": 2, "maxLength": 8, "pattern": "^[A-Z0-9]+$" },
+        "motto": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "leaderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leaderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "memberCount": { "type": "number" },
+        "totalXp": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "tag", "motto", "leaderId", "leaderName", "memberCount", "totalXp", "isPublic", "createdAt", "updatedAt"]
+    },
+    "ClanMember": {
+      "title": "ClanMember",
+      "description": "Membership record in a clan subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "role": { "type": "string", "enum": ["leader", "member"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "role", "joinedAt"]
+    },
+    "RoadmapVote": {
+      "title": "RoadmapVote",
+      "description": "A user upvote on an AscendX roadmap phase.",
+      "type": "object",
+      "properties": {
+        "phaseId": { "type": "string", "enum": ["phase-1", "phase-2", "phase-3", "phase-4", "phase-5", "phase-6"] },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phaseId", "userId", "isPublic", "createdAt"]
+    },
+    "FeatureRequest": {
+      "title": "FeatureRequest",
+      "description": "Community-submitted feature idea for AscendX Bot, Client, or Ecosystem.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "product": { "type": "string", "enum": ["Bot", "Client", "Ecosystem"] },
+        "title": { "type": "string", "minLength": 4, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "planned", "shipped"] },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "product", "title", "description", "status", "isPublic", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Private support ticket or bug report filed by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": { "type": "string", "enum": ["Client Bug", "Bot Issue", "Account & API", "Creator Mode", "General"] },
+        "platform": { "type": "string", "enum": ["Windows 10/11", "Linux", "Discord", "Web"] },
+        "subject": { "type": "string", "minLength": 4, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "category", "platform", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "BetaSignup": {
+      "title": "BetaSignup",
+      "description": "AscendX Client early access / beta tester registration keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "platform": { "type": "string", "enum": ["Windows 10/11", "Linux AppImage", "Linux DEB/RPM", "Portable"] },
+        "minecraftIgn": { "type": "string", "maxLength": 32 },
+        "creatorModeInterest": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["waitlisted", "invited"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "platform", "minecraftIgn", "creatorModeInterest", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "Private user accounts" },
+    "/users/{userId}/inventory/{cardEntryId}": { "schema": { "$ref": "#/entities/InventoryCard" }, "description": "User inventory cards" },
+    "/users/{userId}/hudPresets/{presetId}": { "schema": { "$ref": "#/entities/HudPreset" }, "description": "User HUD presets" },
+    "/publicProfiles/{userId}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "Public leaderboard profiles" },
+    "/clans/{clanId}": { "schema": { "$ref": "#/entities/Clan" }, "description": "Public clans directory" },
+    "/clans/{clanId}/members/{memberId}": { "schema": { "$ref": "#/entities/ClanMember" }, "description": "Clan member records" },
+    "/roadmapVotes/{voteId}": { "schema": { "$ref": "#/entities/RoadmapVote" }, "description": "Roadmap votes" },
+    "/featureRequests/{requestId}": { "schema": { "$ref": "#/entities/FeatureRequest" }, "description": "Community feature requests" },
+    "/supportTickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Private support tickets" },
+    "/betaSignups/{userId}": { "schema": { "$ref": "#/entities/BetaSignup" }, "description": "Client beta signups" }
+  }
+}

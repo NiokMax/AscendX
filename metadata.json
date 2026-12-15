@@ -1,0 +1,8 @@
+{
+  "name": "Remix AscendX — Rise Above",
+  "description": "AscendX ecosystem website featuring the Discord Anime RPG Bot vault, hosted HTTP Interactions bot, Discord OAuth2 linking, and AscendX Client studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
