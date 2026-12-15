@@ -354,7 +354,7 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
                 className="ax-btn-outline px-4 py-3 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer disabled:opacity-45"
               >
                 <Coins className="w-4 h-4 text-[#ffd97d]" />
-                {dailyAvailable ? '+250 AC Daily' : 'Daily Claimed'}
+                {dailyAvailable ? '+350 AC Daily' : 'Daily Claimed'}
               </button>
             </div>
           </div>

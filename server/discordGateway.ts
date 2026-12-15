@@ -68,7 +68,35 @@ const boardLastSyncedAt = new Map<string, number>();
 const boardPendingTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 const PROCESS_CPU_BOOST_TOKEN = crypto.randomBytes(24).toString('hex');
+const INSTANCE_ID = crypto.randomBytes(6).toString('hex');
+const PROCESS_STARTED_AT = Date.now();
 let revisionWatchdogTimer: ReturnType<typeof setInterval> | null = null;
+let standbyMonitorTimer: ReturnType<typeof setInterval> | null = null;
+let gatewayConnectedAtMs = 0;
+
+function isProdCloudRunService(): boolean {
+  const svc = process.env['K_SERVICE']?.trim() || '';
+  return Boolean(svc) && !svc.startsWith('ais-dev-') && !svc.startsWith('ais-pre-');
+}
+
+export function getRevisionHash(): string {
+  const raw = process.env['K_REVISION']?.trim() || 'local';
+  return crypto.createHash('sha256').update(raw).digest('hex').slice(0, 12);
+}
+
+export function getGatewayLeaderInfo(): {
+  active: boolean;
+  instanceId: string;
+  revisionHash: string;
+  startedAt: number;
+} {
+  return {
+    active: Boolean(activeClient?.isReady() || loginPromise),
+    instanceId: INSTANCE_ID,
+    revisionHash: getRevisionHash(),
+    startedAt: PROCESS_STARTED_AT,
+  };
+}
 
 function stopRevisionWatchdog(): void {
   if (revisionWatchdogTimer) {
@@ -77,20 +105,108 @@ function stopRevisionWatchdog(): void {
   }
 }
 
+function stopStandbyMonitor(): void {
+  if (standbyMonitorTimer) {
+    clearInterval(standbyMonitorTimer);
+    standbyMonitorTimer = null;
+  }
+}
+
+interface LeaderProbeResult {
+  active?: boolean;
+  instanceId?: string;
+  revisionHash?: string;
+  startedAt?: number;
+}
+
+async function probeRemoteLeader(): Promise<LeaderProbeResult | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3_000);
+    const res = await fetch(`${getAppUrl()}/api/internal/leader`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    return (await res.json()) as LeaderProbeResult;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Cloud Run keeps old revisions warm for several minutes after a Republish before
- * sending SIGTERM. Polling our own public /api/auth/status (which Cloud Run routes
- * strictly to the latest revision) lets any superseded revision immediately disconnect
- * from Discord Gateway so users never receive duplicate bot replies after a deploy.
+ * Guarantees strictly ONE Cloud Run replica connects to Discord Gateway per service:
+ * 1) Same-revision autoscaling: probes /api/internal/leader before logging in and stays
+ *    in HTTP-only standby if another replica of the same revision already holds the Gateway.
+ * 2) Rolling Republish deploys: old revisions see a new revisionHash and disconnect immediately.
  */
+export async function startDiscordGatewayWithLeaderElection(): Promise<void> {
+  if (!isProdCloudRunService()) {
+    await startDiscordGatewayBot();
+    return;
+  }
+
+  const myRevisionHash = getRevisionHash();
+  for (let i = 0; i < 3; i++) {
+    const probe = await probeRemoteLeader();
+    if (
+      probe?.active &&
+      probe.instanceId &&
+      probe.instanceId !== INSTANCE_ID &&
+      probe.revisionHash === myRevisionHash
+    ) {
+      console.log(
+        `AscendX replica ${INSTANCE_ID} entering HTTP-only standby; leader ${probe.instanceId} is already online.`,
+      );
+      startStandbyLeaderMonitor();
+      return;
+    }
+    if (i < 2) {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+
+  await startDiscordGatewayBot();
+}
+
+function startStandbyLeaderMonitor(): void {
+  stopStandbyMonitor();
+  if (!isProdCloudRunService()) return;
+
+  let missedProbes = 0;
+  const myRevisionHash = getRevisionHash();
+
+  standbyMonitorTimer = setInterval(() => {
+    if (activeClient?.isReady()) {
+      stopStandbyMonitor();
+      return;
+    }
+    void (async () => {
+      const probe = await probeRemoteLeader();
+      if (probe?.revisionHash && probe.revisionHash !== myRevisionHash) {
+        // Newer revision is serving traffic — stay disconnected cleanly
+        stopStandbyMonitor();
+        return;
+      }
+      if (probe?.active && probe.instanceId && probe.instanceId !== INSTANCE_ID) {
+        missedProbes = 0;
+        return;
+      }
+      missedProbes += 1;
+      if (missedProbes >= 2) {
+        stopStandbyMonitor();
+        console.log(`AscendX standby replica ${INSTANCE_ID} promoting to Discord Gateway leader.`);
+        await startDiscordGatewayBot();
+      }
+    })();
+  }, 30_000);
+  standbyMonitorTimer.unref?.();
+}
+
 function startRevisionWatchdog(): void {
   stopRevisionWatchdog();
-  const myRevision = process.env['K_REVISION']?.trim();
-  const isProdCloudRun =
-    Boolean(process.env['K_SERVICE']) &&
-    !process.env['K_SERVICE']?.startsWith('ais-dev-') &&
-    Boolean(myRevision);
-  if (!isProdCloudRun || !myRevision) return;
+  if (!isProdCloudRunService()) return;
+  const myRevisionHash = getRevisionHash();
 
   revisionWatchdogTimer = setInterval(() => {
     if (!activeClient) {
@@ -98,26 +214,33 @@ function startRevisionWatchdog(): void {
       return;
     }
     void (async () => {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3_000);
-        const res = await fetch(`${getAppUrl()}/api/auth/status`, {
-          signal: controller.signal,
-        });
-        clearTimeout(timer);
-        if (!res.ok) return;
-        const data = (await res.json()) as { revision?: string | null };
-        if (data.revision && data.revision !== myRevision) {
-          console.log(
-            `AscendX revision ${myRevision} superseded by ${data.revision}; disconnecting old Discord Gateway session.`,
-          );
-          await stopDiscordGatewayBot();
-        }
-      } catch {
-        // Ignore transient network errors
+      const probe = await probeRemoteLeader();
+      if (!probe) return;
+      // 1. Superseded by a newly published revision
+      if (probe.revisionHash && probe.revisionHash !== myRevisionHash) {
+        console.log(
+          `AscendX replica ${INSTANCE_ID} superseded by new revision; disconnecting old Discord Gateway session.`,
+        );
+        await stopDiscordGatewayBot();
+        return;
+      }
+      // 2. Same revision had two replicas race at startup — newer replica yields to older established leader
+      if (
+        probe.active &&
+        probe.instanceId &&
+        probe.instanceId !== INSTANCE_ID &&
+        probe.revisionHash === myRevisionHash &&
+        typeof probe.startedAt === 'number' &&
+        probe.startedAt < PROCESS_STARTED_AT
+      ) {
+        console.log(
+          `AscendX duplicate replica ${INSTANCE_ID} yielding Discord Gateway to established leader ${probe.instanceId}.`,
+        );
+        await stopDiscordGatewayBot();
+        startStandbyLeaderMonitor();
       }
     })();
-  }, 20_000);
+  }, 15_000);
   revisionWatchdogTimer.unref?.();
 }
 
@@ -132,10 +255,7 @@ export function getCpuBoostToken(): string {
  * /profile, /rank, and /leaderboard render in <150ms instead of 30-60s.
  */
 async function withCloudRunCpuBoost<T>(fn: () => Promise<T>): Promise<T> {
-  const isProdCloudRun =
-    Boolean(process.env['K_SERVICE']) &&
-    !process.env['K_SERVICE']?.startsWith('ais-dev-');
-  if (!isProdCloudRun) {
+  if (!isProdCloudRunService()) {
     return fn();
   }
 
@@ -160,10 +280,11 @@ async function withCloudRunCpuBoost<T>(fn: () => Promise<T>): Promise<T> {
 
 const PROCESSED_MESSAGE_LIMIT = 2_000;
 const processedMessageIds = new Set<string>();
+const processedInteractionIds = new Set<string>();
 const LEVELUP_DEDUPE_TTL_MS = 10 * 60_000;
 const recentLevelUpSends = new Map<string, number>();
 
-function markMessageProcessed(messageId: string): boolean {
+export function markMessageProcessed(messageId: string): boolean {
   if (!messageId) return true;
   if (processedMessageIds.has(messageId)) return false;
   processedMessageIds.add(messageId);
@@ -172,6 +293,36 @@ function markMessageProcessed(messageId: string): boolean {
     if (oldest) processedMessageIds.delete(oldest);
   }
   return true;
+}
+
+export function markInteractionProcessed(interactionId: string): boolean {
+  if (!interactionId) return true;
+  if (processedInteractionIds.has(interactionId)) return false;
+  processedInteractionIds.add(interactionId);
+  if (processedInteractionIds.size > PROCESSED_MESSAGE_LIMIT) {
+    const oldest = processedInteractionIds.values().next().value;
+    if (oldest) processedInteractionIds.delete(oldest);
+  }
+  return true;
+}
+
+async function hasExistingBotReplyToMessage(
+  channel: { messages?: { fetch: (opts: { after: string; limit: number }) => Promise<Map<string, Message>> } },
+  botId: string | null,
+  sourceMessageId: string,
+): Promise<boolean> {
+  if (!botId || !sourceMessageId || !channel.messages) return false;
+  try {
+    const recent = await channel.messages.fetch({ after: sourceMessageId, limit: 6 });
+    for (const msg of recent.values()) {
+      if (msg.author?.id === botId && msg.reference?.messageId === sourceMessageId) {
+        return true;
+      }
+    }
+  } catch {
+    // Missing ReadMessageHistory permission — fall back to local dedupe
+  }
+  return false;
 }
 
 function claimLevelUpSendSlot(guildId: string, userId: string, level: number): boolean {
@@ -1014,6 +1165,20 @@ async function handleGatewayPrefixMessage(message: Message, botId: string | null
   const prepared = await prepareGatewayPayload(result, avatarByUserId);
 
   if (prepared.embeds.length || prepared.files.length) {
+    // Guard against duplicate replies during a rolling deploy overlap window
+    if (Date.now() - gatewayConnectedAtMs < 45_000 || prepared.files.length > 0) {
+      const alreadyReplied = await hasExistingBotReplyToMessage(
+        message.channel as unknown as {
+          messages?: { fetch: (opts: { after: string; limit: number }) => Promise<Map<string, Message>> };
+        },
+        botId,
+        message.id,
+      );
+      if (alreadyReplied) {
+        return;
+      }
+    }
+
     await message.reply({
       embeds: prepared.embeds as never[],
       components: prepared.components as never[],
@@ -1078,12 +1243,14 @@ function createGatewayClient(withMessageContent: boolean): Client {
   });
 
   client.once(Events.ClientReady, (readyClient) => {
+    if (activeClient !== client) return;
     gatewayState = 'online';
     messageContentEnabled = withMessageContent;
     lastError = null;
     connectedAt = new Date().toISOString();
+    gatewayConnectedAtMs = Date.now();
     console.log(
-      `AscendX Discord Bot ONLINE as ${readyClient.user.tag} across ${readyClient.guilds.cache.size} server(s) [prefix=${BOT_PREFIX}, messageContent=${withMessageContent}].`,
+      `AscendX Discord Bot ONLINE as ${readyClient.user.tag} across ${readyClient.guilds.cache.size} server(s) [prefix=${BOT_PREFIX}, messageContent=${withMessageContent}, instance=${INSTANCE_ID}].`,
     );
     void syncApplicationCommands(readyClient);
     void warmCardRendererAssets();
@@ -1095,6 +1262,8 @@ function createGatewayClient(withMessageContent: boolean): Client {
   });
 
   client.on(Events.InteractionCreate, async (interaction: Interaction) => {
+    if (activeClient !== client) return;
+    if (!markInteractionProcessed(interaction.id)) return;
     try {
       if (interaction.isChatInputCommand()) {
         await handleGatewaySlashCommand(interaction);
@@ -1102,6 +1271,11 @@ function createGatewayClient(withMessageContent: boolean): Client {
         await handleGatewayComponent(interaction);
       }
     } catch (err) {
+      const errCode = (err as { code?: number })?.code;
+      // 40060 = Interaction already acknowledged, 10062 = Unknown/expired interaction
+      if (errCode === 40060 || errCode === 10062) {
+        return;
+      }
       console.error('Discord interaction reply error:', err);
       if (
         (interaction.isChatInputCommand() ||
@@ -1121,6 +1295,7 @@ function createGatewayClient(withMessageContent: boolean): Client {
   });
 
   client.on(Events.MessageCreate, async (message: Message) => {
+    if (activeClient !== client) return;
     try {
       await handleGatewayPrefixMessage(message, client.user?.id ?? null);
     } catch (err) {
@@ -1241,6 +1416,7 @@ export async function startDiscordGatewayBot(forceReconnect = false): Promise<Ga
 
 export async function stopDiscordGatewayBot(): Promise<void> {
   stopRevisionWatchdog();
+  stopStandbyMonitor();
   for (const timer of boardPendingTimers.values()) {
     clearTimeout(timer);
   }

@@ -8,6 +8,9 @@ import {
 } from './discordBot.ts';
 import {
   getGatewayBotStatus,
+  getGatewayLeaderInfo,
+  markInteractionProcessed,
+  markMessageProcessed,
   parseDiscordBotToken,
   startDiscordGatewayBot,
 } from './discordGateway.ts';
@@ -25,18 +28,23 @@ import {
   getBotState,
   getLeaderboardSnapshot,
   getOrCreateGuildConfig,
+  getOrCreatePlayer,
   recordPlayerGuildMembership,
   resetAllProgressForSeason,
   resetBotStoreForTests,
 } from './botStore.ts';
-import { isOwnerEmail, verifyFirebaseIdToken } from './ownerAuth.ts';
-import { SHOP_COSMETICS } from '../src/data/ascendxData.ts';
+import { isOwnerEmail, resolveOwnerIdentity, verifyFirebaseIdToken } from './ownerAuth.ts';
+import { CRATES, SHOP_COSMETICS } from '../src/data/ascendxData.ts';
 import {
+  DISCORD_SESSION_HEADER,
+  SESSION_COOKIE_NAME,
   consumeOAuthStateDetailed,
   createOAuthState,
+  createSignedDiscordSessionToken,
   getPublicSiteUrl,
   isAllowedRequestOrigin,
   renderOAuthCallbackHtml,
+  verifySignedDiscordSessionToken,
 } from './oauthHelpers.ts';
 
 process.env['NODE_ENV'] = 'test';
@@ -71,6 +79,9 @@ test('handleDiscordInteraction responds to PING with type 1 PONG', () => {
 
 test('handleDiscordInteraction executes /pull, deducts AC, saves card, and returns artwork + buttons', () => {
   resetBotStoreForTests();
+  const seeded = getOrCreatePlayer('u1', 'MizukiFan', 'MizukiFan').player;
+  assert.equal(seeded.acBalance, 500);
+  seeded.acBalance = 20_000;
   const res = handleDiscordInteraction(
     {
       type: 2,
@@ -93,7 +104,7 @@ test('handleDiscordInteraction executes /pull, deducts AC, saves card, and retur
   assert.ok(buttons.some((b) => b.url === 'https://ascendx.example.app/#bot'));
 
   const player = getBotState().players['u1'];
-  assert.equal(player.acBalance, 10_000 - 4_500);
+  assert.equal(player.acBalance, 20_000 - 9_500);
   assert.equal(player.cards.length, 2); // starter Ren + pulled card
 });
 
@@ -101,15 +112,16 @@ test('full v5.0 RPG loop: daily claim, shop buy+equip, raid attack, clan create,
   resetBotStoreForTests();
   const user = { id: 'u2', username: 'KuroHero', global_name: 'KuroHero' };
 
-  // Daily claim
+  // Daily claim (500 starting AC + 350 base daily stipend = 850 AC)
   const daily1 = handleDiscordInteraction({ type: 2, data: { name: 'daily' }, user }, 'https://ascendx.app');
   assert.equal(daily1.status, 200);
-  assert.equal(getBotState().players['u2'].acBalance, 12_500);
+  assert.equal(getBotState().players['u2'].acBalance, 850);
 
-  // Shop buy & equip (verifies increased shop prices: frost-banner is now 5,000 AC)
+  // Shop buy & equip (verifies harder shop prices: frost-banner is now 16,000 AC)
   const frostBannerPrice = SHOP_COSMETICS.find((s) => s.id === 'frost-banner')?.price ?? 0;
-  assert.equal(frostBannerPrice, 5000);
-  assert.ok(SHOP_COSMETICS.every((s) => s.price >= 2500), 'All shop items should use increased pricing');
+  assert.equal(frostBannerPrice, 16_000);
+  assert.ok(SHOP_COSMETICS.every((s) => s.price >= 8_000), 'All shop items should use harder prestige pricing');
+  getBotState().players['u2'].acBalance = 40_000;
   const balanceBeforeShop = getBotState().players['u2'].acBalance;
   handleDiscordInteraction(
     {
@@ -120,7 +132,7 @@ test('full v5.0 RPG loop: daily claim, shop buy+equip, raid attack, clan create,
     'https://ascendx.app',
   );
   assert.ok(getBotState().players['u2'].cosmeticsOwned.includes('frost-banner'));
-  assert.equal(getBotState().players['u2'].acBalance, balanceBeforeShop - 5000);
+  assert.equal(getBotState().players['u2'].acBalance, balanceBeforeShop - 16_000);
 
   handleDiscordInteraction(
     {
@@ -145,7 +157,7 @@ test('full v5.0 RPG loop: daily claim, shop buy+equip, raid attack, clan create,
   );
   assert.ok(getBotState().raid.currentHp < beforeHp);
 
-  // Clan create
+  // Clan create (costs 12,000 AC)
   handleDiscordInteraction(
     {
       type: 2,
@@ -257,7 +269,8 @@ test('extended v5.0 RPG & community systems: battle, craft, album, giveaway, goa
   const hostRec = getBotState().players['u-host'];
   assert.equal(hostRec.battleWins + hostRec.battleLosses, 1);
 
-  // Craft pack + foil infusion on unlocked card
+  // Craft pack (9,000 AC) + foil infusion (3,000 AC) on unlocked card
+  hostRec.acBalance = 20_000;
   handleDiscordInteraction(
     {
       type: 2,
@@ -384,7 +397,7 @@ test('extended v5.0 RPG & community systems: battle, craft, album, giveaway, goa
   assert.equal(getBotState().giveaways[gwId].ended, true);
   assert.deepEqual(getBotState().giveaways[gwId].winners, ['AyaFan']);
 
-  // Goals auto-complete +750 AC
+  // Goals auto-complete +200 AC
   const acBeforeGoal = hostRec.acBalance;
   handleDiscordInteraction(
     {
@@ -407,7 +420,7 @@ test('extended v5.0 RPG & community systems: battle, craft, album, giveaway, goa
     'https://ascendx.app',
   );
   assert.equal(hostRec.goals[0].completed, true);
-  assert.equal(hostRec.acBalance, acBeforeGoal + 750);
+  assert.equal(hostRec.acBalance, acBeforeGoal + 200);
 
   // Birthday validation + save
   handleDiscordInteraction(
@@ -564,12 +577,14 @@ test('ax< prefix parser handles commands, aliases, quotes, fuzzy choices, mentio
   const helpData = helpRes.body.data as { embeds: Array<{ title: string }> };
   assert.ok(helpData.embeds[0].title.includes('/battle'));
 
-  // Alias + fuzzy choice: `ax<p mythic` runs /pull crate:mythic
+  // Alias + fuzzy choice: `ax<p mythic` runs /pull crate:mythic (costs 9,500 AC)
+  const pfxPlayer = getOrCreatePlayer(author.id, author.username, author.global_name).player;
+  pfxPlayer.acBalance = 20_000;
   const pullParsed = parsePrefixMessage('ax<p mythic', { author });
   assert.ok(pullParsed);
   const pullRes = handleDiscordInteraction(pullParsed.payload, 'https://ascendx.app', () => 0.15);
   assert.equal(pullRes.status, 200);
-  assert.equal(getBotState().players['u-pfx'].acBalance, 10_000 - 4_500);
+  assert.equal(getBotState().players['u-pfx'].acBalance, 20_000 - 9_500);
 
   // Quoted multi-word args + integer parsing: `ax<giveaway start "5,000 AC" 45 2`
   const gwParsed = parsePrefixMessage('ax<giveaway start "5,000 AC" 45 2', { author });
@@ -614,8 +629,13 @@ test('Phase 3: multi-owner authorization, guild admin bitfields, server-specific
   process.env['DISCORD_OWNER_IDS'] = '111111111111111111, 222222222222222222';
 
   try {
-    // Both owner IDs authorized; non-owner rejected
-    assert.deepEqual(getConfiguredOwnerIds(), ['111111111111111111', '222222222222222222']);
+    // Built-in owner 767746921565519893 + env owner IDs authorized; non-owner rejected
+    assert.deepEqual(getConfiguredOwnerIds(), [
+      '767746921565519893',
+      '111111111111111111',
+      '222222222222222222',
+    ]);
+    assert.equal(isBotOwner('767746921565519893'), true);
     assert.equal(isBotOwner('111111111111111111'), true);
     assert.equal(isBotOwner('222222222222222222'), true);
     assert.equal(isBotOwner('333333333333333333'), false);
@@ -1151,7 +1171,7 @@ test('Live chat XP system awards XP, enforces cooldowns, honors ignored channels
   assert.equal(promoRes.leveledUp, true);
   assert.equal(promoRes.newLevel, 5);
   assert.equal(promoRes.newDivision, 'Bronze');
-  assert.ok((promoRes.levelUpBonusAc ?? 0) >= 300, 'Division promotion should grant level-up + division bonus AC');
+  assert.ok((promoRes.levelUpBonusAc ?? 0) >= 200, 'Division promotion should grant level-up + division bonus AC');
   assert.ok(promoRes.announcementEmbed, 'Level-up should include rich division-themed embed');
   assert.ok(promoRes.announcementEmbed!.title.includes('DIVISION PROMOTION'));
   assert.ok(promoRes.announcementEmbed!.description.includes('Bronze Vanguard'));
@@ -1284,8 +1304,10 @@ test('Upgraded Leaderboard system: local vs global separation, 5 metrics, pagina
     assert.equal(globalXp.gapToNextRank, 1_000);
 
     // 3. All 5 metrics work cleanly (coins, cards, battle, clans)
+    // lb-user-1 started at 60,000 AC and spent 12,000 AC founding a clan (leaving 48,000 AC),
+    // so lb-user-2 (55,000 AC) leads the coins leaderboard.
     const globalCoins = getLeaderboardSnapshot({ scope: 'global', metric: 'coins', page: 1 });
-    assert.equal(globalCoins.entries[0].id, 'lb-user-1');
+    assert.equal(globalCoins.entries[0].id, 'lb-user-2');
     const globalBattle = getLeaderboardSnapshot({ scope: 'global', metric: 'battle', page: 1 });
     assert.equal(globalBattle.entries[0].id, 'lb-user-12');
     const globalCards = getLeaderboardSnapshot({ scope: 'global', metric: 'cards', page: 1 });
@@ -1839,4 +1861,163 @@ test('resetAllProgressForSeason wipes players and clans while preserving server 
   assert.equal(getBotState().guilds['guild-keep-1']?.prefix, '!');
   assert.equal(getBotState().guilds['guild-keep-1']?.xpMultiplier, 2);
 });
+
+test('rebalanced economy enforces harder prices, anti-farm cooldowns, and one-shot trivia buttons', () => {
+  resetBotStoreForTests();
+  const user = { id: 'econ-u1', username: 'Grinder', global_name: 'Grinder' };
+
+  // Harder crate & shop prices
+  assert.equal(CRATES.find((c) => c.id === 'adventurer')?.costAc, 1_000);
+  assert.equal(CRATES.find((c) => c.id === 'singularity')?.costAc, 85_000);
+  assert.ok(SHOP_COSMETICS.every((s) => s.price >= 8_000));
+
+  // Starting player cannot immediately buy a crate without earning AC first
+  const earlyPull = handleDiscordInteraction(
+    { type: 2, data: { name: 'pull', options: [{ name: 'crate', value: 'adventurer' }] }, user },
+    'https://ascendx.app',
+  );
+  const earlyEmbed = (earlyPull.body.data as { embeds: Array<{ title: string }> }).embeds[0];
+  assert.ok(earlyEmbed.title.includes('Not Enough Ascend Coins'));
+
+  // Battle Arena enforces 30s cooldown against rapid farming
+  const battle1 = handleDiscordInteraction(
+    { type: 2, data: { name: 'battle', options: [{ name: 'fight', type: 1 }] }, user },
+    'https://ascendx.app',
+    () => 0.4,
+  );
+  assert.equal(battle1.status, 200);
+  const battle2 = handleDiscordInteraction(
+    { type: 2, data: { name: 'battle', options: [{ name: 'fight', type: 1 }] }, user },
+    'https://ascendx.app',
+    () => 0.4,
+  );
+  const battle2Embed = (battle2.body.data as { embeds: Array<{ title: string }> }).embeds[0];
+  assert.ok(battle2Embed.title.includes('Cooldown'));
+
+  // RPS interactive buttons enforce 20s cooldown
+  handleDiscordInteraction(
+    { type: 3, data: { custom_id: 'ax:rps:rock' }, user },
+    'https://ascendx.app',
+    () => 0.9,
+  );
+  const rps2 = handleDiscordInteraction(
+    { type: 3, data: { custom_id: 'ax:rps:paper' }, user },
+    'https://ascendx.app',
+    () => 0.9,
+  );
+  const rps2Embed = (rps2.body.data as { embeds: Array<{ title: string }> }).embeds[0];
+  assert.ok(rps2Embed.title.includes('Cooldown'));
+
+  // Trivia button answers update the message in place (type 7) and disable all 4 buttons so it cannot be farmed
+  const triviaStart = handleDiscordInteraction(
+    { type: 2, data: { name: 'game', options: [{ name: 'trivia', type: 1 }] }, user },
+    'https://ascendx.app',
+    () => 0,
+  );
+  const triviaRows = (triviaStart.body.data as { components: Array<{ components: Array<{ custom_id?: string }> }> }).components;
+  const firstBtnId = triviaRows[0].components[0].custom_id!;
+  assert.ok(firstBtnId.startsWith('ax:trivia:'));
+  const triviaAnswer = handleDiscordInteraction(
+    { type: 3, data: { custom_id: firstBtnId }, user },
+    'https://ascendx.app',
+  );
+  assert.equal(triviaAnswer.body.type, 7);
+  const answeredButtons = (
+    triviaAnswer.body.data as { components: Array<{ components: Array<{ disabled?: boolean }> }> }
+  ).components[0].components;
+  assert.equal(answeredButtons.length, 4);
+  assert.ok(answeredButtons.every((b) => b.disabled === true), 'All trivia buttons must lock after answering');
+});
+
+test('duplicate reply guards suppress repeated messages/interactions and expose opaque leader info', () => {
+  assert.equal(markMessageProcessed('msg-dedupe-1'), true);
+  assert.equal(markMessageProcessed('msg-dedupe-1'), false);
+  assert.equal(markMessageProcessed('msg-dedupe-2'), true);
+
+  assert.equal(markInteractionProcessed('int-dedupe-1'), true);
+  assert.equal(markInteractionProcessed('int-dedupe-1'), false);
+  assert.equal(markInteractionProcessed('int-dedupe-2'), true);
+
+  const leader = getGatewayLeaderInfo();
+  assert.equal(typeof leader.active, 'boolean');
+  assert.ok(leader.instanceId.length >= 8);
+  assert.equal(typeof leader.startedAt, 'number');
+});
+
+test('signed Discord session grants web admin access strictly to owner Discord ID 767746921565519893', async () => {
+  const ownerUser = {
+    id: '767746921565519893',
+    username: 'thekinggod',
+    globalName: 'thekinggod',
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
+  };
+  const ownerToken = createSignedDiscordSessionToken(ownerUser);
+  assert.deepEqual(verifySignedDiscordSessionToken(ownerToken), ownerUser);
+
+  // Header-based cross-origin verification grants owner access
+  const viaHeader = await resolveOwnerIdentity({
+    headers: { [DISCORD_SESSION_HEADER]: ownerToken },
+    cookies: {},
+  } as unknown as Parameters<typeof resolveOwnerIdentity>[0]);
+  assert.equal(viaHeader.isOwner, true);
+  assert.equal(viaHeader.via, 'discord');
+  assert.equal(viaHeader.uid, '767746921565519893');
+
+  // Cookie-based verification grants owner access even without in-memory session map
+  const viaCookie = await resolveOwnerIdentity({
+    headers: {},
+    cookies: { [SESSION_COOKIE_NAME]: ownerToken },
+  } as unknown as Parameters<typeof resolveOwnerIdentity>[0]);
+  assert.equal(viaCookie.isOwner, true);
+  assert.equal(viaCookie.via, 'discord');
+
+  // Tampered token is rejected
+  const tampered = `${ownerToken.slice(0, -4)}AAAA`;
+  assert.equal(verifySignedDiscordSessionToken(tampered), null);
+  const tamperedIdentity = await resolveOwnerIdentity({
+    headers: { [DISCORD_SESSION_HEADER]: tampered },
+    cookies: {},
+  } as unknown as Parameters<typeof resolveOwnerIdentity>[0]);
+  assert.equal(tamperedIdentity.isOwner, false);
+
+  // Expired token is rejected
+  const expiredToken = createSignedDiscordSessionToken(ownerUser, -1000);
+  assert.equal(verifySignedDiscordSessionToken(expiredToken), null);
+
+  // Valid token for a non-owner Discord user does NOT grant admin access
+  const regularToken = createSignedDiscordSessionToken({
+    id: '999999999999999999',
+    username: 'regularplayer',
+    globalName: 'Regular',
+    avatarUrl: '',
+  });
+  const regularIdentity = await resolveOwnerIdentity({
+    headers: { [DISCORD_SESSION_HEADER]: regularToken },
+    cookies: {},
+  } as unknown as Parameters<typeof resolveOwnerIdentity>[0]);
+  assert.equal(regularIdentity.isOwner, false);
+});
+
+test('leaderboard PNG renders stylized Unicode, Fraktur, Indic, CJK, and emoji names cleanly', async () => {
+  resetBotStoreForTests();
+  const fancyNames = [
+    '𝕿𝖍𝖊 𝕾𝖎𝖑𝖊𝖓𝖙 𝕭𝖑𝖆𝖉𝖊',
+    '𝓢𝓱𝓪𝓭𝓸𝔀 · ᴀꜱᴄᴇɴᴅ',
+    '꧁★ 黒崎一護 ★꧂',
+    'मयूर · ময়ূর',
+    '🔥 King 💀 ❤️',
+  ];
+  fancyNames.forEach((name, idx) => {
+    const uid = `uni-${idx + 1}`;
+    const p = getOrCreatePlayer(uid, `user${idx + 1}`, name).player;
+    p.xp = (fancyNames.length - idx) * 500;
+  });
+
+  const snap = getLeaderboardSnapshot({ scope: 'global', metric: 'xp', page: 1 });
+  const png = await renderLeaderboardCardPng(snap);
+  assert.equal(png.subarray(0, 4).toString('hex'), '89504e47');
+  assert.ok(png.length > 25_000, 'Rendered Unicode leaderboard PNG should be non-trivial');
+});
+
+
 

@@ -35,6 +35,9 @@ const sessions = (globalStore.__oauthSessions ??= new Map());
 
 export const STATE_COOKIE_NAME = 'oauth_state_nonce';
 export const SESSION_COOKIE_NAME = 'oauth_session';
+export const DISCORD_SESSION_HEADER = 'x-ascendx-discord-session';
+const SIGNED_SESSION_PREFIX = 'axd.';
+const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32);
 
 export const DEFAULT_PUBLIC_SITE_URL = 'https://ascendx.mayurbg.in';
 export const DEFAULT_BACKEND_URL =
@@ -42,6 +45,84 @@ export const DEFAULT_BACKEND_URL =
 export const DEFAULT_PUBLISHED_ALIAS_URL = 'https://ascendx.ai.studio';
 
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
+const SNOWFLAKE_RE = /^\d{15,22}$/;
+
+function getSessionSigningKey(): Buffer {
+  const rawSecret =
+    process.env['SESSION_SECRET']?.trim() ||
+    process.env['DISCORD_CLIENT_SECRET']?.trim() ||
+    process.env['DISCORD_BOT_TOKEN']?.trim();
+  if (rawSecret) {
+    return crypto.createHash('sha256').update(`ascendx-discord-session:${rawSecret}`, 'utf8').digest();
+  }
+  return EPHEMERAL_SESSION_SECRET;
+}
+
+export function createSignedDiscordSessionToken(user: DiscordUserInfo, ttlMs = SESSION_TTL_MS): string {
+  const now = Date.now();
+  const payload = {
+    id: String(user.id),
+    username: String(user.username).slice(0, 64),
+    globalName: String(user.globalName || user.username).slice(0, 64),
+    avatarUrl: String(user.avatarUrl || '').slice(0, 320),
+    iat: now,
+    exp: now + ttlMs,
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sigB64 = crypto
+    .createHmac('sha256', getSessionSigningKey())
+    .update(payloadB64, 'utf8')
+    .digest('base64url');
+  return `${SIGNED_SESSION_PREFIX}${payloadB64}.${sigB64}`;
+}
+
+export function verifySignedDiscordSessionToken(
+  token: string | undefined | null,
+): DiscordUserInfo | null {
+  if (!token || typeof token !== 'string') return null;
+  const trimmed = token.trim();
+  if (!trimmed.startsWith(SIGNED_SESSION_PREFIX) || trimmed.length > 2048) return null;
+  const rest = trimmed.slice(SIGNED_SESSION_PREFIX.length);
+  const dotIdx = rest.indexOf('.');
+  if (dotIdx <= 0 || dotIdx !== rest.lastIndexOf('.')) return null;
+
+  const payloadB64 = rest.slice(0, dotIdx);
+  const sigB64 = rest.slice(dotIdx + 1);
+  if (!payloadB64 || !sigB64) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getSessionSigningKey())
+    .update(payloadB64, 'utf8')
+    .digest('base64url');
+  const expectedBuf = Buffer.from(expectedSig, 'utf8');
+  const actualBuf = Buffer.from(sigB64, 'utf8');
+  if (expectedBuf.length !== actualBuf.length || !crypto.timingSafeEqual(expectedBuf, actualBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as Record<
+      string,
+      unknown
+    >;
+    const id = typeof parsed['id'] === 'string' ? parsed['id'].trim() : '';
+    const username = typeof parsed['username'] === 'string' ? parsed['username'].trim() : '';
+    const globalName = typeof parsed['globalName'] === 'string' ? parsed['globalName'].trim() : '';
+    const avatarUrl = typeof parsed['avatarUrl'] === 'string' ? parsed['avatarUrl'].trim() : '';
+    const exp = typeof parsed['exp'] === 'number' ? parsed['exp'] : 0;
+    if (!SNOWFLAKE_RE.test(id) || !username || exp <= Date.now()) {
+      return null;
+    }
+    return {
+      id,
+      username,
+      globalName: globalName || username,
+      avatarUrl,
+    };
+  } catch {
+    return null;
+  }
+}
 
 export function getAppUrl(): string {
   const raw =
@@ -228,6 +309,7 @@ export function renderOAuthCallbackHtml(
     targetOrigin?: string;
     nonceHash?: string;
     user?: DiscordUserInfo;
+    sessionToken?: string;
   },
 ): string {
   const safeTargetOrigin =
@@ -235,7 +317,8 @@ export function renderOAuthCallbackHtml(
       ? opts.targetOrigin
       : null;
 
-  // Never include OAuth access tokens or secrets in postMessage payloads — only public profile fields.
+  // Never include Discord's raw OAuth access_token or client secrets in postMessage payloads.
+  // Only public profile fields and our HMAC-signed AscendX session token are sent strictly to safeTargetOrigin.
   const publicUser = opts?.user
     ? {
         id: String(opts.user.id),
@@ -250,6 +333,7 @@ export function renderOAuthCallbackHtml(
         type: 'OAUTH_AUTH_SUCCESS',
         ...(opts?.nonceHash ? { nonceHash: opts.nonceHash } : {}),
         ...(publicUser ? { user: publicUser } : {}),
+        ...(opts?.sessionToken ? { sessionToken: opts.sessionToken } : {}),
       }
     : {
         type: 'OAUTH_AUTH_ERROR',

@@ -9,11 +9,11 @@ import {
   STATE_COOKIE_NAME,
   consumeOAuthStateDetailed,
   createOAuthState,
+  createSignedDiscordSessionToken,
   deleteSession,
   getAppUrl,
   getPublicSiteUrl,
   getRedirectUri,
-  getSession,
   isAllowedRequestOrigin,
   renderOAuthCallbackHtml,
   saveSession,
@@ -28,9 +28,11 @@ import {
 import {
   getCpuBoostToken,
   getGatewayBotStatus,
+  getGatewayLeaderInfo,
   getLiveGatewayGuilds,
   parseDiscordBotToken,
   startDiscordGatewayBot,
+  startDiscordGatewayWithLeaderElection,
   stopDiscordGatewayBot,
 } from './server/discordGateway.ts';
 import {
@@ -44,7 +46,11 @@ import {
   type LeaderboardScope,
 } from './server/botStore.ts';
 import { getConfiguredOwnerIds } from './server/botPermissions.ts';
-import { getConfiguredOwnerEmails, resolveOwnerIdentity } from './server/ownerAuth.ts';
+import {
+  getConfiguredOwnerEmails,
+  resolveDiscordSessionUser,
+  resolveOwnerIdentity,
+} from './server/ownerAuth.ts';
 
 const DISCORD_AUTHORIZE_URL = 'https://discord.com/api/oauth2/authorize';
 const DISCORD_TOKEN_URL = 'https://discord.com/api/oauth2/token';
@@ -58,6 +64,7 @@ const BASE_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: true,
   sameSite: 'none' as const,
+  partitioned: true,
   path: '/',
 };
 
@@ -65,6 +72,7 @@ const STATE_COOKIE_BASE = {
   httpOnly: true,
   secure: true,
   sameSite: 'none' as const,
+  partitioned: true,
   path: '/auth/callback',
 };
 
@@ -111,7 +119,10 @@ app.use('/api', (req, res, next) => {
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader(
+      'Access-Control-Allow-Headers',
+      'Content-Type, Authorization, X-AscendX-Discord-Session',
+    );
   }
   if (req.method === 'OPTIONS') {
     res.status(204).end();
@@ -245,10 +256,10 @@ app.get(['/auth/callback', '/auth/callback/'], async (req, res) => {
       avatarUrl,
     };
 
-    const sessionId = crypto.randomBytes(32).toString('hex');
-    saveSession(sessionId, tokenData.access_token, discordUser);
+    const signedSessionToken = createSignedDiscordSessionToken(discordUser);
+    saveSession(signedSessionToken, tokenData.access_token, discordUser);
 
-    res.cookie(SESSION_COOKIE_NAME, sessionId, {
+    res.cookie(SESSION_COOKIE_NAME, signedSessionToken, {
       ...BASE_COOKIE_OPTIONS,
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
@@ -258,6 +269,7 @@ app.get(['/auth/callback', '/auth/callback/'], async (req, res) => {
         targetOrigin: consumed.returnOrigin,
         nonceHash: consumed.clientNonceHash,
         user: discordUser,
+        sessionToken: signedSessionToken,
       }),
     );
   } catch (err) {
@@ -276,8 +288,7 @@ app.get(['/auth/callback', '/auth/callback/'], async (req, res) => {
 
 app.get('/api/auth/status', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
-  const session = getSession(sid);
+  const discordUser = resolveDiscordSessionUser(req);
   const owner = await resolveOwnerIdentity(req);
   const appUrl = getAppUrl();
   const fullGateway = getGatewayBotStatus();
@@ -296,8 +307,8 @@ app.get('/api/auth/status', async (req, res) => {
   };
 
   res.json({
-    connected: Boolean(session),
-    user: session ? session.user : null,
+    connected: Boolean(discordUser),
+    user: discordUser,
     isOwner: owner.isOwner,
     ownerLabel: owner.isOwner ? owner.label : null,
     oauthConfigured: Boolean(
@@ -444,10 +455,9 @@ app.get('/api/bot/preview', (req, res) => {
   const keyOpt =
     typeof req.query['key'] === 'string' ? req.query['key'].trim().toLowerCase().slice(0, 24) : undefined;
 
-  const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
-  const session = getSession(sid);
-  const actorId = session?.user.id || 'web-sandbox-guest';
-  const actorName = session?.user.globalName || session?.user.username || 'Guest Explorer';
+  const discordUser = resolveDiscordSessionUser(req);
+  const actorId = discordUser?.id || 'web-sandbox-guest';
+  const actorName = discordUser?.globalName || discordUser?.username || 'Guest Explorer';
 
   const leafOptions: Array<{ name: string; value: string }> = [];
   if (crateOpt) leafOptions.push({ name: 'crate', value: crateOpt });
@@ -501,9 +511,8 @@ app.get('/api/bot/leaderboard', (req, res) => {
   const rawPageSize = Number(req.query['pageSize'] ?? 10);
   const pageSize = Number.isFinite(rawPageSize) ? Math.max(3, Math.min(20, Math.floor(rawPageSize))) : 10;
 
-  const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
-  const session = getSession(sid);
-  const requesterId = session?.user.id ?? null;
+  const discordUser = resolveDiscordSessionUser(req);
+  const requesterId = discordUser?.id ?? null;
 
   const botState = getBotState();
   const gatewayStatus = getGatewayBotStatus();
@@ -826,6 +835,11 @@ app.post('/api/admin/grant-ac', async (req, res) => {
   });
 });
 
+app.get('/api/internal/leader', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(getGatewayLeaderInfo());
+});
+
 app.get('/api/internal/cpu-boost', (req, res) => {
   const incoming = String(req.headers['x-ascendx-boost'] || '');
   const expected = getCpuBoostToken();
@@ -866,16 +880,18 @@ async function startServer() {
       return;
     }
 
-    const isDevPreview =
+    const kService = process.env['K_SERVICE']?.trim() || '';
+    const isPreviewEnvironment =
       process.env['NODE_ENV'] !== 'production' ||
-      Boolean(process.env['K_SERVICE']?.startsWith('ais-dev-'));
+      kService.startsWith('ais-dev-') ||
+      kService.startsWith('ais-pre-');
 
-    if (!isDevPreview || process.env['FORCE_DEV_GATEWAY_BOT'] === 'true') {
-      void startDiscordGatewayBot();
+    if (!isPreviewEnvironment || process.env['FORCE_DEV_GATEWAY_BOT'] === 'true') {
+      void startDiscordGatewayWithLeaderElection();
       return;
     }
 
-    // In dev preview, avoid launching a second competing Gateway bot if the published Cloud Run bot is already online
+    // In dev/shared preview, never launch a second competing Gateway bot when the published Cloud Run bot is already online
     void (async () => {
       try {
         const controller = new AbortController();
@@ -888,13 +904,13 @@ async function startServer() {
           const data = (await res.json()) as { gateway?: { status?: string; botTag?: string } };
           if (data.gateway?.status === 'online') {
             console.log(
-              `AscendX dev preview skipped duplicate Gateway login because published bot (${data.gateway.botTag || 'AscendX'}) is already online.`,
+              `AscendX preview skipped duplicate Gateway login because published bot (${data.gateway.botTag || 'AscendX'}) is already online.`,
             );
             return;
           }
         }
       } catch {
-        // Published backend unreachable — fall back to starting local dev Gateway bot
+        // Published backend unreachable — fall back to starting local preview Gateway bot
       }
       void startDiscordGatewayBot();
     })();

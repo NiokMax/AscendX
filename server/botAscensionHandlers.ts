@@ -511,13 +511,13 @@ export function handleAscensionCommand(
         const target = getOrCreatePlayer(targetRef.id, targetRef.username, targetRef.displayName).player;
         player.lastRepDate = today;
         target.repReceived += 1;
-        adjustCoins(target, 250, `Rep gift from ${player.displayName}`);
+        adjustCoins(target, 75, `Rep gift from ${player.displayName}`);
         addXpAndCheckMilestones(player, 40);
         scheduleBotStateSave();
         return helpers.buildResponse(
           {
             title: `⭐ +1 Reputation to ${target.displayName}!`,
-            description: `**${player.displayName}** commended **${target.displayName}** (+1 Rep & +250 AC)!`,
+            description: `**${player.displayName}** commended **${target.displayName}** (+1 Rep & +75 AC)!`,
             color: 0xff87b2,
           },
           appUrl,
@@ -592,20 +592,21 @@ export function handleAscensionCommand(
         if (dailyReady) {
           player.lastDailyDate = today;
           player.dailyStreak += 1;
-          ac += 2500;
-          notes.push('Daily (+2,500 AC)');
+          const dailyAc = 350 + Math.min(player.dailyStreak - 1, 7) * 50;
+          ac += dailyAc;
+          notes.push(`Daily (+${dailyAc.toLocaleString()} AC)`);
         }
         if (weeklyReady) {
           player.lastWeeklyKey = week;
-          ac += 10_000;
+          ac += 1500;
           player.packsOwned['ascension'] = (player.packsOwned['ascension'] || 0) + 1;
-          notes.push('Weekly (+10,000 AC & Ascension Pack)');
+          notes.push('Weekly (+1,500 AC & Ascension Pack)');
         }
         if (monthlyReady) {
           player.lastMonthlyKey = month;
-          ac += 30_000;
+          ac += 5000;
           player.packsOwned['moon'] = (player.packsOwned['moon'] || 0) + 1;
-          notes.push('Monthly (+30,000 AC & Moon Court Pack)');
+          notes.push('Monthly (+5,000 AC & Moon Court Pack)');
         }
         if (notes.length === 0) {
           return helpers.buildResponse(
@@ -655,9 +656,9 @@ export function handleAscensionCommand(
         {
           title: `🎁 Available Rewards — ${player.displayName}`,
           description: [
-            `• **Daily Stipend:** ${dailyReady ? '✅ Ready (`+2,500 AC`)' : '⏳ Claimed today'}`,
-            `• **Weekly Drop:** ${weeklyReady ? '✅ Ready (`+10,000 AC + Ascension Pack`)' : '⏳ Claimed this week'}`,
-            `• **Monthly Drop:** ${monthlyReady ? '✅ Ready (`+30,000 AC + Moon Court Pack`)' : '⏳ Claimed this month'}`,
+            `• **Daily Stipend:** ${dailyReady ? '✅ Ready (`+350 AC + streak`)' : '⏳ Claimed today'}`,
+            `• **Weekly Drop:** ${weeklyReady ? '✅ Ready (`+1,500 AC + Ascension Pack`)' : '⏳ Claimed this week'}`,
+            `• **Monthly Drop:** ${monthlyReady ? '✅ Ready (`+5,000 AC + Moon Court Pack`)' : '⏳ Claimed this month'}`,
           ].join('\n'),
           color: 0x80dfbd,
           footer: { text: 'Run /rewards claim or /claim to collect everything at once!' },
@@ -764,7 +765,7 @@ export function handleAscensionCommand(
         },
         economy: {
           title: 'ℹ️ Ascend Coins (AC) Economy',
-          body: 'Earn AC from `/daily` (+2,500), `/weekly` (+10,000), `/monthly` (+30,000), `/battle fight`, `/raid attack`, `/quests`, `/goals`, `/game`, and `/cards recycle`.',
+          body: 'Earn AC from `/daily` (+350), `/weekly` (+1,500), `/monthly` (+5,000), `/battle fight`, `/raid attack`, `/quests`, `/goals`, `/game`, and `/cards recycle`.',
         },
         customization: {
           title: 'ℹ️ Profile Studio & 62 Cosmetics',
@@ -792,7 +793,7 @@ export function handleAscensionCommand(
         },
         collection: {
           title: 'ℹ️ 7 Faction Collections',
-          body: `${CARD_SERIES.join(' · ')}. Complete full faction sets in \`/book view\` to claim up to **20,000 AC** per collection bounty!`,
+          body: `${CARD_SERIES.join(' · ')}. Complete full faction sets in \`/book view\` to claim up to **12,000 AC** per collection bounty!`,
         },
         profile: {
           title: 'ℹ️ Profiles, Passports & Showcases',

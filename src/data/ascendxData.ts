@@ -2542,9 +2542,9 @@ export const CRATES: CrateDefinition[] = [
     "id": "adventurer",
     "name": "Adventurer Crate",
     "subtitle": "Starter Awakening Pool · 1 slot",
-    "costAc": 500,
+    "costAc": 1000,
     "slots": 1,
-    "requirement": "500 AC · /crates buy · starter pool",
+    "requirement": "1,000 AC · /crates buy · starter pool",
     "moon": false,
     "accent": "#80dfbd",
     "image": "/assets/aistudio/pack-adventurer_fd5c671a.webp",
@@ -2567,9 +2567,9 @@ export const CRATES: CrateDefinition[] = [
     "id": "elite-box",
     "name": "Elite Crate",
     "subtitle": "Mid-Tier Vanguard & Ronin · 3 slots",
-    "costAc": 1750,
+    "costAc": 3500,
     "slots": 3,
-    "requirement": "1750 AC · /crates buy · elite pool",
+    "requirement": "3,500 AC · /crates buy · elite pool",
     "moon": false,
     "accent": "#83bdff",
     "image": "/assets/aistudio/pack-elite-box_459b0bbb.webp",
@@ -2608,9 +2608,9 @@ export const CRATES: CrateDefinition[] = [
     "id": "mythic",
     "name": "Mythic Crate",
     "subtitle": "Moon Court & Exclusive Finishes · 5 slots",
-    "costAc": 4500,
+    "costAc": 9500,
     "slots": 5,
-    "requirement": "4500 AC · /crates buy · moon pool",
+    "requirement": "9,500 AC · /crates buy · moon pool",
     "moon": true,
     "accent": "#ff87b2",
     "image": "/assets/aistudio/pack-mythic_cc920dc0.webp",
@@ -2657,9 +2657,9 @@ export const CRATES: CrateDefinition[] = [
     "id": "celestial",
     "name": "Celestial Crate",
     "subtitle": "Frozen Dynasty High-Tier Pool · 8 slots",
-    "costAc": 8500,
+    "costAc": 20000,
     "slots": 8,
-    "requirement": "8500 AC · /crates buy · frost pool",
+    "requirement": "20,000 AC · /crates buy · frost pool",
     "moon": false,
     "accent": "#96e5ff",
     "image": "/assets/aistudio/pack-celestial_4449fd6a.webp",
@@ -2734,9 +2734,9 @@ export const CRATES: CrateDefinition[] = [
     "id": "ascendant",
     "name": "Ascendant Crate",
     "subtitle": "Astral Order Heavyweight Pool · 12 slots",
-    "costAc": 16000,
+    "costAc": 40000,
     "slots": 12,
-    "requirement": "16000 AC · /crates buy · astral pool",
+    "requirement": "40,000 AC · /crates buy · astral pool",
     "moon": false,
     "accent": "#c79bff",
     "image": "/assets/aistudio/pack-ascendant_bcda6204.webp",
@@ -2811,9 +2811,9 @@ export const CRATES: CrateDefinition[] = [
     "id": "singularity",
     "name": "Singularity Crate",
     "subtitle": "Transcendent & First Ascendant · 20 slots",
-    "costAc": 32000,
+    "costAc": 85000,
     "slots": 20,
-    "requirement": "32000 AC · /crates buy · transcendent pool",
+    "requirement": "85,000 AC · /crates buy · transcendent pool",
     "moon": false,
     "accent": "#fff7bc",
     "image": "/assets/aistudio/pack-singularity_7b88a97a.webp",
@@ -3532,7 +3532,7 @@ export const DIVISIONS: DivisionDefinition[] = [
     "id": "bronze",
     "name": "Bronze",
     "level": 5,
-    "coins": 250,
+    "coins": 150,
     "badgeImage": "/assets/aistudio/rank-bronze_97ba29a6.webp"
   },
   {
@@ -3546,63 +3546,63 @@ export const DIVISIONS: DivisionDefinition[] = [
     "id": "gold",
     "name": "Gold",
     "level": 20,
-    "coins": 250,
+    "coins": 400,
     "badgeImage": "/assets/aistudio/rank-gold_f2e854e8.webp"
   },
   {
     "id": "platinum",
     "name": "Platinum",
     "level": 35,
-    "coins": 250,
+    "coins": 600,
     "badgeImage": "/assets/aistudio/rank-platinum_4a3f862a.webp"
   },
   {
     "id": "diamond",
     "name": "Diamond",
     "level": 50,
-    "coins": 250,
+    "coins": 850,
     "badgeImage": "/assets/aistudio/rank-diamond_9c802958.webp"
   },
   {
     "id": "master",
     "name": "Master",
     "level": 75,
-    "coins": 250,
+    "coins": 1200,
     "badgeImage": "/assets/aistudio/rank-master_cf4c5697.webp"
   },
   {
     "id": "grandmaster",
     "name": "Grandmaster",
     "level": 100,
-    "coins": 250,
+    "coins": 1800,
     "badgeImage": "/assets/aistudio/rank-grandmaster_2dea55cf.webp"
   },
   {
     "id": "champion",
     "name": "Champion",
     "level": 150,
-    "coins": 250,
+    "coins": 2500,
     "badgeImage": "/assets/aistudio/rank-champion_dcb77845.webp"
   },
   {
     "id": "legend",
     "name": "Legend",
     "level": 200,
-    "coins": 250,
+    "coins": 3500,
     "badgeImage": "/assets/aistudio/rank-legend_a0eb9e4e.webp"
   },
   {
     "id": "mythic",
     "name": "Mythic",
     "level": 300,
-    "coins": 250,
+    "coins": 5000,
     "badgeImage": "/assets/aistudio/rank-mythic_619958c8.webp"
   },
   {
     "id": "immortal",
     "name": "Immortal",
     "level": 500,
-    "coins": 250,
+    "coins": 7500,
     "badgeImage": "/assets/aistudio/rank-immortal_8d61fae4.webp"
   }
 ];
@@ -5743,316 +5743,68 @@ export const BOT_COMMANDS: BotCommandDefinition[] = [
 ];
 
 export const SHOP_COSMETICS = [
-  {
-    "id": "pulse-banner",
-    "price": 2500,
-    "slot": "banner"
-  },
-  {
-    "id": "pulse-background",
-    "price": 2500,
-    "slot": "background"
-  },
-  {
-    "id": "pulse-accent",
-    "price": 2500,
-    "slot": "accent"
-  },
-  {
-    "id": "pulse-frame",
-    "price": 2500,
-    "slot": "frame"
-  },
-  {
-    "id": "pulse-title",
-    "price": 2500,
-    "slot": "title"
-  },
-  {
-    "id": "pulse-badge",
-    "price": 2500,
-    "slot": "badge"
-  },
-  {
-    "id": "pulse-bar",
-    "price": 2500,
-    "slot": "bar"
-  },
-  {
-    "id": "pulse-theme",
-    "price": 2500,
-    "slot": "theme"
-  },
-  {
-    "id": "frost-banner",
-    "price": 5000,
-    "slot": "banner"
-  },
-  {
-    "id": "frost-background",
-    "price": 5000,
-    "slot": "background"
-  },
-  {
-    "id": "frost-accent",
-    "price": 5000,
-    "slot": "accent"
-  },
-  {
-    "id": "frost-frame",
-    "price": 5000,
-    "slot": "frame"
-  },
-  {
-    "id": "frost-title",
-    "price": 5000,
-    "slot": "title"
-  },
-  {
-    "id": "frost-badge",
-    "price": 5000,
-    "slot": "badge"
-  },
-  {
-    "id": "frost-bar",
-    "price": 5000,
-    "slot": "bar"
-  },
-  {
-    "id": "frost-theme",
-    "price": 5000,
-    "slot": "theme"
-  },
-  {
-    "id": "nova-banner",
-    "price": 8500,
-    "slot": "banner"
-  },
-  {
-    "id": "nova-background",
-    "price": 8500,
-    "slot": "background"
-  },
-  {
-    "id": "nova-accent",
-    "price": 8500,
-    "slot": "accent"
-  },
-  {
-    "id": "nova-frame",
-    "price": 8500,
-    "slot": "frame"
-  },
-  {
-    "id": "nova-title",
-    "price": 8500,
-    "slot": "title"
-  },
-  {
-    "id": "nova-badge",
-    "price": 8500,
-    "slot": "badge"
-  },
-  {
-    "id": "nova-bar",
-    "price": 8500,
-    "slot": "bar"
-  },
-  {
-    "id": "nova-theme",
-    "price": 8500,
-    "slot": "theme"
-  },
-  {
-    "id": "solar-banner",
-    "price": 12500,
-    "slot": "banner"
-  },
-  {
-    "id": "solar-background",
-    "price": 12500,
-    "slot": "background"
-  },
-  {
-    "id": "solar-accent",
-    "price": 12500,
-    "slot": "accent"
-  },
-  {
-    "id": "solar-frame",
-    "price": 12500,
-    "slot": "frame"
-  },
-  {
-    "id": "solar-title",
-    "price": 12500,
-    "slot": "title"
-  },
-  {
-    "id": "solar-badge",
-    "price": 12500,
-    "slot": "badge"
-  },
-  {
-    "id": "solar-bar",
-    "price": 12500,
-    "slot": "bar"
-  },
-  {
-    "id": "solar-theme",
-    "price": 12500,
-    "slot": "theme"
-  },
-  {
-    "id": "prism-banner",
-    "price": 18000,
-    "slot": "banner"
-  },
-  {
-    "id": "prism-background",
-    "price": 18000,
-    "slot": "background"
-  },
-  {
-    "id": "prism-accent",
-    "price": 18000,
-    "slot": "accent"
-  },
-  {
-    "id": "prism-frame",
-    "price": 18000,
-    "slot": "frame"
-  },
-  {
-    "id": "prism-title",
-    "price": 18000,
-    "slot": "title"
-  },
-  {
-    "id": "prism-badge",
-    "price": 18000,
-    "slot": "badge"
-  },
-  {
-    "id": "prism-bar",
-    "price": 18000,
-    "slot": "bar"
-  },
-  {
-    "id": "prism-theme",
-    "price": 18000,
-    "slot": "theme"
-  },
-  {
-    "id": "eclipse-banner",
-    "price": 25000,
-    "slot": "banner"
-  },
-  {
-    "id": "eclipse-background",
-    "price": 25000,
-    "slot": "background"
-  },
-  {
-    "id": "eclipse-accent",
-    "price": 25000,
-    "slot": "accent"
-  },
-  {
-    "id": "eclipse-frame",
-    "price": 25000,
-    "slot": "frame"
-  },
-  {
-    "id": "eclipse-title",
-    "price": 25000,
-    "slot": "title"
-  },
-  {
-    "id": "eclipse-badge",
-    "price": 25000,
-    "slot": "badge"
-  },
-  {
-    "id": "eclipse-bar",
-    "price": 25000,
-    "slot": "bar"
-  },
-  {
-    "id": "eclipse-theme",
-    "price": 25000,
-    "slot": "theme"
-  },
-  {
-    "id": "aether-banner",
-    "price": 35000,
-    "slot": "banner"
-  },
-  {
-    "id": "aether-background",
-    "price": 35000,
-    "slot": "background"
-  },
-  {
-    "id": "aether-accent",
-    "price": 35000,
-    "slot": "accent"
-  },
-  {
-    "id": "aether-frame",
-    "price": 35000,
-    "slot": "frame"
-  },
-  {
-    "id": "aether-title",
-    "price": 35000,
-    "slot": "title"
-  },
-  {
-    "id": "aether-badge",
-    "price": 35000,
-    "slot": "badge"
-  },
-  {
-    "id": "aether-bar",
-    "price": 35000,
-    "slot": "bar"
-  },
-  {
-    "id": "aether-theme",
-    "price": 35000,
-    "slot": "theme"
-  },
-  {
-    "id": "soft-sparkles",
-    "price": 3500,
-    "slot": "effect"
-  },
-  {
-    "id": "sakura-petals",
-    "price": 7500,
-    "slot": "effect"
-  },
-  {
-    "id": "snowfall",
-    "price": 12000,
-    "slot": "effect"
-  },
-  {
-    "id": "crimson-embers",
-    "price": 18500,
-    "slot": "effect"
-  },
-  {
-    "id": "celestial-orbit",
-    "price": 27500,
-    "slot": "effect"
-  },
-  {
-    "id": "eclipse-halo",
-    "price": 40000,
-    "slot": "effect"
-  }
+  { "id": "pulse-banner", "price": 8000, "slot": "banner" },
+  { "id": "pulse-background", "price": 8000, "slot": "background" },
+  { "id": "pulse-accent", "price": 8000, "slot": "accent" },
+  { "id": "pulse-frame", "price": 8000, "slot": "frame" },
+  { "id": "pulse-title", "price": 8000, "slot": "title" },
+  { "id": "pulse-badge", "price": 8000, "slot": "badge" },
+  { "id": "pulse-bar", "price": 8000, "slot": "bar" },
+  { "id": "pulse-theme", "price": 8000, "slot": "theme" },
+  { "id": "frost-banner", "price": 16000, "slot": "banner" },
+  { "id": "frost-background", "price": 16000, "slot": "background" },
+  { "id": "frost-accent", "price": 16000, "slot": "accent" },
+  { "id": "frost-frame", "price": 16000, "slot": "frame" },
+  { "id": "frost-title", "price": 16000, "slot": "title" },
+  { "id": "frost-badge", "price": 16000, "slot": "badge" },
+  { "id": "frost-bar", "price": 16000, "slot": "bar" },
+  { "id": "frost-theme", "price": 16000, "slot": "theme" },
+  { "id": "nova-banner", "price": 28000, "slot": "banner" },
+  { "id": "nova-background", "price": 28000, "slot": "background" },
+  { "id": "nova-accent", "price": 28000, "slot": "accent" },
+  { "id": "nova-frame", "price": 28000, "slot": "frame" },
+  { "id": "nova-title", "price": 28000, "slot": "title" },
+  { "id": "nova-badge", "price": 28000, "slot": "badge" },
+  { "id": "nova-bar", "price": 28000, "slot": "bar" },
+  { "id": "nova-theme", "price": 28000, "slot": "theme" },
+  { "id": "solar-banner", "price": 45000, "slot": "banner" },
+  { "id": "solar-background", "price": 45000, "slot": "background" },
+  { "id": "solar-accent", "price": 45000, "slot": "accent" },
+  { "id": "solar-frame", "price": 45000, "slot": "frame" },
+  { "id": "solar-title", "price": 45000, "slot": "title" },
+  { "id": "solar-badge", "price": 45000, "slot": "badge" },
+  { "id": "solar-bar", "price": 45000, "slot": "bar" },
+  { "id": "solar-theme", "price": 45000, "slot": "theme" },
+  { "id": "prism-banner", "price": 68000, "slot": "banner" },
+  { "id": "prism-background", "price": 68000, "slot": "background" },
+  { "id": "prism-accent", "price": 68000, "slot": "accent" },
+  { "id": "prism-frame", "price": 68000, "slot": "frame" },
+  { "id": "prism-title", "price": 68000, "slot": "title" },
+  { "id": "prism-badge", "price": 68000, "slot": "badge" },
+  { "id": "prism-bar", "price": 68000, "slot": "bar" },
+  { "id": "prism-theme", "price": 68000, "slot": "theme" },
+  { "id": "eclipse-banner", "price": 95000, "slot": "banner" },
+  { "id": "eclipse-background", "price": 95000, "slot": "background" },
+  { "id": "eclipse-accent", "price": 95000, "slot": "accent" },
+  { "id": "eclipse-frame", "price": 95000, "slot": "frame" },
+  { "id": "eclipse-title", "price": 95000, "slot": "title" },
+  { "id": "eclipse-badge", "price": 95000, "slot": "badge" },
+  { "id": "eclipse-bar", "price": 95000, "slot": "bar" },
+  { "id": "eclipse-theme", "price": 95000, "slot": "theme" },
+  { "id": "aether-banner", "price": 135000, "slot": "banner" },
+  { "id": "aether-background", "price": 135000, "slot": "background" },
+  { "id": "aether-accent", "price": 135000, "slot": "accent" },
+  { "id": "aether-frame", "price": 135000, "slot": "frame" },
+  { "id": "aether-title", "price": 135000, "slot": "title" },
+  { "id": "aether-badge", "price": 135000, "slot": "badge" },
+  { "id": "aether-bar", "price": 135000, "slot": "bar" },
+  { "id": "aether-theme", "price": 135000, "slot": "theme" },
+  { "id": "soft-sparkles", "price": 12000, "slot": "effect" },
+  { "id": "sakura-petals", "price": 24000, "slot": "effect" },
+  { "id": "snowfall", "price": 40000, "slot": "effect" },
+  { "id": "crimson-embers", "price": 65000, "slot": "effect" },
+  { "id": "celestial-orbit", "price": 110000, "slot": "effect" },
+  { "id": "eclipse-halo", "price": 160000, "slot": "effect" }
 ] as const;
 
 export const CLIENT_FEATURES = [

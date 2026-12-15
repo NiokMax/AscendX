@@ -186,37 +186,37 @@ const TRIVIA_BANK: ReadonlyArray<{
     question: 'Which starter character carries the last letter from a city erased at dawn?',
     choices: ['Ren', 'Mizuki', 'Akiro', 'Cael'],
     answer: 0,
-    rewardAc: 450,
+    rewardAc: 110,
   },
   {
     question: 'What is the rarest Base Pool foil multiplier in AscendX Bot?',
     choices: ['Prismatic (8x)', 'Singularity (10x)', 'Celestial (4.5x)', 'Eclipse (6x)'],
     answer: 1,
-    rewardAc: 500,
+    rewardAc: 130,
   },
   {
     question: 'How many official ranked divisions span from Rookie to Immortal?',
     choices: ['8 Divisions', '10 Divisions', '12 Divisions', '15 Divisions'],
     answer: 2,
-    rewardAc: 450,
+    rewardAc: 110,
   },
   {
     question: 'Which collection unlocked 4 exclusive Moon Pool foil finishes in v4.1?',
     choices: ['Awakening', 'The Moon Court', 'Frozen Dynasty', 'Azure Isles'],
     answer: 1,
-    rewardAc: 500,
+    rewardAc: 120,
   },
   {
     question: 'What level unlocks your first official Prestige Pack milestone?',
     choices: ['Level 50', 'Level 75', 'Level 100', 'Level 200'],
     answer: 2,
-    rewardAc: 500,
+    rewardAc: 120,
   },
   {
     question: 'Which title belongs to Ren at his final canonical evolution stage?',
     choices: ['Keeper of the Sun', 'Sakura Guardian', 'Blue Tempest', 'Platinum Saint'],
     answer: 0,
-    rewardAc: 550,
+    rewardAc: 140,
   },
 ];
 
@@ -225,7 +225,7 @@ const FORTUNE_SLIPS = [
   'Chukichi (Middle Blessing) — Steady streaks outlast reckless pulls.',
   'Kichi (Blessing) — Strike the Ninth Bell when your allies rally.',
   'Shokichi (Small Blessing) — Check your Book collections; a bounty waits.',
-  'Suekichi (Future Blessing) — Save 1,750 AC for the next Elite Box drop.',
+  'Suekichi (Future Blessing) — Save 3,500 AC for the next Elite Box drop.',
 ] as const;
 
 const EIGHT_BALL_REPLIES = [
@@ -620,7 +620,7 @@ function executeCrateOpen(
       appUrl,
       {
         extraButtons: [
-          { type: 2, style: 3, label: 'Claim Daily (+2,500 AC)', custom_id: 'ax:daily' },
+          { type: 2, style: 3, label: 'Claim Daily (+350 AC)', custom_id: 'ax:daily' },
         ],
       },
     );
@@ -710,10 +710,10 @@ function executeDailyClaim(player: BotPlayerRecord, appUrl: string): DiscordInte
   player.dailyStreak = player.lastDailyDate === yesterday ? player.dailyStreak + 1 : 1;
   player.lastDailyDate = today;
 
-  const streakBonus = Math.min(player.dailyStreak - 1, 7) * 250;
-  const totalAc = 2500 + streakBonus;
+  const streakBonus = Math.min(player.dailyStreak - 1, 7) * 50;
+  const totalAc = 350 + streakBonus;
   adjustCoins(player, totalAc, `Daily Stipend (${player.dailyStreak}d streak)`);
-  const xpRes = addXpAndCheckMilestones(player, 150 + streakBonus / 5);
+  const xpRes = addXpAndCheckMilestones(player, 150 + streakBonus / 2);
 
   return buildResponse(
     {
@@ -721,18 +721,18 @@ function executeDailyClaim(player: BotPlayerRecord, appUrl: string): DiscordInte
       description: `**${player.displayName}** claimed their daily AscendX reward!${xpRes.leveledUp ? `\n🎉 Leveled up to **Lv.${xpRes.newLevel}** (${xpRes.newDivision})!` : ''}`,
       color: 0x80dfbd,
       fields: [
-        { name: 'Base + Streak', value: `2,500 + ${streakBonus.toLocaleString()} AC`, inline: true },
+        { name: 'Base + Streak', value: `350 + ${streakBonus.toLocaleString()} AC`, inline: true },
         { name: 'Streak', value: `🔥 ${player.dailyStreak} day${player.dailyStreak === 1 ? '' : 's'}`, inline: true },
         { name: 'XP Earned', value: `+${xpRes.xpAdded} XP`, inline: true },
         { name: 'New Balance', value: `${player.acBalance.toLocaleString()} AC`, inline: true },
       ],
-      footer: { text: 'Resets daily at 00:00 UTC · Try /pull or /raid attack next!' },
+      footer: { text: 'Resets daily at 00:00 UTC · Build a 7-day streak for up to 700 AC/day!' },
     },
     appUrl,
     {
       buttonLabel: 'Open Web Vault',
       extraButtons: [
-        { type: 2, style: 1, label: 'Roll Adventurer (500 AC)', custom_id: 'ax:pull:adventurer' },
+        { type: 2, style: 1, label: 'Roll Adventurer (1,000 AC)', custom_id: 'ax:pull:adventurer' },
       ],
     },
   );
@@ -751,17 +751,17 @@ function executeWeeklyClaim(player: BotPlayerRecord, appUrl: string): DiscordInt
     );
   }
   player.lastWeeklyKey = week;
-  adjustCoins(player, 10_000, `Weekly Activity Bonus (${week})`);
+  adjustCoins(player, 1500, `Weekly Activity Bonus (${week})`);
   player.packsOwned['ascension'] = (player.packsOwned['ascension'] || 0) + 1;
   const xpRes = addXpAndCheckMilestones(player, 500);
 
   return buildResponse(
     {
-      title: 'Weekly Bonus Claimed — +10,000 AC & 1× Ascension Pack',
+      title: 'Weekly Bonus Claimed — +1,500 AC & 1× Ascension Pack',
       description: `**${player.displayName}** secured the weekly AscendX drop for **${week}**!`,
       color: 0x80dfbd,
       fields: [
-        { name: 'Coins', value: '+10,000 AC', inline: true },
+        { name: 'Coins', value: '+1,500 AC', inline: true },
         { name: 'Pack Granted', value: '1× Ascension Pack (`/packs open`)', inline: true },
         { name: 'XP Earned', value: `+${xpRes.xpAdded} XP`, inline: true },
       ],
@@ -783,17 +783,17 @@ function executeMonthlyClaim(player: BotPlayerRecord, appUrl: string): DiscordIn
     );
   }
   player.lastMonthlyKey = month;
-  adjustCoins(player, 30_000, `Monthly Stipend (${month})`);
+  adjustCoins(player, 5000, `Monthly Stipend (${month})`);
   player.packsOwned['moon'] = (player.packsOwned['moon'] || 0) + 1;
   const xpRes = addXpAndCheckMilestones(player, 1500);
 
   return buildResponse(
     {
-      title: 'Monthly Bonus Claimed — +30,000 AC & 1× Moon Court Pack',
+      title: 'Monthly Bonus Claimed — +5,000 AC & 1× Moon Court Pack',
       description: `**${player.displayName}** collected the **${month}** Moon Court monthly drop!`,
       color: 0xff87b2,
       fields: [
-        { name: 'Coins', value: '+30,000 AC', inline: true },
+        { name: 'Coins', value: '+5,000 AC', inline: true },
         { name: 'Pack Granted', value: '1× Moon Court Pack (`/packs open`)', inline: true },
         { name: 'XP Earned', value: `+${xpRes.xpAdded} XP`, inline: true },
       ],
@@ -812,7 +812,7 @@ function executeClaimAll(player: BotPlayerRecord, appUrl: string): DiscordIntera
   if (player.lastDailyDate !== today) {
     player.dailyStreak = player.lastDailyDate === yesterday ? player.dailyStreak + 1 : 1;
     player.lastDailyDate = today;
-    const bonus = 2500 + Math.min(player.dailyStreak - 1, 7) * 250;
+    const bonus = 350 + Math.min(player.dailyStreak - 1, 7) * 50;
     totalAc += bonus;
     totalXp += 150;
     claimed.push(`Daily (+${bonus.toLocaleString()} AC)`);
@@ -821,29 +821,29 @@ function executeClaimAll(player: BotPlayerRecord, appUrl: string): DiscordIntera
   const week = utcWeekKey();
   if (player.lastWeeklyKey !== week) {
     player.lastWeeklyKey = week;
-    totalAc += 10_000;
+    totalAc += 1500;
     totalXp += 500;
     player.packsOwned['ascension'] = (player.packsOwned['ascension'] || 0) + 1;
-    claimed.push('Weekly (+10,000 AC & Ascension Pack)');
+    claimed.push('Weekly (+1,500 AC & Ascension Pack)');
   }
 
   const month = utcMonthKey();
   if (player.lastMonthlyKey !== month) {
     player.lastMonthlyKey = month;
-    totalAc += 30_000;
+    totalAc += 5000;
     totalXp += 1500;
     player.packsOwned['moon'] = (player.packsOwned['moon'] || 0) + 1;
-    claimed.push('Monthly (+30,000 AC & Moon Court Pack)');
+    claimed.push('Monthly (+5,000 AC & Moon Court Pack)');
   }
 
   if (
     !player.quests.claimedDaily &&
-    (player.quests.pullsToday >= 2 || player.quests.raidHitsToday >= 1 || player.quests.gamesWonToday >= 1)
+    (player.quests.pullsToday >= 2 || player.quests.raidHitsToday >= 2 || player.quests.gamesWonToday >= 2)
   ) {
     player.quests.claimedDaily = true;
-    totalAc += 2000;
+    totalAc += 450;
     totalXp += 250;
-    claimed.push('Daily Quest (+2,000 AC)');
+    claimed.push('Daily Quest (+450 AC)');
   }
 
   if (claimed.length === 0) {
@@ -1127,6 +1127,19 @@ function handleButtonInteraction(
   }
 
   if (action === 'rps') {
+    const rpsWait = checkGuildCommandCooldown('global', player.id, 'arcade_rps', 20);
+    if (rpsWait > 0) {
+      return buildResponse(
+        {
+          title: 'RPS Cooldown Active',
+          description: `Wait **${rpsWait}s** before playing Rock · Paper · Scissors again!`,
+          color: 0xffd97d,
+        },
+        appUrl,
+        { ephemeral: true },
+      );
+    }
+
     const userChoice = parts[2] as 'rock' | 'paper' | 'scissors';
     const choices = ['rock', 'paper', 'scissors'] as const;
     const botChoice = choices[Math.floor(rng() * 3) % 3];
@@ -1136,17 +1149,17 @@ function handleButtonInteraction(
       (userChoice === 'scissors' && botChoice === 'paper');
     const tie = userChoice === botChoice;
 
-    let rewardText = 'No AC lost — try another round!';
+    let rewardText = 'No AC lost — try again in 20s!';
     let color = 0xb8a4ff;
     if (wins) {
-      adjustCoins(player, 350, 'Arcade RPS Victory');
-      const xpRes = addXpAndCheckMilestones(player, 65);
+      adjustCoins(player, 75, 'Arcade RPS Victory');
+      const xpRes = addXpAndCheckMilestones(player, 55);
       player.quests.gamesWonToday += 1;
-      rewardText = `+350 AC & +${xpRes.xpAdded} XP!`;
+      rewardText = `+75 AC & +${xpRes.xpAdded} XP!`;
       color = 0x80dfbd;
     } else if (tie) {
-      adjustCoins(player, 100, 'Arcade RPS Draw');
-      rewardText = 'Draw — +100 AC consolation!';
+      adjustCoins(player, 15, 'Arcade RPS Draw');
+      rewardText = 'Draw — +15 AC consolation!';
       color = 0xffd97d;
     }
 
@@ -1172,27 +1185,48 @@ function handleButtonInteraction(
     const qIdx = Number(parts[2] ?? 0);
     const picked = Number(parts[3] ?? -1);
     const q = TRIVIA_BANK[qIdx] ?? TRIVIA_BANK[0];
+    const letters = ['A', 'B', 'C', 'D'] as const;
     const correct = picked === q.answer;
+    const lockedButtons: DiscordButtonDef[] = q.choices.map((_, i) => ({
+      type: 2,
+      style: i === q.answer ? 3 : i === picked ? 4 : 2,
+      label: letters[i],
+      custom_id: `ax:trivia:${qIdx}:${i}`,
+      disabled: true,
+    }));
+
     if (correct) {
       adjustCoins(player, q.rewardAc, 'Arcade Trivia Correct');
-      const xpRes = addXpAndCheckMilestones(player, 90);
+      const xpRes = addXpAndCheckMilestones(player, 75);
       player.quests.gamesWonToday += 1;
       return buildResponse(
         {
           title: 'Correct Answer!',
-          description: `**${player.displayName}** nailed it: **${q.choices[q.answer]}**!\nEarned **+${q.rewardAc} AC** & **+${xpRes.xpAdded} XP**.`,
+          description: `**${q.question}**\n\n**${player.displayName}** nailed it: **${q.choices[q.answer]}**!\nEarned **+${q.rewardAc} AC** & **+${xpRes.xpAdded} XP**.`,
           color: 0x80dfbd,
+          footer: { text: 'Question locked · Run /game trivia again after 30s for a new prompt!' },
         },
         appUrl,
+        {
+          buttonLabel: '',
+          extraButtons: lockedButtons,
+          responseType: 7,
+        },
       );
     }
     return buildResponse(
       {
         title: 'Not Quite!',
-        description: `The right answer was **${q.choices[q.answer]}**. Run \`/game trivia\` to try another question!`,
+        description: `**${q.question}**\n\nThe right answer was **${q.choices[q.answer]}**. Run \`/game trivia\` to try another question!`,
         color: 0xff6b8b,
+        footer: { text: 'Question locked · Run /game trivia again after 30s!' },
       },
       appUrl,
+      {
+        buttonLabel: '',
+        extraButtons: lockedButtons,
+        responseType: 7,
+      },
     );
   }
 
@@ -1267,7 +1301,7 @@ function renderRaidAttack(
         { name: 'XP Earned', value: `+${res.xpReward} XP`, inline: true },
         { name: 'Raid Tier', value: `Tier ${res.tier}`, inline: true },
       ],
-      footer: { text: '15s cooldown per strike · Stronger cards deal higher raid damage!' },
+      footer: { text: '30s cooldown per strike · Stronger cards deal higher raid damage!' },
     },
     appUrl,
     {
@@ -1486,7 +1520,7 @@ export function handleDiscordInteraction(
         {
           title: `Welcome to AscendX, ${player.displayName}!`,
           description:
-            'Your RPG vault is active with **10,000 AC**, starter hero **Ren (The Wanderer)**, and **1× Starter Pack** ready to open.\n\n• Roll crates with `/pull` or `/crates shop`\n• Claim `/daily`, `/weekly`, and `/quests view`\n• Battle the Ninth Bell boss with `/raid attack`\n• Link your Web Vault with `/link`',
+            'Your RPG vault is active with **500 AC**, starter hero **Ren (The Wanderer)**, and **1× Starter Pack** ready to open.\n\n• Roll crates with `/pull` or `/crates shop`\n• Claim `/daily`, `/weekly`, and `/quests view`\n• Battle the Ninth Bell boss with `/raid attack`\n• Link your Web Vault with `/link`',
           color: 0xff87b2,
           thumbnail: artUrl ? { url: artUrl } : undefined,
           fields: [
@@ -1500,7 +1534,7 @@ export function handleDiscordInteraction(
         {
           buttonLabel: 'Open Web Vault',
           extraButtons: [
-            { type: 2, style: 3, label: 'Claim Daily (+2,500 AC)', custom_id: 'ax:daily' },
+            { type: 2, style: 3, label: 'Claim Daily (+350 AC)', custom_id: 'ax:daily' },
             { type: 2, style: 1, label: 'Roll Adventurer Crate', custom_id: 'ax:pull:adventurer' },
           ],
         },
@@ -1881,7 +1915,7 @@ export function handleDiscordInteraction(
         if (owned.evolvedStage >= maxStage) {
           return buildResponse({ title: 'Maximum Evolution Reached', description: `**${def?.name ?? owned.cardId}** (\`${owned.uid}\`) is already at its peak form!`, color: 0xffd97d }, appUrl);
         }
-        const evolveCost = 1500 * (owned.evolvedStage + 1);
+        const evolveCost = 4000 * (owned.evolvedStage + 1);
         if (player.acBalance < evolveCost) {
           return buildResponse(
             { title: 'Insufficient AC for Evolution', description: `Evolution to Stage ${owned.evolvedStage + 1} requires **${evolveCost.toLocaleString()} AC**.`, color: 0xff6b8b },
@@ -2517,7 +2551,7 @@ export function handleDiscordInteraction(
 
     case 'quests': {
       const dailyDone =
-        player.quests.pullsToday >= 2 || player.quests.raidHitsToday >= 1 || player.quests.gamesWonToday >= 1;
+        player.quests.pullsToday >= 2 || player.quests.raidHitsToday >= 2 || player.quests.gamesWonToday >= 2;
       const weeklyDone = player.quests.pullsWeek >= 10;
 
       if (subcommand === 'claim') {
@@ -2526,16 +2560,16 @@ export function handleDiscordInteraction(
         const list: string[] = [];
         if (dailyDone && !player.quests.claimedDaily) {
           player.quests.claimedDaily = true;
-          ac += 2000;
+          ac += 450;
           xp += 250;
-          list.push('Daily Quest (+2,000 AC, +250 XP)');
+          list.push('Daily Quest (+450 AC, +250 XP)');
         }
         if (weeklyDone && !player.quests.claimedWeekly) {
           player.quests.claimedWeekly = true;
-          ac += 8000;
+          ac += 2000;
           xp += 900;
           player.packsOwned['elite'] = (player.packsOwned['elite'] || 0) + 1;
-          list.push('Weekly Quest (+8,000 AC, +900 XP, 1× Elite Pack)');
+          list.push('Weekly Quest (+2,000 AC, +900 XP, 1× Elite Pack)');
         }
         if (list.length === 0) {
           return buildResponse({ title: 'No Completed Quests Ready', description: 'Complete any Daily or Weekly objective first, then run `/quests claim`!', color: 0xffd97d }, appUrl);
@@ -2560,12 +2594,12 @@ export function handleDiscordInteraction(
           fields: [
             {
               name: `Daily Quest ${player.quests.claimedDaily ? '✅ Claimed' : dailyDone ? '✨ Ready!' : ''}`,
-              value: `Complete any 1 goal:\n• Pull 2 Crates: ${Math.min(2, player.quests.pullsToday)}/2\n• Strike Raid Boss: ${Math.min(1, player.quests.raidHitsToday)}/1\n• Win 1 Arcade Game: ${Math.min(1, player.quests.gamesWonToday)}/1\nReward: **+2,000 AC & +250 XP**`,
+              value: `Complete any 1 goal:\n• Pull 2 Crates: ${Math.min(2, player.quests.pullsToday)}/2\n• Strike Raid Boss 2×: ${Math.min(2, player.quests.raidHitsToday)}/2\n• Win 2 Arcade Games: ${Math.min(2, player.quests.gamesWonToday)}/2\nReward: **+450 AC & +250 XP**`,
               inline: false,
             },
             {
               name: `Weekly Quest ${player.quests.claimedWeekly ? '✅ Claimed' : weeklyDone ? '✨ Ready!' : ''}`,
-              value: `• Open 10 Crates this week: ${Math.min(10, player.quests.pullsWeek)}/10\nReward: **+8,000 AC, +900 XP & 1× Elite Pack**`,
+              value: `• Open 10 Crates this week: ${Math.min(10, player.quests.pullsWeek)}/10\nReward: **+2,000 AC, +900 XP & 1× Elite Pack**`,
               inline: false,
             },
           ],
@@ -2587,11 +2621,11 @@ export function handleDiscordInteraction(
         if (Object.values(state.clans).some((c) => c.tag === tag)) {
           return buildResponse({ title: 'Tag Taken', description: `Clan tag **[${tag}]** already exists. Pick a unique tag!`, color: 0xff6b8b }, appUrl);
         }
-        if (player.acBalance < 2000) {
-          return buildResponse({ title: 'Not Enough AC', description: 'Founding a clan costs **2,000 AC**.', color: 0xff6b8b }, appUrl);
+        if (player.acBalance < 12000) {
+          return buildResponse({ title: 'Not Enough AC', description: 'Founding a clan costs **12,000 AC**.', color: 0xff6b8b }, appUrl);
         }
         const id = tag.toLowerCase();
-        adjustCoins(player, -2000, `Founded Clan [${tag}] ${name}`);
+        adjustCoins(player, -12000, `Founded Clan [${tag}] ${name}`);
         state.clans[id] = {
           id,
           name,
@@ -2722,7 +2756,7 @@ export function handleDiscordInteraction(
       return buildResponse(
         {
           title: `🔔 Ninth Bell Raid (Tier ${raid.tier}) — ${raid.bossName}`,
-          description: `*${raid.bossTitle}*\nStrike together to earn AC & XP. The finishing blow awards **+3,500 AC** and **1× Moon Court Pack**!`,
+          description: `*${raid.bossTitle}*\nStrike together to earn AC & XP. The finishing blow awards **+1,200 AC** and **1× Moon Court Pack**!`,
           color: 0xff87b2,
           thumbnail: bossArt ? { url: bossArt } : undefined,
           fields: [
@@ -2825,6 +2859,18 @@ export function handleDiscordInteraction(
 
     case 'game': {
       if (subcommand === 'trivia') {
+        const triviaWait = checkGuildCommandCooldown('global', player.id, 'arcade_trivia', 30);
+        if (triviaWait > 0) {
+          return buildResponse(
+            {
+              title: 'Trivia Cooldown Active',
+              description: `Wait **${triviaWait}s** before starting another Lore Trivia question!`,
+              color: 0xffd97d,
+            },
+            appUrl,
+            { ephemeral: true },
+          );
+        }
         const qIdx = Math.floor(rng() * TRIVIA_BANK.length) % TRIVIA_BANK.length;
         const q = TRIVIA_BANK[qIdx];
         const letters = ['A', 'B', 'C', 'D'] as const;
@@ -2833,7 +2879,7 @@ export function handleDiscordInteraction(
             title: '🎮 AscendX Lore Trivia',
             description: `**${q.question}**\n\n${q.choices.map((c, i) => `**${letters[i]}.** ${c}`).join('\n')}`,
             color: 0xff87b2,
-            footer: { text: `Correct answer awards +${q.rewardAc} AC & +90 XP!` },
+            footer: { text: `Correct answer awards +${q.rewardAc} AC & +75 XP! (30s cooldown)` },
           },
           appUrl,
           {
@@ -2852,7 +2898,7 @@ export function handleDiscordInteraction(
         return buildResponse(
           {
             title: '🎮 Rock · Paper · Scissors',
-            description: `Challenge **AscendX Bot**, **${player.displayName}**! Win to earn **+350 AC & +65 XP**.`,
+            description: `Challenge **AscendX Bot**, **${player.displayName}**! Win to earn **+75 AC & +55 XP** (20s cooldown).`,
             color: 0xb8a4ff,
           },
           appUrl,
@@ -2868,17 +2914,29 @@ export function handleDiscordInteraction(
       }
 
       if (subcommand === 'guess') {
+        const guessWait = checkGuildCommandCooldown('global', player.id, 'arcade_guess', 20);
+        if (guessWait > 0) {
+          return buildResponse(
+            {
+              title: 'Lucky Guess Cooldown Active',
+              description: `Wait **${guessWait}s** before guessing another lucky number!`,
+              color: 0xffd97d,
+            },
+            appUrl,
+            { ephemeral: true },
+          );
+        }
         const guess = Math.min(10, Math.max(1, Number(args['number'] ?? 1) || 1));
         const target = Math.floor(rng() * 10) + 1;
         const won = guess === target;
         if (won) {
-          adjustCoins(player, 600, 'Lucky Number Guess Jackpot');
-          const xpRes = addXpAndCheckMilestones(player, 100);
+          adjustCoins(player, 200, 'Lucky Number Guess Jackpot');
+          const xpRes = addXpAndCheckMilestones(player, 80);
           player.quests.gamesWonToday += 1;
           return buildResponse(
             {
               title: `🎯 Exact Match! (${target})`,
-              description: `**${player.displayName}** guessed **${guess}** and hit the jackpot for **+600 AC & +${xpRes.xpAdded} XP**!`,
+              description: `**${player.displayName}** guessed **${guess}** and hit the jackpot for **+200 AC & +${xpRes.xpAdded} XP**!`,
               color: 0x80dfbd,
             },
             appUrl,
@@ -2887,7 +2945,7 @@ export function handleDiscordInteraction(
         return buildResponse(
           {
             title: `Lucky Number was ${target}`,
-            description: `You guessed **${guess}**. Try \`/game guess\` again anytime!`,
+            description: `You guessed **${guess}**. Try \`/game guess\` again in 20s!`,
             color: 0xb8a4ff,
           },
           appUrl,
@@ -2954,13 +3012,13 @@ export function handleDiscordInteraction(
         const recipient = getOrCreatePlayer(targetRef.id, targetRef.username, targetRef.displayName).player;
         player.lastRepDate = today;
         recipient.repReceived += 1;
-        adjustCoins(recipient, 250, `Reputation from ${player.displayName}`);
-        adjustCoins(player, 150, `Gave Rep to ${recipient.displayName}`);
+        adjustCoins(recipient, 75, `Reputation from ${player.displayName}`);
+        adjustCoins(player, 35, `Gave Rep to ${recipient.displayName}`);
         scheduleBotStateSave();
         return buildResponse(
           {
             title: `💖 +1 Reputation to ${recipient.displayName}!`,
-            description: `**${recipient.displayName}** now has **${recipient.repReceived} Rep** and received **+250 AC** (you earned **+150 AC**)!`,
+            description: `**${recipient.displayName}** now has **${recipient.repReceived} Rep** and received **+75 AC** (you earned **+35 AC**)!`,
             color: 0xff87b2,
           },
           appUrl,

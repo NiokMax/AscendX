@@ -86,6 +86,8 @@ export function AdminPanel() {
     bringBotOnline,
     registerBotCommands,
     refreshDiscordStatus,
+    connectDiscord,
+    discordBusy,
     notify,
   } = useAscendX();
 
@@ -248,13 +250,23 @@ export function AdminPanel() {
 
   if (!isOwner) {
     return (
-      <div className="ax-surface rounded-2xl p-8 border border-[#ff6b8b]/30 text-center space-y-3 max-w-xl mx-auto">
+      <div className="ax-surface rounded-2xl p-8 border border-[#ff6b8b]/30 text-center space-y-4 max-w-xl mx-auto">
         <ShieldCheck className="w-8 h-8 text-[#ff87b2] mx-auto" />
         <h2 className="font-display text-3xl text-white">Owner Access Required</h2>
         <p className="text-sm text-[#b8b0c9]">
-          Sign in with your verified AscendX owner account to view bot hosting controls,
-          confidential endpoints, and season administration tools.
+          Sign in with your verified AscendX owner account or owner Discord account to view bot
+          hosting controls, confidential endpoints, and season administration tools.
         </p>
+        <div className="pt-1 flex justify-center">
+          <button
+            type="button"
+            disabled={discordBusy}
+            onClick={() => void connectDiscord()}
+            className="ax-btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50"
+          >
+            {discordBusy ? 'Connecting Discord...' : 'Sign in with Discord'}
+          </button>
+        </div>
       </div>
     );
   }

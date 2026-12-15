@@ -437,15 +437,23 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const discordSessionTokenRef = useRef<string | null>(null);
+
   const getOwnerAuthHeaders = useCallback(async (): Promise<Record<string, string>> => {
+    const headers: Record<string, string> = {};
     const current = auth.currentUser;
-    if (!current) return {};
-    try {
-      const idToken = await current.getIdToken();
-      return idToken ? { Authorization: `Bearer ${idToken}` } : {};
-    } catch {
-      return {};
+    if (current) {
+      try {
+        const idToken = await current.getIdToken();
+        if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+      } catch {
+        // ignore Firebase token errors and fall back to Discord session header if present
+      }
     }
+    if (discordSessionTokenRef.current) {
+      headers['X-AscendX-Discord-Session'] = discordSessionTokenRef.current;
+    }
+    return headers;
   }, []);
 
   const refreshDiscordStatus = useCallback(async () => {
@@ -497,6 +505,15 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (event.data.type === 'OAUTH_AUTH_SUCCESS') {
+        const incomingSessionToken =
+          typeof event.data.sessionToken === 'string' &&
+          event.data.sessionToken.startsWith('axd.') &&
+          event.data.sessionToken.length <= 2048
+            ? event.data.sessionToken
+            : null;
+        if (incomingSessionToken) {
+          discordSessionTokenRef.current = incomingSessionToken;
+        }
         const linkedUser = sanitizePostMessageDiscordUser(event.data.user);
         if (linkedUser) {
           crossOriginLinkedUserRef.current = linkedUser;
@@ -593,6 +610,7 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
   const disconnectDiscord = useCallback(async () => {
     setDiscordBusy(true);
     try {
+      discordSessionTokenRef.current = null;
       crossOriginLinkedUserRef.current = null;
       pendingNonceHashRef.current = null;
       await fetch(buildApiUrl('/api/auth/logout'), { method: 'POST', credentials: 'include' });
@@ -1206,11 +1224,11 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
   const claimDailyAc = useCallback(async (): Promise<boolean> => {
     const today = todayIsoDate();
     if (!canClaimDaily(account.lastDailyClaim, today)) {
-      notify('You already claimed today’s 250 AC stipend. Come back tomorrow!');
+      notify('You already claimed today’s 350 AC stipend. Come back tomorrow!');
       return false;
     }
 
-    const reward = 250;
+    const reward = 350;
     const nextBalance = account.acBalance + reward;
 
     if (!user) {

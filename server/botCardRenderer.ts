@@ -138,8 +138,18 @@ const DIST_ASSETS_DIR = path.resolve(process.cwd(), 'dist', 'assets', 'aistudio'
 const ASSET_ROOT_DIRS = [PUBLIC_ASSETS_DIR, DIST_ASSETS_DIR];
 const DEFAULT_BG_FILENAME = 'moonrise_23d2779e.jpg';
 
-const SANS_FONT = 'Liberation Sans, DejaVu Sans, sans-serif';
-const MONO_FONT = 'JetBrains Mono, DejaVu Sans, monospace';
+const UNICODE_FALLBACK_FONTS =
+  'Noto Sans, DejaVu Sans, Noto Sans Math, Noto Sans Symbols, Noto Sans Symbols2, Noto Sans Devanagari, Noto Sans Bengali, Noto Sans Arabic, Unifont, Unifont Upper';
+const SANS_FONT = `Liberation Sans, ${UNICODE_FALLBACK_FONTS}, sans-serif`;
+const MONO_FONT = `JetBrains Mono, ${UNICODE_FALLBACK_FONTS}, monospace`;
+
+const CORE_FONT_NAMES = new Set([
+  'DejaVuSans-Bold.ttf',
+  'JetBrainsMono-Bold.ttf',
+  'JetBrainsMono-Regular.ttf',
+  'LiberationSans-Bold.ttf',
+  'LiberationSans-Regular.ttf',
+]);
 
 const BUNDLED_FONT_DIR = path.resolve(process.cwd(), 'server', 'fonts');
 const BUNDLED_FONT_FILES: string[] = (() => {
@@ -154,6 +164,12 @@ const BUNDLED_FONT_FILES: string[] = (() => {
     return [];
   }
 })();
+
+const CORE_FONT_FILES: string[] = BUNDLED_FONT_FILES.filter((filePath) =>
+  CORE_FONT_NAMES.has(path.basename(filePath)),
+);
+
+const EXTENDED_UNICODE_RE = /[^\t\n\r\x20-\x7E\u00A0-\u00FF\u00B7\u2026]/;
 
 interface RawLayer {
   data: Buffer;
@@ -190,10 +206,13 @@ function setBoundedCache<K, V>(cache: Map<K, V>, key: K, value: V, maxSize: numb
  * in `server/fonts/` directly to a raw RGBA buffer (zero PNG encoding overhead).
  */
 function rasterizeSvgToRaw(svgMarkup: string): RawLayer {
-  const useBundled = BUNDLED_FONT_FILES.length > 0;
+  const needsExtendedFonts = EXTENDED_UNICODE_RE.test(svgMarkup);
+  const selectedFonts =
+    needsExtendedFonts || CORE_FONT_FILES.length === 0 ? BUNDLED_FONT_FILES : CORE_FONT_FILES;
+  const useBundled = selectedFonts.length > 0;
   const resvg = new Resvg(svgMarkup, {
     font: {
-      fontFiles: BUNDLED_FONT_FILES,
+      fontFiles: selectedFonts,
       loadSystemFonts: !useBundled,
       defaultFontFamily: useBundled ? 'Liberation Sans' : 'sans-serif',
       sansSerifFamily: useBundled ? 'Liberation Sans' : 'sans-serif',
@@ -218,8 +237,24 @@ function rawOverlay(layer: RawLayer, top = 0, left = 0): OverlayOptions {
   };
 }
 
+function sanitizeSvgText(value: string): string {
+  // Strip invisible variation selectors, zero-width joiners/spaces, control chars,
+  // and unpaired UTF-16 surrogates that render as missing-glyph tofu boxes in SVG.
+  let cleaned = value
+    .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE0E\uFE0F\uFEFF]/g, '')
+    .replace(/[\u{E0000}-\u{E007F}]/gu, '');
+  // Guard against lone surrogates
+  cleaned = Array.from(cleaned)
+    .filter((ch) => {
+      const cp = ch.codePointAt(0) ?? 0;
+      return cp < 0xd800 || cp > 0xdfff;
+    })
+    .join('');
+  return cleaned;
+}
+
 function escapeXml(value: string): string {
-  return value
+  return sanitizeSvgText(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -228,8 +263,10 @@ function escapeXml(value: string): string {
 }
 
 function truncateText(text: string, max: number): string {
-  if (text.length <= max) return text;
-  return `${text.slice(0, Math.max(1, max - 1))}…`;
+  const cleaned = sanitizeSvgText(text);
+  const chars = Array.from(cleaned);
+  if (chars.length <= max) return cleaned;
+  return `${chars.slice(0, Math.max(1, max - 1)).join('')}…`;
 }
 
 function familyFromCosmeticId(id?: string): string | null {

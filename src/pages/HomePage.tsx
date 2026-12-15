@@ -472,7 +472,7 @@ export function HomePage({ onNavigate, onOpenBotTab }: HomePageProps) {
               {
                 num: '01',
                 title: 'Live Cloud Vault',
-                body: 'Crate pulls, daily 250 AC stipends, favorite cards, and division rank stay synced in real time across web and bot.',
+                body: 'Crate pulls, daily 350 AC stipends, favorite cards, and division rank stay synced in real time across web and bot.',
                 action: () => onOpenBotTab('cards'),
                 cta: 'Inspect Vault',
               },

@@ -330,13 +330,13 @@ const RAID_BOSS_ROTATION = [
 ] as const;
 
 export const BOOK_BOUNTIES: Record<string, { ac: number; xp: number }> = {
-  Awakening: { ac: 6000, xp: 800 },
-  'Moon Court': { ac: 10000, xp: 1200 },
-  'Frozen Dynasty': { ac: 12000, xp: 1500 },
-  'Azure Isles': { ac: 12000, xp: 1500 },
-  'Crimson Eclipse': { ac: 14000, xp: 1800 },
-  'Jade Rebellion': { ac: 14000, xp: 1800 },
-  'Astral Order': { ac: 20000, xp: 2500 },
+  Awakening: { ac: 2500, xp: 800 },
+  'Moon Court': { ac: 4500, xp: 1200 },
+  'Frozen Dynasty': { ac: 6000, xp: 1500 },
+  'Azure Isles': { ac: 6000, xp: 1500 },
+  'Crimson Eclipse': { ac: 7500, xp: 1800 },
+  'Jade Rebellion': { ac: 7500, xp: 1800 },
+  'Astral Order': { ac: 12000, xp: 2500 },
 };
 
 const STORE_PATH = path.resolve('data', 'ascendx-bot-state.json');
@@ -842,8 +842,8 @@ export function getOrCreatePlayer(
     username: safeUser,
     displayName: safeDisplay,
     createdAt: new Date().toISOString(),
-    acBalance: 10_000,
-    lifetimeEarned: 10_000,
+    acBalance: 500,
+    lifetimeEarned: 500,
     lifetimeSpent: 0,
     xp: 0,
     level: 1,
@@ -882,7 +882,7 @@ export function getOrCreatePlayer(
     transactions: [
       {
         at: new Date().toISOString(),
-        delta: 10_000,
+        delta: 500,
         reason: 'Welcome Awakening Stipend',
       },
     ],
@@ -1162,7 +1162,7 @@ export function awardMessageXp(params: AwardMessageXpParams): AwardMessageXpResu
   const effectiveMultiplier = Math.max(0.25, Math.min(10, guild.xpMultiplier * roleMult));
   const baseXp =
     MESSAGE_XP_MIN + Math.floor(rng() * (MESSAGE_XP_MAX - MESSAGE_XP_MIN + 1));
-  const acAdded = 10 + Math.floor(rng() * 16);
+  const acAdded = 4 + Math.floor(rng() * 7);
 
   player.acBalance += acAdded;
   player.lifetimeEarned += acAdded;
@@ -1183,7 +1183,7 @@ export function awardMessageXp(params: AwardMessageXpParams): AwardMessageXpResu
   let levelUpBonusAc = 0;
   if (res.leveledUp) {
     levelUpBonusAc =
-      Math.min(750, 50 + res.newLevel * 15) +
+      Math.min(300, 25 + res.newLevel * 8) +
       (isDivisionPromotion ? currentDivObj.coins : 0);
     player.acBalance += levelUpBonusAc;
     player.lifetimeEarned += levelUpBonusAc;
@@ -1405,8 +1405,8 @@ export function getCardPower(owned: BotOwnedCard): number {
 export function getRecycleValue(owned: BotOwnedCard): number {
   const finish = FINISHES.find((f) => f.name === owned.finishName);
   const mult = finish?.xpMultiplier ?? 1;
-  const baseByTier = [80, 150, 280, 520, 1100, 2400, 5000, 9500, 18000, 35000];
-  const base = baseByTier[Math.min(owned.tier, baseByTier.length - 1)] ?? 100;
+  const baseByTier = [45, 90, 180, 360, 750, 1600, 3500, 7000, 14000, 28000];
+  const base = baseByTier[Math.min(owned.tier, baseByTier.length - 1)] ?? 45;
   return Math.round(base * mult);
 }
 
@@ -1520,7 +1520,7 @@ export function strikeRaidBoss(
   const raid = state.raid;
   const now = Date.now();
   const last = raid.lastHitAt[player.id] || 0;
-  const cooldownMs = 15_000;
+  const cooldownMs = 30_000;
 
   if (now - last < cooldownMs) {
     return {
@@ -1573,13 +1573,13 @@ export function strikeRaidBoss(
 
   player.quests.raidHitsToday += 1;
 
-  let acReward = 350 + Math.round(damage * 0.12);
+  let acReward = 90 + Math.min(160, Math.round(damage * 0.03));
   let xpReward = 110 + (isCrit ? 45 : 0);
   let defeated = false;
 
   if (raid.currentHp <= 0) {
     defeated = true;
-    acReward += 3500;
+    acReward += 1200;
     xpReward += 450;
     player.packsOwned['moon'] = (player.packsOwned['moon'] || 0) + 1;
     state.raid = createInitialRaid(raid.tier + 1, raid.defeatedCount + 1);
@@ -1610,7 +1610,7 @@ export const CRAFT_RECIPES = [
   {
     id: 'shiny-upgrade',
     name: 'Shiny Foil Infusion',
-    costAc: 800,
+    costAc: 3000,
     kind: 'finish' as const,
     targetFinish: 'Shiny',
     description: 'Infuse an unlocked card with Shiny (1.4×) golden glints.',
@@ -1618,7 +1618,7 @@ export const CRAFT_RECIPES = [
   {
     id: 'holo-upgrade',
     name: 'Holographic Foil Infusion',
-    costAc: 1800,
+    costAc: 7500,
     kind: 'finish' as const,
     targetFinish: 'Holographic',
     description: 'Infuse an unlocked card with Holographic (1.8×) iridescent facets.',
@@ -1626,7 +1626,7 @@ export const CRAFT_RECIPES = [
   {
     id: 'sakura-upgrade',
     name: 'Sakura Bloom Mutation',
-    costAc: 2400,
+    costAc: 10000,
     kind: 'finish' as const,
     targetFinish: 'Sakura Bloom',
     description: 'Mutate an unlocked card with Moon Court Sakura Bloom (1.6×) petals.',
@@ -1634,7 +1634,7 @@ export const CRAFT_RECIPES = [
   {
     id: 'eclipse-upgrade',
     name: 'Eclipse Foil Ascension',
-    costAc: 5500,
+    costAc: 25000,
     kind: 'finish' as const,
     targetFinish: 'Eclipse',
     description: 'Ascend an unlocked card with concentric Moon Court Eclipse (6×) foil.',
@@ -1642,7 +1642,7 @@ export const CRAFT_RECIPES = [
   {
     id: 'elite-pack',
     name: 'Forge Elite Pack',
-    costAc: 2600,
+    costAc: 9000,
     kind: 'pack' as const,
     packId: 'elite',
     description: 'Synthesize 1× Elite Pack directly into your pack inventory.',
@@ -1650,7 +1650,7 @@ export const CRAFT_RECIPES = [
   {
     id: 'moon-pack',
     name: 'Forge Moon Court Pack',
-    costAc: 3200,
+    costAc: 14000,
     kind: 'pack' as const,
     packId: 'moon',
     description: 'Synthesize 1× Moon Court Pack with exclusive Moon Pool mutations.',
@@ -1722,8 +1722,8 @@ export function runCardBattle(
   }
 
   const won = cScore >= oScore;
-  const acReward = won ? 650 : 175;
-  const xpReward = won ? 160 : 55;
+  const acReward = won ? 160 : 35;
+  const xpReward = won ? 140 : 45;
   const ratingDelta = won ? 24 : -12;
 
   if (won) {
@@ -1773,8 +1773,8 @@ export function checkAndCompleteGoals(player: BotPlayerRecord): BotGoalRecord[] 
     if (!goal.completed && getGoalCurrentValue(player, goal.metric) >= goal.target) {
       goal.completed = true;
       completedNow.push(goal);
-      adjustCoins(player, 750, `Completed Goal (${goal.metric} ${goal.target})`);
-      addXpAndCheckMilestones(player, 150);
+      adjustCoins(player, 200, `Completed Goal (${goal.metric} ${goal.target})`);
+      addXpAndCheckMilestones(player, 120);
     }
   }
   if (completedNow.length > 0) scheduleBotStateSave();

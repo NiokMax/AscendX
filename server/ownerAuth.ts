@@ -2,7 +2,13 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Request } from 'express';
-import { getSession, SESSION_COOKIE_NAME } from './oauthHelpers.ts';
+import {
+  DISCORD_SESSION_HEADER,
+  SESSION_COOKIE_NAME,
+  getSession,
+  verifySignedDiscordSessionToken,
+  type DiscordUserInfo,
+} from './oauthHelpers.ts';
 import { isBotOwner } from './botPermissions.ts';
 
 const GOOGLE_CERTS_URL =
@@ -167,9 +173,33 @@ export interface OwnerIdentity {
   uid: string | null;
 }
 
+export function resolveDiscordSessionUser(req: Request): DiscordUserInfo | null {
+  const headerToken = req.headers[DISCORD_SESSION_HEADER];
+  if (typeof headerToken === 'string' && headerToken.trim()) {
+    const fromHeader = verifySignedDiscordSessionToken(headerToken);
+    if (fromHeader) return fromHeader;
+  }
+
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer axd.')) {
+    const fromBearer = verifySignedDiscordSessionToken(authHeader.slice(7).trim());
+    if (fromBearer) return fromBearer;
+  }
+
+  const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
+  if (sid) {
+    const session = getSession(sid);
+    if (session?.user) return session.user;
+    const fromCookie = verifySignedDiscordSessionToken(sid);
+    if (fromCookie) return fromCookie;
+  }
+
+  return null;
+}
+
 export async function resolveOwnerIdentity(req: Request): Promise<OwnerIdentity> {
   const authHeader = req.headers.authorization;
-  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ') && !authHeader.startsWith('Bearer axd.')) {
     const rawToken = authHeader.slice(7).trim();
     try {
       const verified = await verifyFirebaseIdToken(rawToken);
@@ -186,14 +216,13 @@ export async function resolveOwnerIdentity(req: Request): Promise<OwnerIdentity>
     }
   }
 
-  const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
-  const session = getSession(sid);
-  if (session && isBotOwner(session.user.id)) {
+  const discordUser = resolveDiscordSessionUser(req);
+  if (discordUser && isBotOwner(discordUser.id)) {
     return {
       isOwner: true,
       via: 'discord',
-      label: `@${session.user.username}`,
-      uid: session.user.id,
+      label: `@${discordUser.username}`,
+      uid: discordUser.id,
     };
   }
 

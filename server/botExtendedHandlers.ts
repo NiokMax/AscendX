@@ -17,6 +17,7 @@ import {
   adjustCoins,
   checkAndAwardAchievements,
   checkAndCompleteGoals,
+  checkGuildCommandCooldown,
   findCardByQuery,
   findOwnedCard,
   formatAssetUrl,
@@ -455,6 +456,19 @@ function renderBattleFight(
   rng: () => number,
   helpers: ExtendedHandlerHelpers,
 ): DiscordInteractionResponse {
+  const waitSec = checkGuildCommandCooldown('global', player.id, 'battle_fight', 30);
+  if (waitSec > 0) {
+    return helpers.buildResponse(
+      {
+        title: 'Arena Cooldown Active',
+        description: `Your squad is recovering! Enter the Arena again in **${waitSec}s**.`,
+        color: 0xffd97d,
+      },
+      appUrl,
+      { ephemeral: true },
+    );
+  }
+
   const res = runCardBattle(player, opponent, rng);
   const completedGoals = checkAndCompleteGoals(player);
   const leadCard = findCardByQuery(res.leadCardId);
@@ -462,7 +476,7 @@ function renderBattleFight(
 
   const goalNote =
     completedGoals.length > 0
-      ? `\n\n🎯 **Goal Completed!** Earned **+${(completedGoals.length * 750).toLocaleString()} AC**!`
+      ? `\n\n🎯 **Goal Completed!** Earned **+${(completedGoals.length * 200).toLocaleString()} AC**!`
       : '';
 
   return helpers.buildResponse(
@@ -632,9 +646,9 @@ export function handleExtendedCommand(
               'Your top **3 cards by Power** automatically enter a 3-round duel against an NPC Ascendant or a tagged Discord player.',
             color: 0xb8a4ff,
             fields: [
-              { name: 'Victory Reward', value: '+650 AC · +160 XP · +24 ELO', inline: true },
-              { name: 'Participation Reward', value: '+175 AC · +55 XP · -12 ELO', inline: true },
-              { name: 'Faction Synergy', value: '2+ squad cards from the same series = **+15% Squad Power**', inline: false },
+              { name: 'Victory Reward', value: '+160 AC · +140 XP · +24 ELO', inline: true },
+              { name: 'Participation Reward', value: '+35 AC · +45 XP · -12 ELO', inline: true },
+              { name: 'Cooldown & Synergy', value: '30s cooldown · 2+ squad cards from the same series = **+15% Power**', inline: false },
             ],
           },
           appUrl,
@@ -1079,10 +1093,10 @@ export function handleExtendedCommand(
 
         return helpers.buildResponse(
           {
-            title: completedNow.length > 0 ? `🎯 Goal Already Met! (+750 AC)` : `🎯 Goal Created — ${goal.id}`,
+            title: completedNow.length > 0 ? `🎯 Goal Already Met! (+200 AC)` : `🎯 Goal Created — ${goal.id}`,
             description: `Target: Reach **${target.toLocaleString()} ${metric}**\n\`${helpers.makeProgressBar(cur, target, 12)}\` (${cur.toLocaleString()} / ${target.toLocaleString()})`,
             color: completedNow.length > 0 ? 0x80dfbd : 0xb8a4ff,
-            footer: { text: 'Completing any goal automatically pays +750 AC & +150 XP!' },
+            footer: { text: 'Completing any goal automatically pays +200 AC & +150 XP!' },
           },
           appUrl,
         );
@@ -1118,9 +1132,9 @@ export function handleExtendedCommand(
           title: `🎯 ${player.displayName}'s Progression Goals`,
           description:
             (freshlyCompleted.length > 0
-              ? `🎉 **Completed ${freshlyCompleted.length} goal(s)!** Awarded **+${(freshlyCompleted.length * 750).toLocaleString()} AC**!\n\n`
+              ? `🎉 **Completed ${freshlyCompleted.length} goal(s)!** Awarded **+${(freshlyCompleted.length * 200).toLocaleString()} AC**!\n\n`
               : '') +
-            (lines.join('\n') || 'No active goals yet. Create one with `/goals add` to earn +750 AC bonuses!'),
+            (lines.join('\n') || 'No active goals yet. Create one with `/goals add` to earn +200 AC bonuses!'),
           color: 0x80dfbd,
         },
         appUrl,

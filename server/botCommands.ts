@@ -57,7 +57,7 @@ const COSMETIC_SLOT_CHOICES: DiscordCommandChoice[] = [
 export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
   {
     name: 'start',
-    description: 'Begin your AscendX RPG journey with 10,000 AC, Ren, and a Starter Pack',
+    description: 'Begin your AscendX RPG journey with 500 AC, Ren, and a Starter Pack',
   },
   {
     name: 'hub',
@@ -261,15 +261,15 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
   },
   {
     name: 'daily',
-    description: 'Claim your daily 2,500 AC stipend, streak bonus, and +150 XP',
+    description: 'Claim your daily 350 AC stipend, streak bonus, and +150 XP',
   },
   {
     name: 'weekly',
-    description: 'Claim your weekly 10,000 AC bonus, +500 XP, and an Ascension Pack',
+    description: 'Claim your weekly 1,500 AC bonus, +500 XP, and an Ascension Pack',
   },
   {
     name: 'monthly',
-    description: 'Claim your monthly 30,000 AC bonus, +1,500 XP, and a Moon Court Pack',
+    description: 'Claim your monthly 5,000 AC bonus, +1,500 XP, and a Moon Court Pack',
   },
   {
     name: 'claim',
@@ -555,7 +555,7 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
     options: [
       {
         name: 'create',
-        description: 'Found a new AscendX Clan (costs 2,000 AC)',
+        description: 'Found a new AscendX Clan (costs 12,000 AC)',
         type: 1,
         options: [
           { name: 'name', description: 'Clan name (3-32 chars)', type: 3, required: true },
@@ -713,7 +713,7 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
     options: [
       {
         name: 'rep',
-        description: 'Give daily +1 Reputation and +250 AC to another player',
+        description: 'Give daily +1 Reputation and +75 AC to another player',
         type: 1,
         options: [
           { name: 'user', description: 'Player to commend', type: 6, required: true },
@@ -870,12 +870,12 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
             type: 3,
             required: true,
             choices: [
-              { name: 'Shiny Foil Infusion (800 AC)', value: 'shiny-upgrade' },
-              { name: 'Holographic Foil Infusion (1,800 AC)', value: 'holo-upgrade' },
-              { name: 'Sakura Bloom Mutation (2,400 AC)', value: 'sakura-upgrade' },
-              { name: 'Eclipse Foil Ascension (5,500 AC)', value: 'eclipse-upgrade' },
-              { name: 'Forge Elite Pack (2,600 AC)', value: 'elite-pack' },
-              { name: 'Forge Moon Court Pack (3,200 AC)', value: 'moon-pack' },
+              { name: 'Shiny Foil Infusion (3,000 AC)', value: 'shiny-upgrade' },
+              { name: 'Holographic Foil Infusion (7,500 AC)', value: 'holo-upgrade' },
+              { name: 'Sakura Bloom Mutation (10,000 AC)', value: 'sakura-upgrade' },
+              { name: 'Eclipse Foil Ascension (25,000 AC)', value: 'eclipse-upgrade' },
+              { name: 'Forge Elite Pack (9,000 AC)', value: 'elite-pack' },
+              { name: 'Forge Moon Court Pack (14,000 AC)', value: 'moon-pack' },
             ],
           },
           {
@@ -964,7 +964,7 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
   },
   {
     name: 'goals',
-    description: 'Set personal RPG progression goals and earn +750 AC on completion',
+    description: 'Set personal RPG progression goals and earn +200 AC on completion',
     options: [
       {
         name: 'add',
@@ -1759,11 +1759,11 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
   },
   {
     name: 'rep',
-    description: 'Give daily +1 Reputation & +250 AC or check Reputation profiles',
+    description: 'Give daily +1 Reputation & +75 AC or check Reputation profiles',
     options: [
       {
         name: 'give',
-        description: 'Give daily +1 Reputation and +250 AC to another player',
+        description: 'Give daily +1 Reputation and +75 AC to another player',
         type: 1,
         options: [{ name: 'user', description: 'Player to commend', type: 6, required: true }],
       },
