@@ -148,7 +148,7 @@ export function HomePage({ onNavigate, onOpenBotTab }: HomePageProps) {
             >
               <span>103 Lore Cards · 7 Collections</span>
               <span aria-hidden="true" className="text-white/20">/</span>
-              <span>Rust Launcher · Java 21</span>
+              <span>Minecraft 1.7 – 26.4 · Java 8–25</span>
               <span aria-hidden="true" className="text-white/20">/</span>
               <span>
                 {discordStatus.gateway.status === 'online'
@@ -371,7 +371,7 @@ export function HomePage({ onNavigate, onOpenBotTab }: HomePageProps) {
                   </div>
                   <div className="sm:col-span-7 rounded-xl bg-[#0e0b16]/90 border border-white/10 p-5 space-y-4">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono-num text-[#7ce0bc] font-bold">240 FPS · OpenGL</span>
+                      <span className="font-mono-num text-[#7ce0bc] font-bold">342 FPS · Vulkan 1.3</span>
                       <span className="font-mono-num text-[#b6a4ff]">Creator HUD</span>
                     </div>
                     <div className="grid grid-cols-2 gap-3 text-xs border-y border-white/8 py-3">
@@ -380,8 +380,8 @@ export function HomePage({ onNavigate, onOpenBotTab }: HomePageProps) {
                         <p className="font-mono-num text-lg font-bold text-white mt-0.5">1,428</p>
                       </div>
                       <div>
-                        <p className="text-[11px] text-[#9a90b0]">Installer Size</p>
-                        <p className="font-mono-num text-lg font-bold text-[#b6a4ff] mt-0.5">38 MB</p>
+                        <p className="text-[11px] text-[#9a90b0]">Accounts</p>
+                        <p className="font-mono-num text-lg font-bold text-[#b6a4ff] mt-0.5">Online &amp; Offline</p>
                       </div>
                     </div>
                     <p className="text-xs text-[#cbc3db] font-mono-num truncate">
@@ -399,18 +399,19 @@ export function HomePage({ onNavigate, onOpenBotTab }: HomePageProps) {
               AscendX Client
             </h2>
             <p className="text-sm sm:text-base text-[#cbc3db] leading-relaxed">
-              A compact Rust desktop launcher engineered for smooth frame pacing and zero-clutter
-              streaming. Isolates instances automatically, provisions Temurin Java 21, pulls
-              Modrinth packs, and overlays Twitch, YouTube &amp; Kick chat directly in-game.
+              A lightweight Rust desktop launcher built for smooth frame pacing across every
+              Minecraft version. Supports Online Microsoft &amp; Offline accounts, Vulkan 1.3 or
+              OpenGL, a Modrinth mods browser, and full Creator Mode chat, goals, views, subs,
+              likes &amp; announcement sound controls.
             </p>
             <dl className="grid grid-cols-3 gap-4 py-4 border-y border-white/10">
               <div>
-                <dt className="text-[11px] text-[#968cad]">Runtime</dt>
-                <dd className="font-mono-num text-lg font-bold text-white mt-0.5">Java 21</dd>
+                <dt className="text-[11px] text-[#968cad]">Renderer</dt>
+                <dd className="font-mono-num text-lg font-bold text-white mt-0.5">Vulkan 1.3</dd>
               </div>
               <div>
-                <dt className="text-[11px] text-[#968cad]">Loader</dt>
-                <dd className="font-mono-num text-lg font-bold text-[#b6a4ff] mt-0.5">Fabric</dd>
+                <dt className="text-[11px] text-[#968cad]">Versions</dt>
+                <dd className="font-mono-num text-lg font-bold text-[#b6a4ff] mt-0.5">1.7 – 26.4</dd>
               </div>
               <div>
                 <dt className="text-[11px] text-[#968cad]">Footprint</dt>

@@ -8,6 +8,11 @@ export type SkinPresetId = 'rose' | 'violet' | 'frost' | 'custom';
 interface MinecraftAvatarProps {
   selectedSkin: SkinPresetId;
   onSelectSkin: (skin: SkinPresetId) => void;
+  externalSkinUrl?: string | null;
+  externalModelType?: 'classic' | 'slim';
+  accountLabel?: string;
+  accountMode?: 'online' | 'offline';
+  onUploadedSkin?: (dataUrl: string, modelType: 'classic' | 'slim') => void;
 }
 
 interface SkinViewerLike {
@@ -127,7 +132,15 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
-export function MinecraftAvatar({ selectedSkin, onSelectSkin }: MinecraftAvatarProps) {
+export function MinecraftAvatar({
+  selectedSkin,
+  onSelectSkin,
+  externalSkinUrl,
+  externalModelType = 'classic',
+  accountLabel,
+  accountMode,
+  onUploadedSkin,
+}: MinecraftAvatarProps) {
   const { reduceMotion } = useAscendX();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -144,10 +157,11 @@ export function MinecraftAvatar({ selectedSkin, onSelectSkin }: MinecraftAvatarP
   const [webglReady, setWebglReady] = useState(false);
   const [quality, setQuality] = useState<0 | 1 | 2>(0);
   const [hint, setHint] = useState('Loading 3D studio...');
-  const [customModelLabel, setCustomModelLabel] = useState<'Classic' | 'Slim'>('Classic');
+  const [customModelLabel, setCustomModelLabel] = useState<'Classic' | 'Slim'>(
+    externalModelType === 'slim' ? 'Slim' : 'Classic',
+  );
 
-  const activePreset =
-    PRESETS.find((p) => p.id === selectedSkin) ?? PRESETS[0];
+  const activePreset = PRESETS.find((p) => p.id === selectedSkin) ?? PRESETS[0];
 
   useEffect(() => {
     qualityRef.current = reduceMotion ? 0 : quality;
@@ -269,15 +283,36 @@ export function MinecraftAvatar({ selectedSkin, onSelectSkin }: MinecraftAvatarP
     };
   }, [reduceMotion]);
 
-  // Swap 3D skin when Rose / Violet / Frost is selected
+  // Swap 3D skin when Rose / Violet / Frost or active account's custom skin URL changes
   useEffect(() => {
-    if (selectedSkin === 'custom') return;
     const viewer = viewerRef.current;
     const textures = window.axTextures;
-    if (!viewer || !textures || !webglReady) return;
+    if (!viewer || !webglReady) return;
+
+    let stale = false;
+    if (selectedSkin === 'custom' && externalSkinUrl) {
+      const img = new Image();
+      img.src = externalSkinUrl;
+      img
+        .decode()
+        .then(() => {
+          if (stale || !viewerRef.current) return;
+          viewerRef.current.loadSkin(img, {
+            model: externalModelType === 'slim' ? 'slim' : 'default',
+          });
+          setCustomModelLabel(externalModelType === 'slim' ? 'Slim' : 'Classic');
+          setHint(accountMode === 'online' ? 'Live Mojang skin' : 'Custom account skin');
+          renderOnceRef.current();
+        })
+        .catch(() => {});
+      return () => {
+        stale = true;
+      };
+    }
+
+    if (selectedSkin === 'custom' || !textures) return;
 
     const preset = PRESETS.find((p) => p.id === selectedSkin) ?? PRESETS[0];
-    let stale = false;
     const img = new Image();
     img.src = textures[preset.index];
     img
@@ -295,7 +330,7 @@ export function MinecraftAvatar({ selectedSkin, onSelectSkin }: MinecraftAvatarP
     return () => {
       stale = true;
     };
-  }, [selectedSkin, webglReady]);
+  }, [selectedSkin, externalSkinUrl, externalModelType, accountMode, webglReady]);
 
   // Re-trigger loop when quality changes
   useEffect(() => {
@@ -306,31 +341,33 @@ export function MinecraftAvatar({ selectedSkin, onSelectSkin }: MinecraftAvatarP
 
   const handleUploadSkin = async (file: File | undefined) => {
     if (!file || !viewerRef.current) return;
-    const url = URL.createObjectURL(file);
-    try {
-      if (file.type !== 'image/png' || file.size > 1048576) {
-        throw new Error('Invalid PNG');
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        if (file.type !== 'image/png' || file.size > 1048576 || typeof reader.result !== 'string') {
+          throw new Error('Invalid PNG');
+        }
+        const img = new Image();
+        img.src = reader.result;
+        await img.decode();
+        if (img.width !== 64 || ![32, 64].includes(img.height)) {
+          throw new Error('Must be 64x64 or 64x32 PNG');
+        }
+        viewerRef.current?.loadSkin(img, {
+          model: img.height === 32 ? 'default' : 'auto-detect',
+        });
+        const detected =
+          viewerRef.current?.playerObject.skin.modelType === 'slim' ? 'Slim' : 'Classic';
+        setCustomModelLabel(detected);
+        onSelectSkin('custom');
+        onUploadedSkin?.(reader.result, detected === 'Slim' ? 'slim' : 'classic');
+        setHint('Local 64×64 PNG applied');
+        renderOnceRef.current();
+      } catch {
+        setHint('Use a 64×64 or 64×32 PNG file');
       }
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      if (img.width !== 64 || ![32, 64].includes(img.height)) {
-        throw new Error('Must be 64x64 or 64x32 PNG');
-      }
-      viewerRef.current.loadSkin(img, {
-        model: img.height === 32 ? 'default' : 'auto-detect',
-      });
-      const detected =
-        viewerRef.current.playerObject.skin.modelType === 'slim' ? 'Slim' : 'Classic';
-      setCustomModelLabel(detected);
-      onSelectSkin('custom');
-      setHint('Local 64×64 PNG preview');
-      renderOnceRef.current();
-    } catch {
-      setHint('Use a 64×64 or 64×32 PNG file');
-    } finally {
-      URL.revokeObjectURL(url);
-    }
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -340,7 +377,7 @@ export function MinecraftAvatar({ selectedSkin, onSelectSkin }: MinecraftAvatarP
         tabIndex={0}
         role="img"
         aria-label={`AscendX Client 3D character preview — ${
-          selectedSkin === 'custom' ? `Local (${customModelLabel})` : `${activePreset.label} (${activePreset.model})`
+          accountLabel ? `${accountLabel} (${accountMode || 'offline'})` : activePreset.label
         }`}
         onPointerDown={(e) => {
           dragRef.current = [e.clientX, angleRef.current];
@@ -378,20 +415,20 @@ export function MinecraftAvatar({ selectedSkin, onSelectSkin }: MinecraftAvatarP
         {!webglReady && (
           <img
             src={activePreset.standin}
-            alt={`${activePreset.label} Minecraft skin`}
+            alt={`${accountLabel || activePreset.label} Minecraft skin`}
             className="relative z-10 h-68 object-contain drop-shadow-[0_18px_24px_rgba(10,6,22,0.88)]"
           />
         )}
       </div>
 
       <div className="mt-2 flex items-center justify-between w-full px-1 text-[11px]">
-        <span className="font-bold text-white">
-          {selectedSkin === 'custom' ? 'Local Skin' : activePreset.label}{' '}
+        <span className="font-bold text-white truncate">
+          {accountLabel || (selectedSkin === 'custom' ? 'Local Skin' : activePreset.label)}{' '}
           <span className="font-mono-num text-[#b8a4ff] font-normal">
             {selectedSkin === 'custom' ? customModelLabel : activePreset.model}
           </span>
         </span>
-        <span className="text-[#a99ec0]">{hint}</span>
+        <span className="text-[#a99ec0] shrink-0">{hint}</span>
       </div>
 
       {/* Preset & Upload Controls */}
@@ -435,7 +472,7 @@ export function MinecraftAvatar({ selectedSkin, onSelectSkin }: MinecraftAvatarP
               className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/12 bg-[#130e20] text-[#cfc8de] hover:text-white inline-flex items-center gap-1 cursor-pointer"
             >
               <Upload className="w-3 h-3 text-[#ff87b2]" />
-              Try PNG
+              Skin PNG
             </button>
             <input
               ref={fileInputRef}

@@ -1,0 +1,35 @@
+[package]
+name = "ascendx-client"
+version = "0.9.5"
+edition = "2021"
+authors = ["AscendX Studio"]
+description = "AscendX Minecraft Java Edition Desktop Launcher & Creator HUD Companion (Rust + Vulkan 1.3 + OpenGL)"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.29", default-features = false, features = ["default_fonts", "glow"] }
+egui = "0.29"
+ash = "0.38"
+tokio = { version = "1.42", features = ["rt-multi-thread", "macros", "time"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+md5 = "0.7"
+sha1 = "0.10"
+sha2 = "0.10"
+uuid = { version = "1.11", features = ["v3", "v4", "serde"] }
+rodio = { version = "0.20", default-features = false, features = ["symphonia-wav"] }
+directories = "5.0"
+image = { version = "0.25", default-features = false, features = ["png"] }
+open = "5.3"
+thiserror = "2.0"
+
+[target.'cfg(not(windows))'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+
+[target.'cfg(windows)'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls", "stream"] }
+
+[profile.release]
+opt-level = "s"
+strip = true
+panic = "abort"

@@ -1,0 +1,87 @@
+name: Build AscendX Client Installers
+
+on:
+  push:
+    paths:
+      - 'client-rust/**'
+      - '.github/workflows/release-client.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Add NSIS to PATH
+        shell: pwsh
+        run: |
+          if (Test-Path "C:\Program Files (x86)\NSIS") {
+            echo "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          } else {
+            choco install nsis -y
+          }
+      - name: Build Windows Release Executable
+        working-directory: client-rust
+        run: cargo build --release
+      - name: Build NSIS Windows Setup Wizard (.exe)
+        working-directory: client-rust/installer
+        run: makensis ascendx-setup.nsi
+      - name: Package Portable Windows Zip
+        working-directory: client-rust
+        run: |
+          mkdir dist-win
+          copy target\release\ascendx-client.exe dist-win\ascendx-client.exe
+          Compress-Archive -Path dist-win\* -DestinationPath AscendX-Client-Windows-Portable.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AscendX-Client-Windows-Installer
+          path: |
+            client-rust/installer/AscendX-Client-Setup-Windows-x64.exe
+            client-rust/AscendX-Client-Windows-Portable.zip
+            client-rust/target/release/ascendx-client.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux UI & Audio Dev Libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev
+      - name: Build Linux Release Binary
+        working-directory: client-rust
+        run: cargo build --release
+      - name: Package Linux Tarball
+        working-directory: client-rust
+        run: |
+          mkdir -p dist-linux
+          cp target/release/ascendx-client dist-linux/ascendx-client
+          cp installer/install-linux.sh dist-linux/install-linux.sh
+          tar -czvf AscendX-Client-Linux-x64.tar.gz -C dist-linux .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AscendX-Client-Linux-Installer
+          path: client-rust/AscendX-Client-Linux-x64.tar.gz
+
+  publish-release:
+    needs: [build-windows, build-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/AscendX-Client-Windows-Installer/AscendX-Client-Setup-Windows-x64.exe
+            artifacts/AscendX-Client-Windows-Installer/AscendX-Client-Windows-Portable.zip
+            artifacts/AscendX-Client-Windows-Installer/ascendx-client.exe
+            artifacts/AscendX-Client-Linux-Installer/AscendX-Client-Linux-x64.tar.gz

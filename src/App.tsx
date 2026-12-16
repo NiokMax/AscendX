@@ -81,8 +81,14 @@ function RouteLoadingFallback() {
   );
 }
 
+function resolveInitialPage(): PageRoute {
+  if (typeof window === 'undefined') return 'home';
+  const seg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase() as PageRoute;
+  return ROUTE_ORDER.includes(seg) ? seg : 'home';
+}
+
 function AscendXShell() {
-  const [currentPage, setCurrentPage] = useState<PageRoute>('home');
+  const [currentPage, setCurrentPage] = useState<PageRoute>(resolveInitialPage);
   const [activeDocSlug, setActiveDocSlug] = useState<string>('getting-started');
   const [botInitialTab, setBotInitialTab] = useState<string>('overview');
   const slideDirectionRef = useRef<number>(1);
@@ -94,6 +100,12 @@ function AscendXShell() {
     const nextIdx = ROUTE_ORDER.indexOf(page);
     slideDirectionRef.current = nextIdx >= prevIdx ? 1 : -1;
     setCurrentPage(page);
+    if (typeof window !== 'undefined') {
+      const targetPath = page === 'home' ? '/' : `/${page}`;
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+    }
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
 

@@ -58,6 +58,7 @@ import {
   resolveWebSyncDiscordActor,
   toggleWebBotCardFavorite,
 } from './server/botWebSync.ts';
+import { registerClientRoutes } from './server/clientEndpoints.ts';
 
 const DISCORD_AUTHORIZE_URL = 'https://discord.com/api/oauth2/authorize';
 const DISCORD_TOKEN_URL = 'https://discord.com/api/oauth2/token';
@@ -942,6 +943,8 @@ app.post('/api/admin/grant-ac', async (req, res) => {
     },
   });
 });
+
+registerClientRoutes(app);
 
 app.get('/api/internal/leader', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');

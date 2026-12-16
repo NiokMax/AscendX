@@ -14,6 +14,11 @@ import { CHANGELOG_ENTRIES, ROADMAP_PHASES } from '../data/ascendxData';
 import type { PageRoute } from '../components/Navbar';
 import { useAscendX, type BetaSignupRecord } from '../context/AscendXContext';
 import { ScrollReveal } from '../components/MotionPrimitives';
+import {
+  resolvePublishedWindowsSetupExeUrl,
+  triggerClientInstallerDownload,
+  triggerLinuxInstallerDownload,
+} from '../utils/clientInstallerDownload';
 
 export function DownloadsPage({ onNavigate }: { onNavigate: (page: PageRoute) => void }) {
   const { user, betaSignup, registerBetaAccess, signInWithGoogle, reduceMotion } = useAscendX();
@@ -25,28 +30,59 @@ export function DownloadsPage({ onNavigate }: { onNavigate: (page: PageRoute) =>
   const [creatorInterest, setCreatorInterest] = useState(
     betaSignup?.creatorModeInterest ?? true,
   );
+  const [exeStatus, setExeStatus] = useState<string | null>(null);
+  const [checkingExe, setCheckingExe] = useState(false);
+
+  const handleCheckExeDownload = async () => {
+    setCheckingExe(true);
+    setExeStatus(null);
+    const exeUrl = await resolvePublishedWindowsSetupExeUrl();
+    setCheckingExe(false);
+    if (exeUrl) {
+      const a = document.createElement('a');
+      a.href = exeUrl;
+      a.download = 'AscendX-Client-Setup-Windows-x64.exe';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setExeStatus('Downloading AscendX-Client-Setup-Windows-x64.exe from GitHub Releases.');
+    } else {
+      setExeStatus(
+        'No standalone .exe is published on GitHub Releases yet — use "Download Installer (.zip)" right next to this button, extract it, and double-click Setup AscendX.bat.',
+      );
+    }
+  };
 
   const releases = [
     {
       title: 'Windows 10 / 11',
-      format: 'NSIS Installer (.exe) · x64',
-      size: '34 MB',
+      format: 'Non-Blocking 3-Step Setup · Windows x64',
+      size: '48 KB Zip',
       icon: Laptop,
-      notes: 'Includes automatic Eclipse Temurin Java 21 setup and OpenGL native HUD.',
+      notes: 'Clean Windows package with Setup AscendX.bat only. Features native desktop UI, real Mojang/Steve/Alex 3D skins, Discord Rich Presence, live Modrinth downloads, and Minecraft 1.7.10 – 26.4.',
+      externalHref: undefined as string | undefined,
+      onClick: triggerClientInstallerDownload,
+      cta: 'Download Windows Installer (.zip)',
     },
     {
       title: 'Linux Desktop',
-      format: 'AppImage & .deb / .rpm · x64',
-      size: '36 MB',
+      format: 'install-linux.sh · x64 .tar.gz',
+      size: 'Linux Build',
       icon: Terminal,
-      notes: 'Tested on Arch, Fedora, and Ubuntu 24.04 with Wayland/X11 support.',
+      notes: 'Installs ~/.local/bin/ascendx-client and desktop menu entry on Arch, Fedora, and Ubuntu.',
+      externalHref: undefined as string | undefined,
+      onClick: triggerLinuxInstallerDownload,
+      cta: 'Download Linux Archive (.tar.gz)',
     },
     {
-      title: 'Portable Archive',
-      format: 'Self-contained .zip bundle',
+      title: 'Pre-Built GitHub Release',
+      format: 'Signed .exe & Portable .zip CI',
       size: '38 MB',
       icon: HardDrive,
-      notes: 'Keep instances, mods, and logs completely inside one removable folder.',
+      notes: 'Trigger or download compiled x64 Windows Setup.exe and Linux binaries directly from GitHub Actions.',
+      externalHref: 'https://github.com/NiokMax/AscendX/actions/workflows/release-client.yml',
+      onClick: undefined as (() => void) | undefined,
+      cta: 'Open Pre-built .exe Workflow ↗',
     },
   ];
 
@@ -55,13 +91,64 @@ export function DownloadsPage({ onNavigate }: { onNavigate: (page: PageRoute) =>
       <div className="max-w-2xl space-y-3">
         <p className="ax-kicker-violet">AscendX Client Builds</p>
         <h1 className="font-display text-5xl sm:text-6xl text-white leading-[0.92]">
-          DOWNLOADS &amp; <span className="text-[#b8a4ff]">EARLY ACCESS</span>
+          LAUNCHER <span className="text-[#b8a4ff]">INSTALLER &amp; BUILDS</span>
         </h1>
         <p className="text-sm sm:text-base text-[#cfc8de] leading-relaxed">
-          AscendX Client is currently in private development beta while Microsoft Account API
-          entitlement review completes. Reserve your platform slot below to receive build keys in
-          your AscendX Cloud Account.
+          Download the standalone native Windows Minecraft launcher installer for Minecraft versions
+          up to 26.4 with real Mojang/Steve/Alex 3D skins, Discord Rich Presence, live Modrinth
+          explorer, Fabric + Vulkan 1.3, and Creator Mode.
         </p>
+      </div>
+
+      <div className="ax-surface rounded-2xl p-6 sm:p-7 space-y-4 border-[#b8a4ff]/35">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <p className="ax-kicker-violet">Desktop Software &amp; One-Click Installer</p>
+            <h2 className="font-display text-3xl sm:text-4xl text-white leading-none">
+              AscendX Client Windows Installer
+            </h2>
+            <p className="text-xs sm:text-sm text-[#cfc8de] max-w-2xl leading-relaxed">
+              Extract <span className="font-mono-num text-white">AscendX-Client-Installer.zip</span>{' '}
+              and double-click{' '}
+              <span className="font-mono-num text-[#ff87b2]">Setup AscendX.bat</span> (contains only
+              clean setup files, zero source clutter). A smooth 3-step Setup Wizard lets you choose
+              your install folder, installs Java cleanly without freezing, and launches the native
+              desktop AscendX Client.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={triggerClientInstallerDownload}
+              className="ax-btn-primary px-5 py-3 rounded-xl text-xs inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-4 h-4" />
+              Download Installer (.zip)
+            </button>
+            <button
+              type="button"
+              disabled={checkingExe}
+              onClick={() => void handleCheckExeDownload()}
+              className="ax-btn-violet px-4 py-3 rounded-xl text-xs inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-4 h-4" />
+              {checkingExe ? 'Checking Release...' : 'Download Setup (.exe)'}
+            </button>
+            <a
+              href="https://github.com/NiokMax/AscendX/actions/workflows/release-client.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ax-btn-outline px-4 py-3 rounded-xl text-xs inline-flex items-center gap-2 whitespace-nowrap"
+            >
+              Pre-built .exe (GitHub Actions)
+            </a>
+          </div>
+        </div>
+        {exeStatus && (
+          <p className="rounded-xl bg-[#130e20] border border-[#b8a4ff]/35 p-3 text-xs text-[#e6dff2] leading-relaxed">
+            {exeStatus}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -79,10 +166,26 @@ export function DownloadsPage({ onNavigate }: { onNavigate: (page: PageRoute) =>
                   <p className="font-mono-num text-xs text-[#ff87b2]">{rel.format}</p>
                   <p className="text-xs sm:text-sm text-[#cfc8de] leading-relaxed">{rel.notes}</p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 font-mono-num text-xs text-[#a99ec0]">
-                  <Download className="w-3.5 h-3.5" />
-                  Beta Invite Wave
-                </span>
+                {rel.externalHref ? (
+                  <a
+                    href={rel.externalHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-mono-num text-xs text-[#b8a4ff] hover:text-white transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    {rel.cta}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={rel.onClick}
+                    className="inline-flex items-center gap-1.5 font-mono-num text-xs text-[#b8a4ff] hover:text-white transition-colors cursor-pointer text-left"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    {rel.cta}
+                  </button>
+                )}
               </article>
             </ScrollReveal>
           );
