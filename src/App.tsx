@@ -1,6 +1,6 @@
 import { Suspense, lazy, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { X } from 'lucide-react';
+import { X } from './lib/lucideIcons';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AscendXProvider, useAscendX } from './context/AscendXContext';
 import { Navbar, type PageRoute } from './components/Navbar';

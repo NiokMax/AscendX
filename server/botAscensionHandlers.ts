@@ -12,6 +12,7 @@ import { calculateLevelAndDivision } from '../src/utils/gameLogic.ts';
 import { ASCENDX_SLASH_COMMANDS } from './botCommands.ts';
 import {
   ACHIEVEMENT_CATALOG,
+  GLOBAL_LEVEL_REWARDS,
   OFFICIAL_MILESTONES,
   addXpAndCheckMilestones,
   adjustCoins,
@@ -23,6 +24,7 @@ import {
   getCardPower,
   getDivisionBadgePath,
   getOrCreatePlayer,
+  grantGlobalLevelRewards,
   scheduleBotStateSave,
   utcDateKey,
   utcMonthKey,
@@ -586,9 +588,38 @@ export function handleAscensionCommand(
       const weeklyReady = player.lastWeeklyKey !== week;
       const monthlyReady = player.lastMonthlyKey !== month;
 
+      if (subcommand === 'levels') {
+        const retroactive = grantGlobalLevelRewards(player);
+        const lines = GLOBAL_LEVEL_REWARDS.map((r) => {
+          const unlocked = player.level >= r.level;
+          const ids = r.cosmeticIds.map((id) => `\`${id}\``).join(', ');
+          return `${unlocked ? '✅' : '🔒'} **Lv.${r.level}** — ${r.label} (${ids})`;
+        });
+        const retroBanner =
+          retroactive.length > 0
+            ? `🎉 **Synced ${retroactive.length} earned global reward(s) to your wardrobe!**\n\n`
+            : '';
+
+        return helpers.buildResponse(
+          {
+            title: `🎨 Global Level-Up Cosmetic Rewards (Your Level: Lv.${player.level})`,
+            description: `${retroBanner}${lines.join('\n')}`,
+            color: 0xff87b2,
+            footer: { text: 'Unlocked globally across all servers · Equip any item via /shop equip item:<id>' },
+          },
+          appUrl,
+        );
+      }
+
       if (subcommand === 'claim') {
         let ac = 0;
         const notes: string[] = [];
+        const retroactive = grantGlobalLevelRewards(player);
+        if (retroactive.length > 0) {
+          notes.push(
+            `Global Level Cosmetics (${retroactive.map((c) => `\`${c.cosmeticId}\``).join(', ')})`,
+          );
+        }
         if (dailyReady) {
           player.lastDailyDate = today;
           player.dailyStreak += 1;
@@ -610,41 +641,77 @@ export function handleAscensionCommand(
         }
         if (notes.length === 0) {
           return helpers.buildResponse(
-            { title: 'All Stipends Claimed', description: 'Come back after 00:00 UTC for your next daily drop!', color: 0xffd97d },
+            { title: 'All Stipends Claimed', description: 'Come back after 00:00 UTC for your next daily drop, or check `/rewards levels` for global level unlocks!', color: 0xffd97d },
             appUrl,
           );
         }
-        adjustCoins(player, ac, 'Claimed Stipend Rewards');
-        addXpAndCheckMilestones(player, 250);
+        if (ac > 0) {
+          adjustCoins(player, ac, 'Claimed Stipend Rewards');
+          const xpRes = addXpAndCheckMilestones(player, 250);
+          if (xpRes.cosmeticsAwarded.length > 0) {
+            notes.push(
+              `Level-Up Cosmetics (${xpRes.cosmeticsAwarded.map((c) => `\`${c.cosmeticId}\``).join(', ')})`,
+            );
+          }
+        }
         return helpers.buildResponse(
-          { title: `🎁 Claimed +${ac.toLocaleString()} AC!`, description: notes.map((n) => `• ${n}`).join('\n'), color: 0x80dfbd },
+          {
+            title: ac > 0 ? `🎁 Claimed +${ac.toLocaleString()} AC!` : '🎨 Claimed Global Level Cosmetics!',
+            description: notes.map((n) => `• ${n}`).join('\n'),
+            color: 0x80dfbd,
+          },
           appUrl,
         );
       }
 
       if (subcommand === 'upcoming') {
-        const upcoming = OFFICIAL_MILESTONES.filter((m) => m.level > player.level).slice(0, 6);
+        const upcomingPacks = OFFICIAL_MILESTONES.filter((m) => m.level > player.level).slice(0, 5);
+        const upcomingCosmetics = GLOBAL_LEVEL_REWARDS.filter((r) => r.level > player.level).slice(0, 6);
         return helpers.buildResponse(
           {
-            title: '🎁 Upcoming Level Milestone Rewards',
-            description:
-              upcoming.map((m) => `• **Lv.${m.level}** → **${m.count}× ${m.packId} pack** (${m.level - player.level} levels away)`).join('\n') ||
-              'You have unlocked every milestone through Level 500!',
+            title: '🎁 Upcoming Global Level-Up Rewards',
+            description: 'Level up globally across any server to automatically unlock banners, backgrounds, frames, effects, themes, and milestone packs!',
             color: 0xff87b2,
+            fields: [
+              {
+                name: 'Upcoming Global Cosmetics',
+                value:
+                  upcomingCosmetics
+                    .map((r) => `• **Lv.${r.level}** → **${r.label}** (${r.level - player.level} lvls away)`)
+                    .join('\n') || 'All global cosmetic rewards unlocked!',
+                inline: false,
+              },
+              {
+                name: 'Upcoming Milestone Packs',
+                value:
+                  upcomingPacks
+                    .map((m) => `• **Lv.${m.level}** → **${m.count}× ${m.packId} pack** (${m.level - player.level} lvls away)`)
+                    .join('\n') || 'You have unlocked every pack milestone through Level 500!',
+                inline: false,
+              },
+            ],
+            footer: { text: 'Run /rewards levels to see the full Lv.2–Lv.500 cosmetic track' },
           },
           appUrl,
         );
       }
 
       if (subcommand === 'history') {
-        const claimed = player.claimedMilestones.sort((a, b) => a - b);
+        const claimedPacks = [...player.claimedMilestones].sort((a, b) => a - b);
+        const claimedCosmetics = [...(player.claimedCosmeticLevels ?? [])].sort((a, b) => a - b);
         return helpers.buildResponse(
           {
-            title: '📜 Claimed Milestone History',
+            title: '📜 Claimed Global Milestone History',
             description:
-              claimed.length > 0
-                ? claimed.map((lvl) => `• ✅ Level ${lvl} Milestone Pack`).join('\n')
-                : 'Reach Level 5 to claim your first automatic Starter Pack milestone!',
+              claimedCosmetics.length > 0 || claimedPacks.length > 0
+                ? [
+                    ...claimedCosmetics.map((lvl) => {
+                      const entry = GLOBAL_LEVEL_REWARDS.find((r) => r.level === lvl);
+                      return `• 🎨 Lv.${lvl} Global Reward: **${entry?.label ?? 'Cosmetic'}**`;
+                    }),
+                    ...claimedPacks.map((lvl) => `• 🎁 Lv.${lvl} Milestone Pack`),
+                  ].join('\n')
+                : 'Reach Level 2 to unlock your first global cosmetic (`pulse-banner`) and Level 5 for your first Starter Pack!',
             color: 0xb8a4ff,
           },
           appUrl,
@@ -652,6 +719,7 @@ export function handleAscensionCommand(
       }
 
       // view
+      const nextCosmetic = GLOBAL_LEVEL_REWARDS.find((r) => r.level > player.level);
       return helpers.buildResponse(
         {
           title: `🎁 Available Rewards — ${player.displayName}`,
@@ -659,9 +727,10 @@ export function handleAscensionCommand(
             `• **Daily Stipend:** ${dailyReady ? '✅ Ready (`+350 AC + streak`)' : '⏳ Claimed today'}`,
             `• **Weekly Drop:** ${weeklyReady ? '✅ Ready (`+1,500 AC + Ascension Pack`)' : '⏳ Claimed this week'}`,
             `• **Monthly Drop:** ${monthlyReady ? '✅ Ready (`+5,000 AC + Moon Court Pack`)' : '⏳ Claimed this month'}`,
+            `• **Next Global Cosmetic:** ${nextCosmetic ? `**Lv.${nextCosmetic.level}** → ${nextCosmetic.label}` : 'All Lv.2–Lv.500 global cosmetics unlocked!'}`,
           ].join('\n'),
           color: 0x80dfbd,
-          footer: { text: 'Run /rewards claim or /claim to collect everything at once!' },
+          footer: { text: 'Run /rewards claim or /rewards levels to inspect global level unlocks' },
         },
         appUrl,
         { extraButtons: [{ type: 2, style: 3, label: 'Claim All Bonuses', custom_id: 'ax:claim' }] },

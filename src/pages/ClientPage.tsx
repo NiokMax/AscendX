@@ -9,7 +9,7 @@ import {
   Trash2,
   Tv,
   X,
-} from 'lucide-react';
+} from '../lib/lucideIcons';
 import {
   CARDS,
   CLIENT_FEATURES,

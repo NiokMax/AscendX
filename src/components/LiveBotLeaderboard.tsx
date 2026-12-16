@@ -11,7 +11,7 @@ import {
   Server,
   Swords,
   Trophy,
-} from 'lucide-react';
+} from '../lib/lucideIcons';
 import { CARDS, DIVISIONS, MEDIA_ASSETS } from '../data/ascendxData';
 import { CURRENT_SEASON_NAME, CURRENT_SEASON_SHORT } from '../data/seasonConfig';
 import { buildApiUrl } from '../utils/apiBase';

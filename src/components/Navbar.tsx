@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, ShieldCheck, User as UserIcon, X } from 'lucide-react';
+import { Menu, ShieldCheck, User as UserIcon, X } from '../lib/lucideIcons';
 import { useAscendX } from '../context/AscendXContext';
 import { MEDIA_ASSETS } from '../data/ascendxData';
 import { EDITORIAL_EASE } from './MotionPrimitives';

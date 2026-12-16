@@ -9,7 +9,7 @@ import {
   Send,
   Sparkles,
   Terminal,
-} from 'lucide-react';
+} from '../lib/lucideIcons';
 import { CHANGELOG_ENTRIES, ROADMAP_PHASES } from '../data/ascendxData';
 import type { PageRoute } from '../components/Navbar';
 import { useAscendX, type BetaSignupRecord } from '../context/AscendXContext';

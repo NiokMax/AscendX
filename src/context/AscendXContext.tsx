@@ -1,12 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signInWithRedirect,
-  signOut,
-  type User,
-} from 'firebase/auth';
-import {
   addDoc,
   collection,
   deleteDoc,
@@ -14,19 +7,26 @@ import {
   getDoc,
   getDocs,
   limit,
+  onAuthStateChanged,
   onSnapshot,
   query,
   serverTimestamp,
   setDoc,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
   updateDoc,
   where,
   writeBatch,
-} from 'firebase/firestore';
+  type User,
+} from '../lib/firebaseClient';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
 import { CURRENT_SEASON_EPOCH, CURRENT_SEASON_NAME } from '../data/seasonConfig';
 import {
   CARDS,
   CRATES,
+  DIVISIONS,
+  FINISHES,
   ROADMAP_PHASES,
   SEED_CLANS,
   SEED_LEADERBOARD,
@@ -230,6 +230,7 @@ export interface AscendXContextValue {
   connectDiscord: () => Promise<void>;
   disconnectDiscord: () => Promise<void>;
   refreshDiscordStatus: () => Promise<void>;
+  refreshLinkedBotPlayer: (overrideDiscordId?: string) => Promise<void>;
   registerBotCommands: () => Promise<boolean>;
   bringBotOnline: () => Promise<boolean>;
   account: UserAccountState;
@@ -352,6 +353,62 @@ function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+const DISCORD_SESSION_STORAGE_KEY = 'ascendx_discord_session_v1';
+const VALID_DIVISION_SET = new Set<string>(DIVISIONS.map((d) => d.name));
+
+interface LinkedBotPlayerPayload {
+  id: string;
+  username: string;
+  displayName: string;
+  acBalance: number;
+  xp: number;
+  level: number;
+  division: string;
+  clanId: string;
+  clanName: string;
+  lastDailyDate: string;
+  prestige: number;
+  cardCount: number;
+  uniqueCardCount: number;
+  cards: Array<{
+    id: string;
+    uid: string;
+    cardId: string;
+    cardName: string;
+    rarity: string;
+    finish: string;
+    edition: string;
+    favorite: boolean;
+    acquiredVia: string;
+    tier: number;
+    acquiredAt: string;
+  }>;
+  seasonEpoch: string;
+  syncedAt: string;
+}
+
+function readStoredDiscordSession(): string | null {
+  try {
+    const raw = window.localStorage.getItem(DISCORD_SESSION_STORAGE_KEY);
+    if (raw && raw.startsWith('axd.') && raw.length <= 2048) return raw;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredDiscordSession(token: string | null): void {
+  try {
+    if (token) {
+      window.localStorage.setItem(DISCORD_SESSION_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(DISCORD_SESSION_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function readBoolPref(key: string, fallback: boolean): boolean {
   try {
     const raw = window.localStorage.getItem(key);
@@ -437,7 +494,9 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const discordSessionTokenRef = useRef<string | null>(null);
+  const discordSessionTokenRef = useRef<string | null>(readStoredDiscordSession());
+  const [linkedBotPlayer, setLinkedBotPlayer] = useState<LinkedBotPlayerPayload | null>(null);
+  const lastMirroredBotKeyRef = useRef<string>('');
 
   const getOwnerAuthHeaders = useCallback(async (): Promise<Record<string, string>> => {
     const headers: Record<string, string> = {};
@@ -455,6 +514,111 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     }
     return headers;
   }, []);
+
+  const applyBotPlayerSync = useCallback(
+    (nextPlayer: LinkedBotPlayerPayload | null) => {
+      setLinkedBotPlayer(nextPlayer);
+      if (!nextPlayer || !user || !user.emailVerified || account.uid !== user.uid) return;
+
+      const clampedBalance = Math.min(10_000_000, Math.max(0, Math.floor(nextPlayer.acBalance)));
+      const clampedXp = Math.min(100_000_000, Math.max(0, Math.floor(nextPlayer.xp)));
+      const clampedLevel = Math.min(999, Math.max(1, Math.floor(nextPlayer.level)));
+      const validDivision = VALID_DIVISION_SET.has(nextPlayer.division)
+        ? nextPlayer.division
+        : 'Rookie';
+      const clampedCardCount = Math.min(10_000, Math.max(0, Math.floor(nextPlayer.cardCount)));
+      const nextDaily = (nextPlayer.lastDailyDate || account.lastDailyClaim || '').slice(0, 16);
+
+      const snapshotKey = `${user.uid}:${nextPlayer.id}:${clampedBalance}:${clampedXp}:${clampedLevel}:${validDivision}:${clampedCardCount}:${nextDaily}`;
+      if (lastMirroredBotKeyRef.current === snapshotKey) return;
+
+      const userNeedsUpdate =
+        account.acBalance !== clampedBalance ||
+        account.xp !== clampedXp ||
+        account.level !== clampedLevel ||
+        account.division !== validDivision ||
+        (Boolean(nextPlayer.lastDailyDate) && account.lastDailyClaim !== nextDaily);
+
+      const profileNeedsUpdate =
+        myPublicProfile.xp !== clampedXp ||
+        myPublicProfile.level !== clampedLevel ||
+        myPublicProfile.division !== validDivision ||
+        myPublicProfile.cardCount !== clampedCardCount;
+
+      lastMirroredBotKeyRef.current = snapshotKey;
+
+      if (userNeedsUpdate) {
+        void updateDoc(doc(db, 'users', user.uid), {
+          acBalance: clampedBalance,
+          xp: clampedXp,
+          level: clampedLevel,
+          division: validDivision,
+          lastDailyClaim: nextDaily,
+          updatedAt: serverTimestamp(),
+        }).catch(() => {});
+      }
+
+      if (profileNeedsUpdate) {
+        void updateDoc(doc(db, 'publicProfiles', user.uid), {
+          xp: clampedXp,
+          level: clampedLevel,
+          division: validDivision,
+          cardCount: clampedCardCount,
+          updatedAt: serverTimestamp(),
+        }).catch(() => {});
+      }
+    },
+    [
+      account.acBalance,
+      account.division,
+      account.lastDailyClaim,
+      account.level,
+      account.uid,
+      account.xp,
+      myPublicProfile.cardCount,
+      myPublicProfile.division,
+      myPublicProfile.level,
+      myPublicProfile.xp,
+      user,
+    ],
+  );
+
+  const refreshLinkedBotPlayer = useCallback(
+    async (overrideDiscordId?: string) => {
+      const targetDiscordId = (
+        overrideDiscordId ||
+        discordStatus.user?.id ||
+        account.discordId ||
+        ''
+      ).trim();
+      if (!/^\d{15,22}$/.test(targetDiscordId)) {
+        setLinkedBotPlayer(null);
+        return;
+      }
+
+      try {
+        const headers = await getOwnerAuthHeaders();
+        const res = await fetch(
+          buildApiUrl(`/api/bot/me?discordId=${encodeURIComponent(targetDiscordId)}`),
+          {
+            credentials: 'include',
+            headers,
+          },
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          connected?: boolean;
+          player?: LinkedBotPlayerPayload | null;
+        };
+        if (data.connected) {
+          applyBotPlayerSync(data.player ?? null);
+        }
+      } catch {
+        // ignore transient network errors during background sync
+      }
+    },
+    [account.discordId, applyBotPlayerSync, discordStatus.user?.id, getOwnerAuthHeaders],
+  );
 
   const refreshDiscordStatus = useCallback(async () => {
     try {
@@ -513,6 +677,7 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
             : null;
         if (incomingSessionToken) {
           discordSessionTokenRef.current = incomingSessionToken;
+          writeStoredDiscordSession(incomingSessionToken);
         }
         const linkedUser = sanitizePostMessageDiscordUser(event.data.user);
         if (linkedUser) {
@@ -523,6 +688,7 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
             user: linkedUser,
             loaded: true,
           }));
+          void refreshLinkedBotPlayer(linkedUser.id);
         }
         setDiscordBusy(false);
         popupRef.current = null;
@@ -611,8 +777,11 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     setDiscordBusy(true);
     try {
       discordSessionTokenRef.current = null;
+      writeStoredDiscordSession(null);
       crossOriginLinkedUserRef.current = null;
       pendingNonceHashRef.current = null;
+      setLinkedBotPlayer(null);
+      lastMirroredBotKeyRef.current = '';
       await fetch(buildApiUrl('/api/auth/logout'), { method: 'POST', credentials: 'include' });
       lastSyncedDiscordRef.current = '';
       if (user) {
@@ -904,6 +1073,35 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     }).catch((err) => console.warn('Discord profile sync skipped:', err));
   }, [account.discordId, account.discordUsername, account.uid, discordStatus, user]);
 
+  // Keep linked Discord bot AC balance, XP, level, division, and cards synced automatically
+  const activeLinkedDiscordId = discordStatus.user?.id || account.discordId || '';
+  useEffect(() => {
+    if (!/^\d{15,22}$/.test(activeLinkedDiscordId)) {
+      setLinkedBotPlayer(null);
+      return;
+    }
+    void refreshLinkedBotPlayer(activeLinkedDiscordId);
+
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshLinkedBotPlayer(activeLinkedDiscordId);
+      }
+    };
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void refreshLinkedBotPlayer(activeLinkedDiscordId);
+      }
+    }, 20_000);
+
+    return () => {
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+      window.clearInterval(interval);
+    };
+  }, [activeLinkedDiscordId, refreshLinkedBotPlayer]);
+
   // Public real-time listeners (Leaderboard, Clans, Roadmap Votes, Feature Requests)
   useEffect(() => {
     const qProfiles = query(
@@ -1139,6 +1337,56 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
       const crate: CrateDefinition | undefined = CRATES.find((c) => c.id === crateId);
       if (!crate) return null;
 
+      if (/^\d{15,22}$/.test(activeLinkedDiscordId)) {
+        try {
+          const headers = await getOwnerAuthHeaders();
+          const res = await fetch(buildApiUrl('/api/bot/me/crate'), {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+              ...headers,
+            },
+            body: JSON.stringify({ crateId, discordId: activeLinkedDiscordId }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            error?: string;
+            pull?: {
+              cardId: string;
+              finishName: string;
+              rarityName: string;
+              rarityColor: string;
+              xpGained: number;
+            };
+            player?: LinkedBotPlayerPayload;
+          };
+          if (data.player) {
+            applyBotPlayerSync(data.player);
+          }
+          if (!res.ok || !data.ok || !data.pull) {
+            notify(data.error || 'Could not open crate with your Discord Bot balance.');
+            return null;
+          }
+          const pulledCard = CARDS.find((c) => c.id === data.pull!.cardId) ?? CARDS[0];
+          const pulledFinish = FINISHES.find((f) => f.name === data.pull!.finishName) ?? FINISHES[0];
+          const pullResult: CratePullResult = {
+            card: pulledCard,
+            finish: pulledFinish,
+            rarityName: data.pull.rarityName,
+            rarityColor: data.pull.rarityColor,
+            xpGained: data.pull.xpGained,
+          };
+          notify(
+            `Pulled ${pulledCard.name} (${pulledFinish.name}) +${data.pull.xpGained} XP — synced to Discord & Web Vault!`,
+          );
+          return pullResult;
+        } catch {
+          notify('Network error while opening crate on Discord Bot backend.');
+          return null;
+        }
+      }
+
       if (account.acBalance < crate.costAc) {
         notify(`Not enough AC — need ${crate.costAc.toLocaleString()} AC. Claim daily AC or choose a lighter crate.`);
         return null;
@@ -1218,10 +1466,52 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}/inventory`);
       }
     },
-    [account.acBalance, account.xp, inventory.length, notify, user],
+    [
+      account.acBalance,
+      account.xp,
+      activeLinkedDiscordId,
+      applyBotPlayerSync,
+      getOwnerAuthHeaders,
+      inventory.length,
+      notify,
+      user,
+    ],
   );
 
   const claimDailyAc = useCallback(async (): Promise<boolean> => {
+    if (/^\d{15,22}$/.test(activeLinkedDiscordId)) {
+      try {
+        const headers = await getOwnerAuthHeaders();
+        const res = await fetch(buildApiUrl('/api/bot/me/daily'), {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            ...headers,
+          },
+          body: JSON.stringify({ discordId: activeLinkedDiscordId }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          message?: string;
+          error?: string;
+          player?: LinkedBotPlayerPayload;
+        };
+        if (data.player) {
+          applyBotPlayerSync(data.player);
+        }
+        if (!res.ok || !data.ok) {
+          notify(data.message || data.error || 'Daily stipend already claimed today.');
+          return false;
+        }
+        notify(data.message || 'Daily stipend claimed & synced with Discord!');
+        return true;
+      } catch {
+        notify('Network error while claiming daily stipend.');
+        return false;
+      }
+    }
+
     const today = todayIsoDate();
     if (!canClaimDaily(account.lastDailyClaim, today)) {
       notify('You already claimed today’s 350 AC stipend. Come back tomorrow!');
@@ -1252,10 +1542,43 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
     }
-  }, [account.acBalance, account.lastDailyClaim, notify, user]);
+  }, [
+    account.acBalance,
+    account.lastDailyClaim,
+    activeLinkedDiscordId,
+    applyBotPlayerSync,
+    getOwnerAuthHeaders,
+    notify,
+    user,
+  ]);
 
   const toggleCardFavorite = useCallback(
     async (item: InventoryItem) => {
+      if (item.id.startsWith('bot-') && /^\d{15,22}$/.test(activeLinkedDiscordId)) {
+        try {
+          const headers = await getOwnerAuthHeaders();
+          const res = await fetch(buildApiUrl('/api/bot/me/card-favorite'), {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+              ...headers,
+            },
+            body: JSON.stringify({ uid: item.id, discordId: activeLinkedDiscordId }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            player?: LinkedBotPlayerPayload;
+          };
+          if (res.ok && data.player) {
+            applyBotPlayerSync(data.player);
+          }
+        } catch {
+          // ignore transient favorite toggle error
+        }
+        return;
+      }
+
       if (!user) {
         setInventory((prev) =>
           prev.map((c) => (c.id === item.id ? { ...c, favorite: !c.favorite } : c)),
@@ -1271,7 +1594,7 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/inventory/${item.id}`);
       }
     },
-    [user],
+    [activeLinkedDiscordId, applyBotPlayerSync, getOwnerAuthHeaders, user],
   );
 
   const saveProfileStudio = useCallback(
@@ -1662,6 +1985,51 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
   // Keep CARDS imported reference active for type safety
   void CARDS;
 
+  const isSyncedBotActive =
+    Boolean(linkedBotPlayer) &&
+    Boolean(activeLinkedDiscordId) &&
+    linkedBotPlayer?.id === activeLinkedDiscordId;
+
+  const effectiveAccount: UserAccountState = isSyncedBotActive
+    ? {
+        ...account,
+        acBalance: linkedBotPlayer!.acBalance,
+        xp: linkedBotPlayer!.xp,
+        level: linkedBotPlayer!.level,
+        division: VALID_DIVISION_SET.has(linkedBotPlayer!.division)
+          ? linkedBotPlayer!.division
+          : account.division,
+        lastDailyClaim: linkedBotPlayer!.lastDailyDate || account.lastDailyClaim,
+      }
+    : account;
+
+  const effectiveInventory: InventoryItem[] =
+    isSyncedBotActive && linkedBotPlayer!.cards.length > 0
+      ? linkedBotPlayer!.cards.map((c) => ({
+          id: c.id,
+          ownerId: effectiveAccount.uid,
+          cardId: c.cardId,
+          cardName: c.cardName,
+          rarity: c.rarity,
+          finish: c.finish,
+          edition: c.edition,
+          favorite: c.favorite,
+          acquiredVia: c.acquiredVia,
+        }))
+      : inventory;
+
+  const effectivePublicProfile: PublicProfileRecord = isSyncedBotActive
+    ? {
+        ...myPublicProfile,
+        xp: linkedBotPlayer!.xp,
+        level: linkedBotPlayer!.level,
+        division: VALID_DIVISION_SET.has(linkedBotPlayer!.division)
+          ? linkedBotPlayer!.division
+          : myPublicProfile.division,
+        cardCount: linkedBotPlayer!.cardCount,
+      }
+    : myPublicProfile;
+
   return (
     <AscendXContext.Provider
       value={{
@@ -1680,13 +2048,14 @@ export function AscendXProvider({ children }: { children: React.ReactNode }) {
         connectDiscord,
         disconnectDiscord,
         refreshDiscordStatus,
+        refreshLinkedBotPlayer,
         registerBotCommands,
         bringBotOnline,
-        account,
-        inventory,
+        account: effectiveAccount,
+        inventory: effectiveInventory,
         hudPresets,
         leaderboard,
-        myPublicProfile,
+        myPublicProfile: effectivePublicProfile,
         clans,
         roadmapVotes,
         myVotedPhases,

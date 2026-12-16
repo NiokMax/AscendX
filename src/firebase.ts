@@ -1,6 +1,11 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import {
+  doc,
+  getAuth,
+  getDocFromServer,
+  getFirestore,
+  GoogleAuthProvider,
+  initializeApp,
+} from './lib/firebaseClient';
 import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);

@@ -18,7 +18,7 @@ import {
   Trophy,
   Users,
   X,
-} from 'lucide-react';
+} from '../lib/lucideIcons';
 import {
   ALL_CARD_SOURCES,
   BOT_COMMANDS,
@@ -554,12 +554,12 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
                         key={fin.name}
                         className="rounded-xl bg-[#130e20] border border-white/10 overflow-hidden group hover:border-white/25 transition-colors"
                       >
-                        <div className="aspect-[2/3] overflow-hidden bg-[#0c0915]">
+                        <div className="aspect-[2/3] p-2.5 pt-3 bg-[#0e0b16]/85 flex items-center justify-center">
                           <img
                             src={fin.foilImage}
                             alt={`Ren with ${fin.name} foil finish`}
                             loading="lazy"
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            className="w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.78)] transition-transform duration-500 group-hover:scale-[1.04]"
                           />
                         </div>
                         <div className="p-3 space-y-1">
@@ -822,12 +822,12 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
                         className="ax-surface rounded-2xl p-6 flex flex-col justify-between gap-5 group"
                       >
                         <div className="flex items-start gap-4">
-                          <div className="w-24 shrink-0 rounded-xl overflow-hidden border border-white/10 bg-[#110c1c] shadow-lg">
+                          <div className="w-28 aspect-[2/3] shrink-0 flex items-center justify-center">
                             <img
                               src={crate.image}
                               alt={crate.name}
                               loading="lazy"
-                              className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
+                              className="w-full h-full object-contain drop-shadow-[0_16px_26px_rgba(0,0,0,0.82)] transition-transform duration-500 group-hover:scale-[1.06] group-hover:-rotate-1"
                             />
                           </div>
                           <div className="space-y-1.5 min-w-0 flex-1">
@@ -986,18 +986,18 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
                         key={pack.id}
                         type="button"
                         onClick={() => setOddsSourceId(pack.id)}
-                        className={`text-left rounded-xl bg-[#151023] border p-3.5 space-y-2.5 transition-colors cursor-pointer ${
+                        className={`text-left group rounded-xl bg-[#151023] border p-3.5 space-y-2.5 transition-colors cursor-pointer ${
                           oddsSourceId === pack.id
                             ? 'border-[#ff87b2] bg-[#ff87b2]/10'
                             : 'border-white/10 hover:border-white/25'
                         }`}
                       >
-                        <div className="aspect-[3/4] rounded-lg overflow-hidden bg-[#0e0a18]">
+                        <div className="aspect-[2/3] w-full flex items-center justify-center">
                           <img
                             src={pack.image}
                             alt={pack.name}
                             loading="lazy"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.8)] transition-transform duration-300 group-hover:scale-[1.04]"
                           />
                         </div>
                         <div>
@@ -1189,68 +1189,99 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
                   </button>
                 </div>
 
-                {/* Live Profile Banner Preview */}
+                {/* Live Profile Banner Preview — Obsidian Editorial Dossier */}
                 <div className="lg:col-span-5">
                   <div
-                    className="rounded-2xl overflow-hidden border p-6 space-y-5 relative"
+                    className="rounded-[6px] overflow-hidden border border-white/15 relative"
                     style={{
-                      borderColor: `${studioAccent}66`,
-                      background:
+                      backgroundColor:
                         studioBanner === 'Moonrise'
-                          ? 'linear-gradient(135deg, #251538 0%, #141022 65%, #30173a 100%)'
+                          ? '#0d0e14'
                           : studioBanner === 'Dawn'
-                            ? 'linear-gradient(135deg, #3b1c36 0%, #1c1329 65%, #3a2335 100%)'
-                            : 'linear-gradient(135deg, #10152e 0%, #100d19 65%, #1d1538 100%)',
+                            ? '#120d11'
+                            : '#0b0e15',
+                      backgroundImage:
+                        'linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)',
+                      backgroundSize: '32px 32px',
                     }}
                   >
-                    <div className="flex items-center gap-4">
-                      <div
-                        className={`w-20 h-20 overflow-hidden border-2 shrink-0 ${
-                          studioFrame === 'Circle'
-                            ? 'rounded-full'
-                            : studioFrame === 'Square'
-                              ? 'rounded-xl'
-                              : 'rounded-2xl rotate-3'
-                        }`}
-                        style={{ borderColor: studioAccent }}
-                      >
-                        <CardVisual card={portraitCard} portraitOnly className="w-full h-full" />
+                    <div
+                      className="h-[3px] w-full"
+                      style={{ backgroundColor: studioAccent }}
+                    />
+                    <div className="p-5 space-y-5">
+                      <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="w-1.5 h-1.5 shrink-0"
+                            style={{ backgroundColor: studioAccent }}
+                          />
+                          <span className="font-mono-num text-[10px] font-bold uppercase tracking-[0.18em] text-[#cfd3df]">
+                            ASCENDX / DOSSIER PREVIEW
+                          </span>
+                        </div>
+                        <span className="font-mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[#8e93a4]">
+                          {studioBanner} · {studioEffect}
+                        </span>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className="text-[11px] font-bold uppercase tracking-wider"
-                          style={{ color: studioAccent }}
-                        >
-                          {studioTitle || 'Wayfinder'} · {studioEffect}
-                        </p>
-                        <h3 className="font-display text-3xl text-white truncate">
-                          {studioName || 'AscendX Player'}
-                        </h3>
-                        <p className="font-mono-num text-xs text-[#cfc8de]">
-                          Lv.{levelProgress.level} {levelProgress.division}
-                          {discordStatus.user ? ` · @${discordStatus.user.username}` : ''}
-                        </p>
-                      </div>
-                      <img
-                        src={currentDivisionObj.badgeImage}
-                        alt={currentDivisionObj.name}
-                        className="w-10 h-10 object-contain shrink-0"
-                      />
-                    </div>
 
-                    <div className="rounded-xl bg-black/30 border border-white/10 p-4 flex items-center justify-between gap-4">
-                      <div>
-                        <p className="text-[11px] uppercase tracking-wider text-[#a99ec0]">
-                          Featured Card
-                        </p>
-                        <p className="font-display text-2xl text-white mt-0.5">
-                          {featuredCard.name}
-                        </p>
-                        <p className="text-xs text-[#cfc8de]">{featuredCard.title}</p>
-                        <p className="text-[11px] text-[#8f84a8] mt-1">{featuredCard.series}</p>
+                      <div className="flex items-center gap-4">
+                        <div
+                          className={`w-20 h-20 overflow-hidden border shrink-0 bg-[#11131b] ${
+                            studioFrame === 'Circle'
+                              ? 'rounded-full'
+                              : studioFrame === 'Square'
+                                ? 'rounded-[6px]'
+                                : 'rounded-[6px] ring-1 ring-offset-2 ring-offset-[#0d0e14]'
+                          }`}
+                          style={{
+                            borderColor: studioAccent,
+                            boxShadow:
+                              studioFrame === 'Diamond'
+                                ? `0 0 0 1px ${studioAccent}55`
+                                : undefined,
+                          }}
+                        >
+                          <CardVisual card={portraitCard} portraitOnly className="w-full h-full" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className="font-mono-num text-[10.5px] font-bold uppercase tracking-[0.16em]"
+                            style={{ color: studioAccent }}
+                          >
+                            {studioTitle || 'Wayfinder'}
+                          </p>
+                          <h3 className="font-display text-3xl text-white truncate mt-0.5">
+                            {studioName || 'AscendX Player'}
+                          </h3>
+                          <p className="font-mono-num text-xs text-[#9ea3b2] mt-0.5">
+                            {levelProgress.division.toUpperCase()} · LV.{levelProgress.level}
+                            {discordStatus.user ? ` · @${discordStatus.user.username}` : ''}
+                          </p>
+                        </div>
+                        <img
+                          src={currentDivisionObj.badgeImage}
+                          alt={currentDivisionObj.name}
+                          className="w-10 h-10 object-contain shrink-0"
+                        />
                       </div>
-                      <div className="w-24 shrink-0">
-                        <CardVisual card={featuredCard} compact />
+
+                      <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="font-mono-num text-[10px] font-bold uppercase tracking-[0.16em] text-[#8e93a4]">
+                            FEATURED SPECIMEN
+                          </p>
+                          <p className="font-display text-2xl text-white mt-1 truncate">
+                            {featuredCard.name}
+                          </p>
+                          <p className="text-xs text-[#c5c9d6] truncate">{featuredCard.title}</p>
+                          <p className="font-mono-num text-[10.5px] text-[#777c8d] uppercase tracking-wider mt-1.5 truncate">
+                            {featuredCard.series}
+                          </p>
+                        </div>
+                        <div className="w-24 shrink-0">
+                          <CardVisual card={featuredCard} compact />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1642,7 +1673,11 @@ export function BotPage({ initialTab = 'overview' }: BotPageProps) {
                 <X className="w-5 h-5" />
               </button>
               <div className="sm:col-span-5 max-w-[230px] mx-auto w-full">
-                <CardVisual card={selectedCardModal} interactive />
+                <CardVisual
+                  card={selectedCardModal}
+                  finish={inventory.find((i) => i.cardId === selectedCardModal.id)?.finish}
+                  interactive
+                />
               </div>
               <div className="sm:col-span-7 space-y-3">
                 <p

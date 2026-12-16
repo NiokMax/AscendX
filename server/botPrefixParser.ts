@@ -79,6 +79,14 @@ const COMMAND_ALIASES: Record<string, { cmd: string; sub?: string }> = {
   llb: { cmd: 'leaderboard', sub: 'local' },
   glb: { cmd: 'leaderboard', sub: 'global' },
   lbchannels: { cmd: 'leaderboard', sub: 'channels' },
+  catch: { cmd: 'collect' },
+  grab: { cmd: 'collect' },
+  claimcard: { cmd: 'collect' },
+  spawns: { cmd: 'cardspawn', sub: 'status' },
+  levelchannel: { cmd: 'levelup', sub: 'channel' },
+  levelupchannel: { cmd: 'levelup', sub: 'channel' },
+  setlevelchannel: { cmd: 'levelup', sub: 'channel' },
+  levelrewards: { cmd: 'rewards', sub: 'levels' },
 };
 
 const DEFAULT_SUBCOMMANDS: Record<string, string> = {
@@ -129,6 +137,7 @@ const DEFAULT_SUBCOMMANDS: Record<string, string> = {
   privacy: 'view',
   data: 'export',
   leaderboard: 'view',
+  cardspawn: 'status',
 };
 
 const COMMAND_MAP = new Map<string, DiscordSlashCommandDef>(

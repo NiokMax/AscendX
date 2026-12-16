@@ -1444,21 +1444,26 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
       { name: 'settings', description: 'View current level-up announcement settings', type: 1 },
       {
         name: 'channel',
-        description: 'Choose where level-up notices are posted',
+        description: 'Set a dedicated level-up channel, Current Channel, or DM delivery',
         type: 1,
         options: [
           {
+            name: 'channel',
+            description: 'Pick the channel where level-up profile cards will be posted',
+            type: 7,
+            required: false,
+          },
+          {
             name: 'mode',
-            description: 'Delivery mode',
+            description: 'Delivery mode (auto-selects Custom when a channel is picked)',
             type: 3,
-            required: true,
+            required: false,
             choices: [
               { name: 'Current Channel', value: 'current' },
               { name: 'Custom Channel', value: 'custom' },
               { name: 'Direct Message', value: 'dm' },
             ],
           },
-          { name: 'channel', description: 'Channel ID (for Custom mode)', type: 3, required: false },
         ],
       },
       { name: 'enable', description: 'Enable level-up announcements', type: 1 },
@@ -1785,12 +1790,13 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
   },
   {
     name: 'rewards',
-    description: 'View, claim, and track daily/weekly/monthly & level milestone rewards',
+    description: 'View, claim, and track daily/weekly/monthly & global level-up rewards',
     options: [
       { name: 'view', description: 'Check ready stipends and bonuses', type: 1 },
-      { name: 'claim', description: 'Claim all ready stipend rewards', type: 1 },
-      { name: 'history', description: 'View claimed milestone pack history', type: 1 },
-      { name: 'upcoming', description: 'Preview upcoming level milestone packs', type: 1 },
+      { name: 'claim', description: 'Claim all ready stipend & global level rewards', type: 1 },
+      { name: 'levels', description: 'View global level-up banners, backgrounds, frames & effects', type: 1 },
+      { name: 'history', description: 'View claimed milestone pack & cosmetic history', type: 1 },
+      { name: 'upcoming', description: 'Preview upcoming level milestone packs & cosmetics', type: 1 },
     ],
   },
   {
@@ -1914,6 +1920,42 @@ export const ASCENDX_SLASH_COMMANDS: DiscordSlashCommandDef[] = [
         description: 'Permanently delete your stored AscendX bot RPG record',
         type: 1,
         options: [{ name: 'confirm', description: 'Type DELETE to confirm permanent erasure', type: 3, required: true }],
+      },
+    ],
+  },
+  {
+    name: 'collect',
+    description: 'Collect a wild AscendX card that spawned from server chat activity',
+  },
+  {
+    name: 'cardspawn',
+    description: 'Configure wild chat card spawns in this server (Admin)',
+    options: [
+      { name: 'status', description: 'View wild card spawn status, activity progress & rarity odds', type: 1 },
+      { name: 'enable', description: 'Enable wild chat card spawns in this server', type: 1 },
+      { name: 'disable', description: 'Disable wild chat card spawns in this server', type: 1 },
+      {
+        name: 'channel',
+        description: 'Bind a dedicated wild card spawn channel (omit to spawn in active chat)',
+        type: 1,
+        options: [
+          {
+            name: 'channel',
+            description: 'Target text channel (leave blank to reset to active chat channel)',
+            type: 7,
+            required: false,
+          },
+        ],
+      },
+      {
+        name: 'rate',
+        description: 'Configure chat message count range & cooldown between wild card spawns',
+        type: 1,
+        options: [
+          { name: 'min_messages', description: 'Minimum qualifying chat messages (15-200)', type: 4, required: true },
+          { name: 'max_messages', description: 'Maximum qualifying chat messages (20-300)', type: 4, required: false },
+          { name: 'cooldown_minutes', description: 'Minimum minutes between spawns (2-60)', type: 4, required: false },
+        ],
       },
     ],
   },

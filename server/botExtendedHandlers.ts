@@ -84,9 +84,9 @@ const HELP_CATEGORIES: Record<HelpCategoryId, HelpCategoryMeta> = {
     color: 0xff87b2,
     fields: [
       {
-        name: 'Crates & Packs',
+        name: 'Crates, Packs & Wild Chat Spawns',
         value:
-          '`/pull [crate]` — Open a crate immediately\n`/crates shop|buy|open|inventory|odds` — All 6 crate tiers\n`/packs inventory|open|milestones|info` — Earned milestone & faction packs',
+          '`/pull [crate]` — Open a crate immediately\n`/collect` (`ax<collect`) — Catch wild cards that spawn after active server chatting\n`/crates shop|buy|open|inventory|odds` — All 6 crate tiers\n`/packs inventory|open|milestones|info` — Earned milestone & faction packs',
         inline: false,
       },
       {
@@ -191,7 +191,7 @@ const HELP_CATEGORIES: Record<HelpCategoryId, HelpCategoryMeta> = {
       {
         name: 'Server Admin & Per-Guild Prefix',
         value:
-          '`/prefix view|set|reset` · `/aliases add|remove|list` — Custom server prefix & shortcuts\n`/setup` · `/settings` · `/welcome set|toggle|preview` · `/levelroles add|remove|list|mode`\n`/xp add|remove|set|multiplier` · `/commandsettings disable|enable|set|reset|list`\n`/ignore channel|role|list` · `/levelup settings|channel|toggle` · `/language` · `/owner`',
+          '`/prefix view|set|reset` · `/aliases add|remove|list` — Custom server prefix & shortcuts\n`/setup` · `/settings` · `/welcome set|toggle|preview` · `/levelroles add|remove|list|mode`\n`/xp add|remove|set|multiplier` · `/commandsettings disable|enable|set|reset|list`\n`/ignore channel|role|list` · `/levelup settings|channel|enable|disable` · `/cardspawn status|channel|rate`\n`/rewards levels` — Global level-up banners, backgrounds, frames & effects · `/language` · `/owner`',
         inline: false,
       },
       {

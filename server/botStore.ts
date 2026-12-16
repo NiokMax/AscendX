@@ -147,6 +147,13 @@ export interface BotGuildConfig {
   localLeaderboardChannelId: string;
   localLeaderboardMessageId: string;
   localLeaderboardMetric: LeaderboardMetric;
+  cardSpawn: {
+    enabled: boolean;
+    channelId: string;
+    minMessages: number;
+    maxMessages: number;
+    cooldownSec: number;
+  };
 }
 
 export const DEFAULT_GUILD_PREFIX = 'ax<';
@@ -217,6 +224,7 @@ export interface BotPlayerRecord {
   guildXp: Record<string, number>;
   lastAnnouncedLevel?: number;
   lastLevelUpAnnouncedAt?: number;
+  claimedCosmeticLevels?: number[];
 }
 
 export interface BotClanRecord {
@@ -320,6 +328,77 @@ export const OFFICIAL_MILESTONES: ReadonlyArray<{
   { level: 300, packId: 'transcendent', count: 2 },
   { level: 500, packId: 'transcendent', count: 5 },
 ];
+
+export interface GlobalLevelReward {
+  level: number;
+  cosmeticIds: readonly string[];
+  label: string;
+}
+
+export interface AwardedGlobalCosmetic {
+  level: number;
+  cosmeticId: string;
+  slot: string;
+}
+
+/**
+ * Global level-up cosmetic milestones unlocked automatically for every player
+ * across all servers as they level up. All IDs map directly to SHOP_COSMETICS
+ * and render natively on Profile & Rank cards via `/shop equip`.
+ */
+export const GLOBAL_LEVEL_REWARDS: ReadonlyArray<GlobalLevelReward> = [
+  { level: 2, cosmeticIds: ['pulse-banner'], label: 'Pulse Banner' },
+  { level: 4, cosmeticIds: ['pulse-background'], label: 'Pulse Background' },
+  { level: 6, cosmeticIds: ['pulse-frame'], label: 'Pulse Avatar Frame' },
+  { level: 8, cosmeticIds: ['pulse-bar'], label: 'Pulse XP Bar' },
+  { level: 10, cosmeticIds: ['pulse-theme', 'soft-sparkles'], label: 'Pulse Theme & Soft Sparkles FX' },
+  { level: 12, cosmeticIds: ['frost-banner'], label: 'Frost Banner' },
+  { level: 15, cosmeticIds: ['frost-background'], label: 'Frost Background' },
+  { level: 18, cosmeticIds: ['frost-frame'], label: 'Frost Avatar Frame' },
+  { level: 20, cosmeticIds: ['frost-theme', 'sakura-petals'], label: 'Frost Theme & Sakura Petals FX' },
+  { level: 25, cosmeticIds: ['nova-banner', 'nova-background'], label: 'Nova Banner & Background' },
+  { level: 30, cosmeticIds: ['nova-frame', 'snowfall'], label: 'Nova Frame & Snowfall FX' },
+  { level: 35, cosmeticIds: ['nova-theme', 'nova-title'], label: 'Nova Theme & Title' },
+  { level: 40, cosmeticIds: ['solar-banner', 'solar-background'], label: 'Solar Banner & Background' },
+  { level: 50, cosmeticIds: ['solar-theme', 'crimson-embers'], label: 'Solar Theme & Crimson Embers FX' },
+  { level: 60, cosmeticIds: ['prism-banner', 'prism-background'], label: 'Prism Banner & Background' },
+  { level: 75, cosmeticIds: ['prism-theme', 'prism-frame'], label: 'Prism Theme & Frame' },
+  { level: 100, cosmeticIds: ['eclipse-banner', 'eclipse-background', 'celestial-orbit'], label: 'Eclipse Set & Celestial Orbit FX' },
+  { level: 150, cosmeticIds: ['eclipse-theme', 'eclipse-title'], label: 'Eclipse Theme & Title' },
+  { level: 200, cosmeticIds: ['aether-banner', 'aether-background'], label: 'Aether Banner & Background' },
+  { level: 300, cosmeticIds: ['aether-theme', 'eclipse-halo'], label: 'Aether Theme & Eclipse Halo FX' },
+  { level: 500, cosmeticIds: ['aether-title', 'aether-badge'], label: 'Aether Immortal Title & Badge' },
+];
+
+export function grantGlobalLevelRewards(player: BotPlayerRecord): AwardedGlobalCosmetic[] {
+  if (!Array.isArray(player.claimedCosmeticLevels)) {
+    player.claimedCosmeticLevels = [];
+  }
+  if (!Array.isArray(player.cosmeticsOwned)) {
+    player.cosmeticsOwned = ['pulse-title'];
+  }
+  const awarded: AwardedGlobalCosmetic[] = [];
+  for (const reward of GLOBAL_LEVEL_REWARDS) {
+    if (player.level >= reward.level && !player.claimedCosmeticLevels.includes(reward.level)) {
+      player.claimedCosmeticLevels.push(reward.level);
+      for (const cosmeticId of reward.cosmeticIds) {
+        if (!player.cosmeticsOwned.includes(cosmeticId)) {
+          player.cosmeticsOwned.push(cosmeticId);
+        }
+        const meta = SHOP_COSMETICS.find((item) => item.id === cosmeticId);
+        awarded.push({
+          level: reward.level,
+          cosmeticId,
+          slot: meta?.slot ?? 'cosmetic',
+        });
+      }
+    }
+  }
+  if (awarded.length > 0) {
+    scheduleBotStateSave();
+  }
+  return awarded;
+}
 
 const RAID_BOSS_ROTATION = [
   { name: 'Vesper', title: 'Arbiter of the Ninth Bell', cardId: 'vesper' },
@@ -551,6 +630,8 @@ export function resetBotStoreForTests(): void {
   state = createDefaultState();
   commandCooldowns.clear();
   messageXpCooldowns.clear();
+  guildChatSpawnProgress.clear();
+  activeWildSpawns.clear();
   activeGuildXpMultiplier = 1;
   activeGuildId = null;
 }
@@ -593,6 +674,8 @@ export function resetAllProgressForSeason(
 
   commandCooldowns.clear();
   messageXpCooldowns.clear();
+  guildChatSpawnProgress.clear();
+  activeWildSpawns.clear();
   flushBotStateSave();
 
   return { clearedPlayers, clearedClans, season: state.season };
@@ -651,6 +734,27 @@ export function getOrCreateGuildConfig(
     if (!existing.localLeaderboardMetric) {
       existing.localLeaderboardMetric = 'xp';
     }
+    if (!existing.cardSpawn || typeof existing.cardSpawn !== 'object') {
+      existing.cardSpawn = {
+        enabled: true,
+        channelId: '',
+        minMessages: DEFAULT_WILD_SPAWN_MIN_MESSAGES,
+        maxMessages: DEFAULT_WILD_SPAWN_MAX_MESSAGES,
+        cooldownSec: DEFAULT_WILD_SPAWN_COOLDOWN_SEC,
+      };
+    } else {
+      if (typeof existing.cardSpawn.enabled !== 'boolean') existing.cardSpawn.enabled = true;
+      if (typeof existing.cardSpawn.channelId !== 'string') existing.cardSpawn.channelId = '';
+      if (typeof existing.cardSpawn.minMessages !== 'number' || !Number.isFinite(existing.cardSpawn.minMessages)) {
+        existing.cardSpawn.minMessages = DEFAULT_WILD_SPAWN_MIN_MESSAGES;
+      }
+      if (typeof existing.cardSpawn.maxMessages !== 'number' || !Number.isFinite(existing.cardSpawn.maxMessages)) {
+        existing.cardSpawn.maxMessages = DEFAULT_WILD_SPAWN_MAX_MESSAGES;
+      }
+      if (typeof existing.cardSpawn.cooldownSec !== 'number' || !Number.isFinite(existing.cardSpawn.cooldownSec)) {
+        existing.cardSpawn.cooldownSec = DEFAULT_WILD_SPAWN_COOLDOWN_SEC;
+      }
+    }
     return existing;
   }
 
@@ -684,6 +788,13 @@ export function getOrCreateGuildConfig(
     localLeaderboardChannelId: '',
     localLeaderboardMessageId: '',
     localLeaderboardMetric: 'xp',
+    cardSpawn: {
+      enabled: true,
+      channelId: '',
+      minMessages: DEFAULT_WILD_SPAWN_MIN_MESSAGES,
+      maxMessages: DEFAULT_WILD_SPAWN_MAX_MESSAGES,
+      cooldownSec: DEFAULT_WILD_SPAWN_COOLDOWN_SEC,
+    },
   };
 
   state.guilds[safeId] = created;
@@ -822,6 +933,9 @@ export function getOrCreatePlayer(
     ) {
       existing.lastLevelUpAnnouncedAt = 0;
     }
+    if (!Array.isArray(existing.claimedCosmeticLevels)) {
+      existing.claimedCosmeticLevels = [];
+    }
     return { player: existing, isNew: false };
   }
 
@@ -910,6 +1024,7 @@ export function getOrCreatePlayer(
     guildXp: {},
     lastAnnouncedLevel: 1,
     lastLevelUpAnnouncedAt: 0,
+    claimedCosmeticLevels: [],
   };
 
   state.players[safeId] = created;
@@ -947,6 +1062,7 @@ export function addXpAndCheckMilestones(
   prevDivision: string;
   newDivision: string;
   packsAwarded: Array<{ packId: string; count: number }>;
+  cosmeticsAwarded: AwardedGlobalCosmetic[];
   achievementsUnlocked: string[];
 } {
   const prevProg = calculateLevelAndDivision(player.xp);
@@ -994,6 +1110,7 @@ export function addXpAndCheckMilestones(
     }
   }
 
+  const cosmeticsAwarded = grantGlobalLevelRewards(player);
   const achievementsUnlocked = checkAndAwardAchievements(player);
   scheduleBotStateSave();
 
@@ -1005,6 +1122,7 @@ export function addXpAndCheckMilestones(
     prevDivision,
     newDivision: player.division,
     packsAwarded,
+    cosmeticsAwarded,
     achievementsUnlocked,
   };
 }
@@ -1017,6 +1135,7 @@ export function setPlayerXp(
   newLevel: number;
   newDivision: string;
   packsAwarded: Array<{ packId: string; count: number }>;
+  cosmeticsAwarded: AwardedGlobalCosmetic[];
   achievementsUnlocked: string[];
 } {
   const prevLevel = calculateLevelAndDivision(player.xp).level;
@@ -1035,6 +1154,7 @@ export function setPlayerXp(
     }
   }
 
+  const cosmeticsAwarded = grantGlobalLevelRewards(player);
   const achievementsUnlocked = checkAndAwardAchievements(player);
   scheduleBotStateSave();
 
@@ -1043,6 +1163,7 @@ export function setPlayerXp(
     newLevel: player.level,
     newDivision: player.division,
     packsAwarded,
+    cosmeticsAwarded,
     achievementsUnlocked,
   };
 }
@@ -1075,6 +1196,7 @@ export interface AwardMessageXpResult {
   prevDivision?: string;
   newDivision?: string;
   packsAwarded?: Array<{ packId: string; count: number }>;
+  cosmeticsAwarded?: AwardedGlobalCosmetic[];
   achievementsUnlocked?: string[];
   shouldAnnounceLevelUp?: boolean;
   announcementPing?: string;
@@ -1086,6 +1208,7 @@ export interface AwardMessageXpResult {
     color: number;
     fields?: Array<{ name: string; value: string; inline?: boolean }>;
     thumbnail?: { url: string };
+    image?: { url: string };
     footer?: { text: string };
   };
   announcementMode?: 'current' | 'custom' | 'dm';
@@ -1192,6 +1315,7 @@ export function awardMessageXp(params: AwardMessageXpParams): AwardMessageXpResu
 
   const isMilestoneLevel =
     OFFICIAL_MILESTONES.some((m) => m.level === res.newLevel) ||
+    GLOBAL_LEVEL_REWARDS.some((r) => r.level === res.newLevel) ||
     isDivisionPromotion;
 
   const prevAnnouncedLevel =
@@ -1255,6 +1379,13 @@ export function awardMessageXp(params: AwardMessageXpParams): AwardMessageXpResu
     `\`${xpBar}\` **${prog.xpIntoLevel.toLocaleString()}/${prog.xpForNextLevel.toLocaleString()} XP** (${prog.percent}%) to Lv.${res.newLevel + 1}`,
   ];
 
+  if (res.cosmeticsAwarded.length > 0) {
+    const cosmeticSummary = res.cosmeticsAwarded
+      .map((c) => `\`${c.cosmeticId}\` (${c.slot})`)
+      .join(', ');
+    descLines.push(`🎨 **Global Cosmetic Unlocked:** ${cosmeticSummary} — equip via \`/shop equip\``);
+  }
+
   if (res.packsAwarded.length > 0) {
     const packSummary = res.packsAwarded
       .map((p) => `${p.count}× ${p.packId}`)
@@ -1286,6 +1417,14 @@ export function awardMessageXp(params: AwardMessageXpParams): AwardMessageXpResu
     },
   ];
 
+  if (res.cosmeticsAwarded.length > 0) {
+    embedFields.push({
+      name: 'Global Level Reward',
+      value: res.cosmeticsAwarded.map((c) => `\`${c.cosmeticId}\` (${c.slot})`).join(' · '),
+      inline: false,
+    });
+  }
+
   const announcementText = descLines.join('\n');
   const announcementEmbed = {
     title: isDivisionPromotion
@@ -1296,7 +1435,7 @@ export function awardMessageXp(params: AwardMessageXpParams): AwardMessageXpResu
     fields: embedFields,
     thumbnail: { url: currentDivObj.badgeImage },
     footer: {
-      text: `Total ${player.xp.toLocaleString()} XP · Use /rank or ax<rank`,
+      text: `Total ${player.xp.toLocaleString()} XP · Use /rewards levels to view all global unlocks`,
     },
   };
 
@@ -1313,6 +1452,7 @@ export function awardMessageXp(params: AwardMessageXpParams): AwardMessageXpResu
     prevDivision: res.prevDivision,
     newDivision: res.newDivision,
     packsAwarded: res.packsAwarded,
+    cosmeticsAwarded: res.cosmeticsAwarded,
     achievementsUnlocked: res.achievementsUnlocked,
     shouldAnnounceLevelUp,
     announcementPing: player.levelUpPings ? `<@${player.id}>` : '',
@@ -2056,4 +2196,396 @@ export function getLeaderboardSnapshot(params: {
     gapUnit: GAP_UNITS[metric],
   };
 }
+
+// ── Wild Server Chat Card Spawn Engine ─────────────────────────────────────
+
+export const DEFAULT_WILD_SPAWN_MIN_MESSAGES = 35;
+export const DEFAULT_WILD_SPAWN_MAX_MESSAGES = 55;
+export const DEFAULT_WILD_SPAWN_COOLDOWN_SEC = 420; // 7 minutes minimum between wild spawns per guild
+export const WILD_SPAWN_USER_PACE_MS = 10_000; // Anti-spam: count at most 1 qualifying message per user every 10s
+export const WILD_SPAWN_TTL_MS = 5 * 60_000; // Unclaimed wild cards vanish after 5 minutes
+
+export interface WildCardSpawn {
+  spawnId: string;
+  guildId: string;
+  channelId: string;
+  cardId: string;
+  cardName: string;
+  cardTitle: string;
+  series: string;
+  tier: number;
+  rarityName: string;
+  rarityColor: string;
+  finishName: string;
+  image: string;
+  spawnedAt: number;
+  expiresAt: number;
+  claimedByUserId?: string;
+  claimedByName?: string;
+  claimedAt?: number;
+}
+
+interface GuildChatSpawnProgress {
+  count: number;
+  threshold: number;
+  lastSpawnAt: number;
+  userLastCountedAt: Map<string, number>;
+}
+
+const guildChatSpawnProgress = new Map<string, GuildChatSpawnProgress>();
+const activeWildSpawns = new Map<string, WildCardSpawn>(); // key: `${guildId}:${channelId}`
+
+/**
+ * Steep luck-based rarity weights for wild server chat spawns (sum = 10,000).
+ * Higher-tier cards are intentionally very hard to encounter in the wild.
+ */
+export const WILD_SPAWN_TIER_WEIGHTS: ReadonlyArray<{ tier: number; weight: number }> = [
+  { tier: 0, weight: 5200 },  // Common        52.00%
+  { tier: 1, weight: 2700 },  // Uncommon      27.00%
+  { tier: 2, weight: 1250 },  // Rare          12.50%
+  { tier: 3, weight: 550 },   // Epic           5.50%
+  { tier: 4, weight: 210 },   // Legendary      2.10%
+  { tier: 5, weight: 68 },    // Mythic         0.68%
+  { tier: 6, weight: 16 },    // Divine         0.16%
+  { tier: 7, weight: 4 },     // Celestial      0.04%
+  { tier: 8, weight: 1.5 },   // Transcendent   0.015%
+  { tier: 9, weight: 0.5 },   // Singularity    0.005% (1 in 20,000)
+];
+
+const WILD_SPAWN_FINISH_WEIGHTS: ReadonlyArray<{ name: string; weight: number }> = [
+  { name: 'Standard', weight: 9300 },
+  { name: 'Shiny', weight: 500 },
+  { name: 'Holographic', weight: 120 },
+  { name: 'Sakura Bloom', weight: 30 },
+  { name: 'Frozen Soul', weight: 22 },
+  { name: 'Manga', weight: 16 },
+  { name: 'Shadow', weight: 7 },
+  { name: 'Celestial', weight: 2.5 },
+  { name: 'Divine Gold', weight: 1.5 },
+  { name: 'Prismatic', weight: 0.7 },
+  { name: 'Singularity', weight: 0.3 },
+];
+
+export function rollWildSpawnCard(rng: () => number = Math.random): {
+  card: CardDefinition;
+  finishName: string;
+  rarityName: string;
+  rarityColor: string;
+} {
+  const tierTotal = WILD_SPAWN_TIER_WEIGHTS.reduce((sum, entry) => sum + entry.weight, 0);
+  let tierCursor = rng() * tierTotal;
+  let rolledTier = 0;
+  for (const entry of WILD_SPAWN_TIER_WEIGHTS) {
+    tierCursor -= entry.weight;
+    if (tierCursor <= 0) {
+      rolledTier = entry.tier;
+      break;
+    }
+  }
+
+  let pool = CARDS.filter((c) => c.tier === rolledTier);
+  if (pool.length === 0) {
+    // Fallback to nearest lower tier if a rarity bucket has no cards
+    for (let t = rolledTier - 1; t >= 0 && pool.length === 0; t--) {
+      pool = CARDS.filter((c) => c.tier === t);
+    }
+    if (pool.length === 0) pool = [...CARDS];
+  }
+  const card = pool[Math.floor(rng() * pool.length) % pool.length] ?? CARDS[0];
+
+  const finishTotal = WILD_SPAWN_FINISH_WEIGHTS.reduce((sum, entry) => sum + entry.weight, 0);
+  let finishCursor = rng() * finishTotal;
+  let finishName = 'Standard';
+  for (const entry of WILD_SPAWN_FINISH_WEIGHTS) {
+    finishCursor -= entry.weight;
+    if (finishCursor <= 0) {
+      finishName = entry.name;
+      break;
+    }
+  }
+
+  const rarityInfo = RARITY_TIERS[card.tier] ?? RARITY_TIERS[0];
+  return {
+    card,
+    finishName,
+    rarityName: rarityInfo.name,
+    rarityColor: rarityInfo.color,
+  };
+}
+
+function pickNextThreshold(minMessages: number, maxMessages: number, rng: () => number): number {
+  const lo = Math.max(5, Math.min(500, Math.round(minMessages)));
+  const hi = Math.max(lo, Math.min(600, Math.round(maxMessages)));
+  return lo + Math.floor(rng() * (hi - lo + 1));
+}
+
+function pruneExpiredWildSpawns(now: number): void {
+  for (const [key, spawn] of activeWildSpawns.entries()) {
+    if (spawn.claimedByUserId || spawn.expiresAt <= now) {
+      activeWildSpawns.delete(key);
+    }
+  }
+}
+
+export function getActiveWildSpawn(
+  guildId: string,
+  channelId: string,
+  now = Date.now(),
+): WildCardSpawn | null {
+  pruneExpiredWildSpawns(now);
+  return activeWildSpawns.get(`${guildId}:${channelId}`) ?? null;
+}
+
+export function findAnyActiveWildSpawnInGuild(
+  guildId: string,
+  now = Date.now(),
+): WildCardSpawn | null {
+  pruneExpiredWildSpawns(now);
+  for (const spawn of activeWildSpawns.values()) {
+    if (spawn.guildId === guildId && !spawn.claimedByUserId && spawn.expiresAt > now) {
+      return spawn;
+    }
+  }
+  return null;
+}
+
+export function getWildSpawnStatus(guildId: string, channelId?: string): {
+  enabled: boolean;
+  channelId: string;
+  minMessages: number;
+  maxMessages: number;
+  cooldownSec: number;
+  currentMessages: number;
+  nextThreshold: number;
+  cooldownRemainingSec: number;
+  activeSpawn: WildCardSpawn | null;
+} {
+  const now = Date.now();
+  const guild = getOrCreateGuildConfig(guildId);
+  const cfg = guild.cardSpawn;
+  const prog = guildChatSpawnProgress.get(guild.guildId);
+  const cooldownMs = cfg.cooldownSec * 1000;
+  const remainingMs = prog ? Math.max(0, prog.lastSpawnAt + cooldownMs - now) : 0;
+  const activeSpawn = channelId
+    ? getActiveWildSpawn(guild.guildId, channelId, now) ?? findAnyActiveWildSpawnInGuild(guild.guildId, now)
+    : findAnyActiveWildSpawnInGuild(guild.guildId, now);
+
+  return {
+    enabled: cfg.enabled,
+    channelId: cfg.channelId,
+    minMessages: cfg.minMessages,
+    maxMessages: cfg.maxMessages,
+    cooldownSec: cfg.cooldownSec,
+    currentMessages: prog?.count ?? 0,
+    nextThreshold: prog?.threshold ?? cfg.minMessages,
+    cooldownRemainingSec: Math.ceil(remainingMs / 1000),
+    activeSpawn,
+  };
+}
+
+export function recordChatActivityForCardSpawn(params: {
+  guildId?: string | null;
+  guildName?: string | null;
+  channelId?: string | null;
+  userId: string;
+  now?: number;
+  rng?: () => number;
+}): {
+  spawned: boolean;
+  spawn?: WildCardSpawn;
+  targetChannelId?: string;
+} {
+  const guildId = params.guildId?.trim();
+  const channelId = params.channelId?.trim();
+  if (!guildId || !channelId) return { spawned: false };
+
+  const guild = getOrCreateGuildConfig(guildId, params.guildName);
+  if (!guild.cardSpawn.enabled) return { spawned: false };
+  if (guild.ignoredChannels.includes(channelId)) return { spawned: false };
+
+  const now = params.now ?? Date.now();
+  const rng = params.rng ?? Math.random;
+  pruneExpiredWildSpawns(now);
+
+  let prog = guildChatSpawnProgress.get(guildId);
+  if (!prog) {
+    prog = {
+      count: 0,
+      threshold: pickNextThreshold(guild.cardSpawn.minMessages, guild.cardSpawn.maxMessages, rng),
+      lastSpawnAt: 0,
+      userLastCountedAt: new Map<string, number>(),
+    };
+    guildChatSpawnProgress.set(guildId, prog);
+  }
+
+  // Anti-spam per-user pacing so rapid spam from one user can't force wild spawns
+  const lastByUser = prog.userLastCountedAt.get(params.userId) ?? 0;
+  if (now - lastByUser < WILD_SPAWN_USER_PACE_MS) {
+    return { spawned: false };
+  }
+  prog.userLastCountedAt.set(params.userId, now);
+  if (prog.userLastCountedAt.size > 400) {
+    const oldestKey = prog.userLastCountedAt.keys().next().value;
+    if (oldestKey) prog.userLastCountedAt.delete(oldestKey);
+  }
+
+  prog.count += 1;
+
+  const targetChannelId = guild.cardSpawn.channelId || channelId;
+  const targetKey = `${guildId}:${targetChannelId}`;
+  const cooldownMs = Math.max(30, guild.cardSpawn.cooldownSec) * 1000;
+
+  if (
+    prog.count < prog.threshold ||
+    (prog.lastSpawnAt > 0 && now - prog.lastSpawnAt < cooldownMs) ||
+    activeWildSpawns.has(targetKey)
+  ) {
+    return { spawned: false };
+  }
+
+  const rolled = rollWildSpawnCard(rng);
+  const spawn: WildCardSpawn = {
+    spawnId: crypto.randomBytes(4).toString('hex').toUpperCase(),
+    guildId,
+    channelId: targetChannelId,
+    cardId: rolled.card.id,
+    cardName: rolled.card.name,
+    cardTitle: rolled.card.title,
+    series: rolled.card.series,
+    tier: rolled.card.tier,
+    rarityName: rolled.rarityName,
+    rarityColor: rolled.rarityColor,
+    finishName: rolled.finishName,
+    image: rolled.card.image,
+    spawnedAt: now,
+    expiresAt: now + WILD_SPAWN_TTL_MS,
+  };
+
+  activeWildSpawns.set(targetKey, spawn);
+  prog.count = 0;
+  prog.lastSpawnAt = now;
+  prog.threshold = pickNextThreshold(guild.cardSpawn.minMessages, guild.cardSpawn.maxMessages, rng);
+
+  return {
+    spawned: true,
+    spawn,
+    targetChannelId,
+  };
+}
+
+export function spawnWildCardNow(params: {
+  guildId: string;
+  channelId: string;
+  now?: number;
+  rng?: () => number;
+}): WildCardSpawn {
+  const now = params.now ?? Date.now();
+  const rng = params.rng ?? Math.random;
+  const rolled = rollWildSpawnCard(rng);
+  const spawn: WildCardSpawn = {
+    spawnId: crypto.randomBytes(4).toString('hex').toUpperCase(),
+    guildId: params.guildId,
+    channelId: params.channelId,
+    cardId: rolled.card.id,
+    cardName: rolled.card.name,
+    cardTitle: rolled.card.title,
+    series: rolled.card.series,
+    tier: rolled.card.tier,
+    rarityName: rolled.rarityName,
+    rarityColor: rolled.rarityColor,
+    finishName: rolled.finishName,
+    image: rolled.card.image,
+    spawnedAt: now,
+    expiresAt: now + WILD_SPAWN_TTL_MS,
+  };
+  activeWildSpawns.set(`${params.guildId}:${params.channelId}`, spawn);
+  return spawn;
+}
+
+export function claimWildCardSpawn(params: {
+  guildId?: string | null;
+  guildName?: string | null;
+  channelId?: string | null;
+  userId: string;
+  username: string;
+  displayName?: string;
+  now?: number;
+}): {
+  ok: boolean;
+  reason?: 'no_guild' | 'none_here' | 'wrong_channel' | 'already_claimed' | 'expired';
+  otherChannelId?: string;
+  spawn?: WildCardSpawn;
+  ownedCard?: BotOwnedCard;
+  xpAwarded?: number;
+  leveledUp?: boolean;
+  newLevel?: number;
+  cosmeticsAwarded?: AwardedGlobalCosmetic[];
+  player?: BotPlayerRecord;
+} {
+  const guildId = params.guildId?.trim();
+  const channelId = params.channelId?.trim();
+  if (!guildId || !channelId) {
+    return { ok: false, reason: 'no_guild' };
+  }
+
+  const now = params.now ?? Date.now();
+  const key = `${guildId}:${channelId}`;
+  const spawn = activeWildSpawns.get(key);
+
+  if (!spawn) {
+    const elsewhere = findAnyActiveWildSpawnInGuild(guildId, now);
+    if (elsewhere && elsewhere.channelId !== channelId) {
+      return { ok: false, reason: 'wrong_channel', otherChannelId: elsewhere.channelId };
+    }
+    return { ok: false, reason: 'none_here' };
+  }
+
+  if (spawn.claimedByUserId) {
+    activeWildSpawns.delete(key);
+    return { ok: false, reason: 'already_claimed', spawn };
+  }
+
+  if (spawn.expiresAt <= now) {
+    activeWildSpawns.delete(key);
+    return { ok: false, reason: 'expired', spawn };
+  }
+
+  // Atomically claim & remove from active map so no second player can double-collect
+  spawn.claimedByUserId = params.userId;
+  spawn.claimedByName = params.displayName || params.username;
+  spawn.claimedAt = now;
+  activeWildSpawns.delete(key);
+
+  const { player } = getOrCreatePlayer(params.userId, params.username, params.displayName);
+  recordPlayerGuildMembership(player, guildId, params.guildName);
+  recordPlayerActivity(player);
+
+  const ownedCard: BotOwnedCard = {
+    uid: crypto.randomBytes(3).toString('hex').toUpperCase(),
+    cardId: spawn.cardId,
+    finishName: spawn.finishName,
+    rarityName: spawn.rarityName,
+    tier: spawn.tier,
+    locked: spawn.tier >= 4 || spawn.finishName !== 'Standard',
+    evolvedStage: 0,
+    acquiredAt: new Date(now).toISOString(),
+    acquiredVia: 'Wild Server Spawn',
+  };
+  player.cards.unshift(ownedCard);
+
+  const baseXp = 25 + spawn.tier * 25 + (spawn.finishName !== 'Standard' ? 35 : 0);
+  const xpRes = addXpAndCheckMilestones(player, baseXp, { guildId });
+
+  return {
+    ok: true,
+    spawn,
+    ownedCard,
+    xpAwarded: xpRes.xpAdded,
+    leveledUp: xpRes.leveledUp,
+    newLevel: xpRes.newLevel,
+    cosmeticsAwarded: xpRes.cosmeticsAwarded,
+    player,
+  };
+}
+
 

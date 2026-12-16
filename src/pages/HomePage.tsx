@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, ExternalLink, Link2, Swords } from 'lucide-react';
+import { ArrowRight, ExternalLink, Link2, Swords } from '../lib/lucideIcons';
 import { CARDS, DISCORD_INVITE_URL, MEDIA_ASSETS, RARITY_TIERS } from '../data/ascendxData';
 import type { PageRoute } from '../components/Navbar';
 import { useAscendX } from '../context/AscendXContext';
@@ -230,13 +230,15 @@ export function HomePage({ onNavigate, onOpenBotTab }: HomePageProps) {
               onClick={() => onOpenBotTab('cards')}
               className="group flex items-center gap-3.5 pr-6 pl-2 py-2 rounded-xl bg-[#13101c] border border-white/[0.08] hover:border-[#ff82b0]/45 transition-colors cursor-pointer shrink-0 text-left"
             >
-              <img
-                src={card.image}
-                alt={card.name}
-                loading="lazy"
-                decoding="async"
-                className="w-11 h-14 rounded-lg object-cover object-top shrink-0 transition-transform duration-300 group-hover:scale-105"
-              />
+              <div className="w-12 h-14 rounded-lg overflow-hidden shrink-0 bg-[#181326]">
+                <img
+                  src={card.image}
+                  alt={card.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-[50%_20%] scale-[1.48] transition-transform duration-300 group-hover:scale-[1.56]"
+                />
+              </div>
               <div className="min-w-0">
                 <p className="font-display text-lg text-white leading-none">{card.name}</p>
                 <p className="text-[11px] text-[#9f95b5] mt-1 whitespace-nowrap">

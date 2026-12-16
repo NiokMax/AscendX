@@ -51,6 +51,13 @@ import {
   resolveDiscordSessionUser,
   resolveOwnerIdentity,
 } from './server/ownerAuth.ts';
+import {
+  buildBotPlayerSyncPayload,
+  executeWebBotCrateOpen,
+  executeWebBotDailyClaim,
+  resolveWebSyncDiscordActor,
+  toggleWebBotCardFavorite,
+} from './server/botWebSync.ts';
 
 const DISCORD_AUTHORIZE_URL = 'https://discord.com/api/oauth2/authorize';
 const DISCORD_TOKEN_URL = 'https://discord.com/api/oauth2/token';
@@ -488,6 +495,107 @@ app.get('/api/bot/preview', (req, res) => {
   );
 
   res.status(result.status).json(result.body);
+});
+
+app.get('/api/bot/me', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const requestedDiscordId =
+    typeof req.query['discordId'] === 'string' ? req.query['discordId'].trim() : undefined;
+  const actor = await resolveWebSyncDiscordActor(req, requestedDiscordId);
+  if (!actor) {
+    res.status(401).json({ connected: false, error: 'Discord account not linked.' });
+    return;
+  }
+
+  const botState = getBotState();
+  const existing = botState.players[actor.discordId];
+  const player = existing
+    ? existing
+    : actor.discordUser
+      ? getOrCreatePlayer(
+          actor.discordId,
+          actor.discordUser.username,
+          actor.discordUser.globalName,
+        ).player
+      : null;
+
+  res.json({
+    connected: true,
+    verified: actor.verified,
+    discordId: actor.discordId,
+    player: player ? buildBotPlayerSyncPayload(player) : null,
+  });
+});
+
+app.post('/api/bot/me/daily', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!isAllowedRequestOrigin(req.headers.origin)) {
+    res.status(403).json({ error: 'Forbidden origin' });
+    return;
+  }
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+  const requestedDiscordId =
+    typeof body['discordId'] === 'string' ? body['discordId'].trim() : undefined;
+  const actor = await resolveWebSyncDiscordActor(req, requestedDiscordId);
+  if (!actor || !actor.verified) {
+    res.status(403).json({
+      ok: false,
+      error: 'Link your Discord session to claim Discord Bot Daily AC from the website.',
+    });
+    return;
+  }
+
+  const result = executeWebBotDailyClaim(
+    actor.discordId,
+    actor.discordUser?.username,
+    actor.discordUser?.globalName,
+  );
+  res.json(result);
+});
+
+app.post('/api/bot/me/crate', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!isAllowedRequestOrigin(req.headers.origin)) {
+    res.status(403).json({ error: 'Forbidden origin' });
+    return;
+  }
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+  const crateId = typeof body['crateId'] === 'string' ? body['crateId'].trim().toLowerCase() : '';
+  const requestedDiscordId =
+    typeof body['discordId'] === 'string' ? body['discordId'].trim() : undefined;
+  const actor = await resolveWebSyncDiscordActor(req, requestedDiscordId);
+  if (!actor || !actor.verified) {
+    res.status(403).json({
+      ok: false,
+      error: 'Link your Discord session to open crates with your Discord Bot AC balance.',
+    });
+    return;
+  }
+
+  const result = executeWebBotCrateOpen(actor.discordId, crateId, {
+    username: actor.discordUser?.username,
+    displayName: actor.discordUser?.globalName,
+  });
+  res.status(result.ok ? 200 : (result.statusCode ?? 400)).json(result);
+});
+
+app.post('/api/bot/me/card-favorite', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!isAllowedRequestOrigin(req.headers.origin)) {
+    res.status(403).json({ error: 'Forbidden origin' });
+    return;
+  }
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+  const cardUid = typeof body['uid'] === 'string' ? body['uid'].trim() : '';
+  const requestedDiscordId =
+    typeof body['discordId'] === 'string' ? body['discordId'].trim() : undefined;
+  const actor = await resolveWebSyncDiscordActor(req, requestedDiscordId);
+  if (!actor || !actor.verified) {
+    res.status(403).json({ ok: false, error: 'Discord verification required.' });
+    return;
+  }
+  const result = toggleWebBotCardFavorite(actor.discordId, cardUid);
+  res.status(result.ok ? 200 : 400).json(result);
 });
 
 app.get('/api/bot/leaderboard', (req, res) => {

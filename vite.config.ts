@@ -14,18 +14,13 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'rewrite-base-aistudio-paths',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
           const distDir = path.resolve(import.meta.dirname, 'dist');
-          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
           if (base !== '/' && fs.existsSync(distDir)) {
             const rewriteFile = (filePath: string) => {
               const content = fs.readFileSync(filePath, 'utf8');
@@ -55,14 +50,15 @@ export default defineConfig(() => {
       },
     ],
     build: {
+      sourcemap: false,
       rollupOptions: {
         output: {
           manualChunks(id: string) {
-            if (id.includes('node_modules/firebase')) return 'vendor-firebase';
+            if (id.includes('src/lib/firebaseClient')) return 'vendor-firebase';
             if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
               return 'vendor-motion';
             }
-            if (id.includes('node_modules/lucide-react')) return 'vendor-icons';
+            if (id.includes('src/lib/lucideIcons')) return 'vendor-icons';
             if (id.includes('node_modules/react')) return 'vendor-react';
             return undefined;
           },

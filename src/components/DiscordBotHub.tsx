@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Terminal,
   Unlink,
-} from 'lucide-react';
+} from '../lib/lucideIcons';
 import { useAscendX } from '../context/AscendXContext';
 import { DISCORD_INVITE_URL } from '../data/ascendxData';
 import { CURRENT_SEASON_NAME } from '../data/seasonConfig';
@@ -65,6 +65,8 @@ export function DiscordBotHub({ onOpenAdmin }: DiscordBotHubProps) {
     connectDiscord,
     disconnectDiscord,
     refreshDiscordStatus,
+    refreshLinkedBotPlayer,
+    getOwnerAuthHeaders,
     signInWithGoogle,
     reduceMotion,
   } = useAscendX();
@@ -82,8 +84,10 @@ export function DiscordBotHub({ onOpenAdmin }: DiscordBotHubProps) {
       if (item.crate) qs.set('crate', item.crate);
       if (item.card) qs.set('card', item.card);
       if (item.command) qs.set('command', item.command);
+      const headers = await getOwnerAuthHeaders();
       const res = await fetch(buildApiUrl(`/api/bot/preview?${qs.toString()}`), {
         credentials: 'include',
+        headers,
       });
       if (res.ok) {
         const data = (await res.json()) as {
@@ -91,6 +95,7 @@ export function DiscordBotHub({ onOpenAdmin }: DiscordBotHubProps) {
         };
         const embed = data.data?.embeds?.[0] ?? null;
         setPreviewEmbed(embed);
+        void refreshLinkedBotPlayer();
       }
     } catch {
       // ignore transient errors

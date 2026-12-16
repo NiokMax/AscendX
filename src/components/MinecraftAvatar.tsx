@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload } from '../lib/lucideIcons';
 import { MEDIA_ASSETS } from '../data/ascendxData';
 import { useAscendX } from '../context/AscendXContext';
 

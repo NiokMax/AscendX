@@ -13,7 +13,7 @@ import {
   Swords,
   UploadCloud,
   Users,
-} from 'lucide-react';
+} from '../lib/lucideIcons';
 import { useAscendX, type GatewayBotStatus } from '../context/AscendXContext';
 import { buildApiUrl } from '../utils/apiBase';
 
@@ -86,6 +86,7 @@ export function AdminPanel() {
     bringBotOnline,
     registerBotCommands,
     refreshDiscordStatus,
+    refreshLinkedBotPlayer,
     connectDiscord,
     discordBusy,
     notify,
@@ -196,7 +197,7 @@ export function AdminPanel() {
       notify(
         `Reset complete: cleared ${data.clearedPlayers ?? 0} players & ${data.clearedClans ?? 0} clans for ${data.season?.name ?? 'new season'}.`,
       );
-      await loadOverview();
+      await Promise.all([loadOverview(), refreshLinkedBotPlayer()]);
     } catch {
       notify('Network error while triggering season reset.');
     } finally {
@@ -240,7 +241,7 @@ export function AdminPanel() {
       notify(
         `Granted +${amount.toLocaleString()} AC to ${data.player?.displayName ?? cleanId} (balance: ${data.player?.acBalance.toLocaleString() ?? ''} AC).`,
       );
-      await loadOverview();
+      await Promise.all([loadOverview(), refreshLinkedBotPlayer()]);
     } catch {
       notify('Network error while granting Ascend Coins.');
     } finally {
@@ -359,6 +360,7 @@ export function AdminPanel() {
               disabled={loading}
               onClick={() => {
                 void refreshDiscordStatus();
+                void refreshLinkedBotPlayer();
                 void loadOverview();
               }}
               className="ax-btn-outline px-3.5 py-3 rounded-lg text-sm inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"

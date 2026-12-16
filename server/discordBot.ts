@@ -29,6 +29,7 @@ import {
   checkAndAwardAchievements,
   checkAndCompleteGoals,
   checkGuildCommandCooldown,
+  claimWildCardSpawn,
   clearGlobalLeaderboardChannel,
   clearLocalLeaderboardChannel,
   findCardByQuery,
@@ -3228,6 +3229,98 @@ export function handleDiscordInteraction(
         appUrl,
         { buttonLabel: 'Open Bot Dashboard' },
       );
+
+    case 'collect': {
+      const claim = claimWildCardSpawn({
+        guildId: payload.guild_id,
+        guildName: payload.guild_name,
+        channelId: payload.channel_id,
+        userId: player.id,
+        username: player.username,
+        displayName: player.displayName,
+      });
+
+      if (!claim.ok) {
+        if (claim.reason === 'no_guild') {
+          return buildResponse(
+            {
+              title: 'Server Channel Required',
+              description: 'Wild collectible cards spawn inside active Discord server channels. Run `/collect` in a server channel when a wild card appears!',
+              color: 0xffd97d,
+            },
+            appUrl,
+          );
+        }
+        if (claim.reason === 'wrong_channel' && claim.otherChannelId) {
+          return buildResponse(
+            {
+              title: 'Wild Card Active Elsewhere!',
+              description: `There is no wild card in this channel, but an unclaimed wild card is waiting in <#${claim.otherChannelId}>! Hurry over and run \`/collect\` there.`,
+              color: 0xffd97d,
+            },
+            appUrl,
+          );
+        }
+        if (claim.reason === 'expired') {
+          return buildResponse(
+            {
+              title: 'The Wild Card Vanished',
+              description: 'That wild card faded away before anyone collected it. Keep chatting in the server for the next encounter!',
+              color: 0xb8a4ff,
+            },
+            appUrl,
+          );
+        }
+        return buildResponse(
+          {
+            title: 'No Wild Card Here Right Now',
+            description:
+              'There is no unclaimed wild card in this channel right now. Keep chatting with the server — wild cards appear after lots of conversation, and rarer tiers depend on luck!',
+            color: 0xb8a4ff,
+            footer: { text: 'Admins can check spawn progress with /cardspawn status' },
+          },
+          appUrl,
+        );
+      }
+
+      const sp = claim.spawn!;
+      const owned = claim.ownedCard!;
+      const updatedPlayer = claim.player ?? player;
+      const uniqueCount = new Set(updatedPlayer.cards.map((c) => c.cardId)).size;
+      const colorInt = Number.parseInt(sp.rarityColor.replace('#', ''), 16) || 0x80dfbd;
+      const extraLines: string[] = [];
+      if (claim.leveledUp && claim.newLevel) {
+        extraLines.push(`✦ **Level Up!** You reached **Level ${claim.newLevel}**!`);
+      }
+      if (claim.cosmeticsAwarded && claim.cosmeticsAwarded.length > 0) {
+        extraLines.push(
+          `🎨 **Global Reward Unlocked:** ${claim.cosmeticsAwarded.map((c) => `\`${c.cosmeticId}\` (${c.slot})`).join(', ')}`,
+        );
+      }
+
+      const cardImageUrl = formatAssetUrl(appUrl, sp.image);
+      return buildResponse(
+        {
+          title: `🎴 ${updatedPlayer.displayName} Collected ${sp.cardName}!`,
+          description: [
+            `**${sp.cardName}** — *${sp.cardTitle}*`,
+            `Added to your AscendX Codex Vault (**UID \`${owned.uid}\`**).`,
+            ...extraLines,
+          ].join('\n'),
+          color: colorInt,
+          ...(cardImageUrl ? { image: { url: cardImageUrl } } : {}),
+          fields: [
+            { name: 'Rarity', value: `**${sp.rarityName}**`, inline: true },
+            { name: 'Finish', value: `**${sp.finishName}**`, inline: true },
+            { name: 'Discovery XP', value: `**+${(claim.xpAwarded ?? 0).toLocaleString()} XP**`, inline: true },
+            { name: 'Series', value: sp.series, inline: true },
+            { name: 'Codex Vault', value: `${uniqueCount} / ${CARDS.length} unique`, inline: true },
+          ],
+          footer: { text: 'View your collection with /cards collection or equip it with /cards showcase' },
+        },
+        appUrl,
+      );
+    }
 
     default: {
       const adminRes = handleAdminCommand(

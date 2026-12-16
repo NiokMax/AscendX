@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
   User as UserIcon,
-} from 'lucide-react';
+} from '../lib/lucideIcons';
 import { PLAYER_GUIDES } from '../data/ascendxData';
 import type { PageRoute } from '../components/Navbar';
 import { useAscendX, type SupportTicketRecord } from '../context/AscendXContext';

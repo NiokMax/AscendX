@@ -41,102 +41,101 @@ interface ThemePalette {
 
 const THEME_PALETTES: Record<string, ThemePalette> = {
   pulse: {
-    name: 'Sakura Pulse',
-    bgStart: '#140c21',
-    bgEnd: '#261036',
-    bannerStart: '#ff5d9e',
-    bannerEnd: '#9333ea',
-    accent: '#ff87b2',
-    accentSoft: 'rgba(255, 135, 178, 0.22)',
-    barStart: '#ff5d9e',
-    barEnd: '#ff9ec4',
-    panelFill: 'rgba(17, 11, 28, 0.78)',
-    border: 'rgba(255, 135, 178, 0.45)',
+    name: 'Sakura Ink',
+    bgStart: '#0d0e13',
+    bgEnd: '#13151d',
+    bannerStart: '#e84c7f',
+    bannerEnd: '#b83b6a',
+    accent: '#e84c7f',
+    accentSoft: 'rgba(232, 76, 127, 0.14)',
+    barStart: '#e84c7f',
+    barEnd: '#f28aad',
+    panelFill: '#12141c',
+    border: 'rgba(255, 255, 255, 0.12)',
   },
   frost: {
     name: 'Frozen Dynasty',
-    bgStart: '#081426',
-    bgEnd: '#0f2744',
-    bannerStart: '#38bdf8',
-    bannerEnd: '#2563eb',
-    accent: '#96e5ff',
-    accentSoft: 'rgba(150, 229, 255, 0.22)',
-    barStart: '#38bdf8',
-    barEnd: '#a5f3fc',
-    panelFill: 'rgba(10, 22, 40, 0.80)',
-    border: 'rgba(150, 229, 255, 0.45)',
+    bgStart: '#0b0f16',
+    bgEnd: '#111824',
+    bannerStart: '#5cc4f0',
+    bannerEnd: '#3588c9',
+    accent: '#6ccdf5',
+    accentSoft: 'rgba(108, 205, 245, 0.14)',
+    barStart: '#5cc4f0',
+    barEnd: '#a5e4fc',
+    panelFill: '#101621',
+    border: 'rgba(255, 255, 255, 0.12)',
   },
   nova: {
     name: 'Astral Nova',
-    bgStart: '#120b29',
-    bgEnd: '#24144d',
-    bannerStart: '#a855f7',
-    bannerEnd: '#4f46e5',
-    accent: '#c79bff',
-    accentSoft: 'rgba(199, 155, 255, 0.22)',
-    barStart: '#8b5cf6',
-    barEnd: '#e879f9',
-    panelFill: 'rgba(18, 11, 38, 0.80)',
-    border: 'rgba(199, 155, 255, 0.45)',
+    bgStart: '#0d0d16',
+    bgEnd: '#141524',
+    bannerStart: '#9b8bf0',
+    bannerEnd: '#6b5fd1',
+    accent: '#a99bf5',
+    accentSoft: 'rgba(169, 155, 245, 0.14)',
+    barStart: '#9b8bf0',
+    barEnd: '#c8bdfa',
+    panelFill: '#121320',
+    border: 'rgba(255, 255, 255, 0.12)',
   },
   solar: {
     name: 'Solar Dawn',
-    bgStart: '#1c1108',
-    bgEnd: '#331c0b',
-    bannerStart: '#f59e0b',
-    bannerEnd: '#ea580c',
-    accent: '#ffd97d',
-    accentSoft: 'rgba(255, 217, 125, 0.22)',
-    barStart: '#f59e0b',
-    barEnd: '#fde68a',
-    panelFill: 'rgba(28, 17, 9, 0.82)',
-    border: 'rgba(255, 217, 125, 0.48)',
+    bgStart: '#110f0d',
+    bgEnd: '#191511',
+    bannerStart: '#e3b34c',
+    bannerEnd: '#c2832b',
+    accent: '#e6ba5a',
+    accentSoft: 'rgba(230, 186, 90, 0.14)',
+    barStart: '#e3b34c',
+    barEnd: '#f3d48c',
+    panelFill: '#161310',
+    border: 'rgba(255, 255, 255, 0.12)',
   },
   prism: {
     name: 'Prismatic Spectrum',
-    bgStart: '#0d1328',
-    bgEnd: '#241236',
-    bannerStart: '#38bdf8',
-    bannerEnd: '#f472b6',
-    accent: '#96e5ff',
-    accentSoft: 'rgba(150, 229, 255, 0.22)',
-    barStart: '#38bdf8',
-    barEnd: '#f472b6',
-    panelFill: 'rgba(14, 17, 34, 0.80)',
-    border: 'rgba(244, 114, 182, 0.48)',
+    bgStart: '#0d1016',
+    bgEnd: '#141822',
+    bannerStart: '#68c8eb',
+    bannerEnd: '#e06d9f',
+    accent: '#7cd2f0',
+    accentSoft: 'rgba(124, 210, 240, 0.14)',
+    barStart: '#68c8eb',
+    barEnd: '#e88bb4',
+    panelFill: '#12161f',
+    border: 'rgba(255, 255, 255, 0.12)',
   },
   eclipse: {
     name: 'Crimson Eclipse',
-    bgStart: '#1b0910',
-    bgEnd: '#330d19',
-    bannerStart: '#e11d48',
-    bannerEnd: '#7f1d1d',
-    accent: '#ff6b8b',
-    accentSoft: 'rgba(255, 107, 139, 0.24)',
-    barStart: '#e11d48',
-    barEnd: '#fb7185',
-    panelFill: 'rgba(27, 9, 16, 0.82)',
-    border: 'rgba(255, 107, 139, 0.5)',
+    bgStart: '#120b0e',
+    bgEnd: '#1b1115',
+    bannerStart: '#df4862',
+    bannerEnd: '#9e263d',
+    accent: '#e85d75',
+    accentSoft: 'rgba(232, 93, 117, 0.15)',
+    barStart: '#df4862',
+    barEnd: '#f28b9c',
+    panelFill: '#170f13',
+    border: 'rgba(255, 255, 255, 0.12)',
   },
   aether: {
     name: 'Jade Aether',
-    bgStart: '#071b18',
-    bgEnd: '#0f2f2b',
-    bannerStart: '#10b981',
-    bannerEnd: '#0d9488',
-    accent: '#80dfbd',
-    accentSoft: 'rgba(128, 223, 189, 0.22)',
-    barStart: '#10b981',
-    barEnd: '#6ee7b7',
-    panelFill: 'rgba(8, 26, 23, 0.80)',
-    border: 'rgba(128, 223, 189, 0.45)',
+    bgStart: '#0a1110',
+    bgEnd: '#101b19',
+    bannerStart: '#4ecba0',
+    bannerEnd: '#2e9c7c',
+    accent: '#5ad4aa',
+    accentSoft: 'rgba(90, 212, 170, 0.14)',
+    barStart: '#4ecba0',
+    barEnd: '#96e6c9',
+    panelFill: '#0f1816',
+    border: 'rgba(255, 255, 255, 0.12)',
   },
 };
 
 const PUBLIC_ASSETS_DIR = path.resolve(process.cwd(), 'public', 'assets', 'aistudio');
 const DIST_ASSETS_DIR = path.resolve(process.cwd(), 'dist', 'assets', 'aistudio');
 const ASSET_ROOT_DIRS = [PUBLIC_ASSETS_DIR, DIST_ASSETS_DIR];
-const DEFAULT_BG_FILENAME = 'moonrise_23d2779e.jpg';
 
 const UNICODE_FALLBACK_FONTS =
   'Noto Sans, DejaVu Sans, Noto Sans Math, Noto Sans Symbols, Noto Sans Symbols2, Noto Sans Devanagari, Noto Sans Bengali, Noto Sans Arabic, Unifont, Unifont Upper';
@@ -316,64 +315,74 @@ function renderEffectSvg(effectId: string | undefined, accent: string, width: nu
 
   if (eff === 'sakura-petals') {
     const petals = [
-      [110, 48, 18], [260, 74, -22], [430, 38, 35], [580, 92, -12],
-      [710, 52, 24], [890, 68, -30], [180, 370, 40], [520, 395, -18], [670, 320, 15],
+      [580, 36, 24], [630, 72, -18], [658, 128, 32],
+      [612, 164, -26], [662, 230, 15], [642, 348, -22],
     ];
     return petals
       .map(
         ([x, y, rot]) =>
-          `<ellipse cx="${x}" cy="${y}" rx="9" ry="4.5" fill="#ff9ec4" fill-opacity="0.42" transform="rotate(${rot} ${x} ${y})" />`,
+          `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="2.8" fill="#f089ad" fill-opacity="0.26" transform="rotate(${rot} ${x} ${y})" />`,
       )
       .join('');
   }
 
   if (eff === 'snowfall') {
     const flakes = [
-      [95, 42, 4], [210, 88, 3], [340, 36, 5], [470, 75, 3], [610, 44, 4.5],
-      [740, 82, 3], [870, 48, 4], [140, 360, 3.5], [420, 390, 4], [650, 350, 3],
+      [540, 42], [615, 78], [656, 136], [590, 210], [648, 336],
     ];
     return flakes
-      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e0f2fe" fill-opacity="0.52" />`)
+      .map(
+        ([x, y]) =>
+          `<g stroke="#bae6fd" stroke-opacity="0.28" stroke-width="1"><line x1="${x - 4}" y1="${y}" x2="${x + 4}" y2="${y}" /><line x1="${x}" y1="${y - 4}" x2="${x}" y2="${y + 4}" /></g>`,
+      )
       .join('');
   }
 
   if (eff === 'crimson-embers') {
-    const embers = [
-      [120, 390, 4], [240, 345, 3], [380, 405, 5], [510, 365, 3.5], [640, 398, 4.5],
-      [190, 110, 2.5], [440, 72, 3], [690, 98, 3.5], [840, 380, 4],
-    ];
-    return embers
-      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fb7185" fill-opacity="0.58" />`)
-      .join('');
+    return `
+      <g stroke="#e85d75" stroke-opacity="0.18" stroke-width="1.2">
+        <line x1="${width - 330}" y1="${height - 14}" x2="${width - 280}" y2="${height - 64}" />
+        <line x1="${width - 314}" y1="${height - 14}" x2="${width - 270}" y2="${height - 58}" />
+        <line x1="${width - 298}" y1="${height - 14}" x2="${width - 266}" y2="${height - 46}" />
+      </g>
+    `;
   }
 
   if (eff === 'celestial-orbit') {
+    const cx = Math.round(width * 0.56);
+    const cy = Math.round(height * 0.5);
     return `
-      <ellipse cx="${Math.round(width * 0.48)}" cy="${Math.round(height * 0.52)}" rx="390" ry="120" fill="none" stroke="${accent}" stroke-opacity="0.22" stroke-width="1.5" transform="rotate(-11 ${Math.round(width * 0.48)} ${Math.round(height * 0.52)})" />
-      <ellipse cx="${Math.round(width * 0.48)}" cy="${Math.round(height * 0.52)}" rx="310" ry="86" fill="none" stroke="#ffd97d" stroke-opacity="0.18" stroke-width="1.2" transform="rotate(8 ${Math.round(width * 0.48)} ${Math.round(height * 0.52)})" />
-      <circle cx="215" cy="64" r="3" fill="#ffd97d" fill-opacity="0.7" />
-      <circle cx="675" cy="54" r="3.5" fill="${accent}" fill-opacity="0.7" />
+      <circle cx="${cx}" cy="${cy}" r="185" fill="none" stroke="${accent}" stroke-opacity="0.11" stroke-width="1" stroke-dasharray="4 6" />
+      <circle cx="${cx}" cy="${cy}" r="132" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
     `;
   }
 
   if (eff === 'eclipse-halo') {
     return `
-      <circle cx="96" cy="112" r="78" fill="none" stroke="#ff5d7e" stroke-opacity="0.45" stroke-width="3" />
-      <circle cx="96" cy="112" r="94" fill="none" stroke="${accent}" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="8 6" />
+      <rect x="30" y="66" width="112" height="112" rx="8" fill="none" stroke="${accent}" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="6 4" />
     `;
   }
 
-  // Default: soft-sparkles
-  const stars = [
-    [130, 44, 3], [295, 62, 2.5], [460, 34, 3.5], [615, 58, 2.5],
-    [760, 40, 3], [895, 76, 2.5], [220, 388, 2.5], [565, 402, 3],
-  ];
-  return stars
-    .map(
-      ([x, y, r]) =>
-        `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" fill-opacity="0.48" /><circle cx="${x}" cy="${y}" r="${r * 2.2}" fill="${accent}" fill-opacity="0.16" />`,
-    )
-    .join('');
+  // Default: minimal studio registration ticks (zero AI sparkle clutter)
+  return `
+    <g stroke="${accent}" stroke-opacity="0.24" stroke-width="1">
+      <line x1="654" y1="26" x2="664" y2="26" />
+      <line x1="659" y1="21" x2="659" y2="31" />
+    </g>
+  `;
+}
+
+function renderCornerMarksSvg(width: number, height: number, accent: string): string {
+  const m = 12;
+  const len = 12;
+  return `
+    <g stroke="${accent}" stroke-opacity="0.55" stroke-width="1.5" fill="none">
+      <path d="M ${m} ${m + len} L ${m} ${m} L ${m + len} ${m}" />
+      <path d="M ${width - m - len} ${m} L ${width - m} ${m} L ${width - m} ${m + len}" />
+      <path d="M ${m} ${height - m - len} L ${m} ${height - m} L ${m + len} ${height - m}" />
+      <path d="M ${width - m - len} ${height - m} L ${width - m} ${height - m} L ${width - m} ${height - m - len}" />
+    </g>
+  `;
 }
 
 function resolvePublicAssetFile(assetPath: string | undefined): string | null {
@@ -439,11 +448,12 @@ async function createRoundedRawLayer(
 async function getCachedRoundedAvatar(
   avatarUrl: string | null | undefined,
   size: number,
+  radius = 8,
 ): Promise<RawLayer | null> {
   if (!avatarUrl || !/^https:\/\/cdn\.discordapp\.com\//.test(avatarUrl)) {
     return null;
   }
-  const cacheKey = `${avatarUrl}:${size}`;
+  const cacheKey = `${avatarUrl}:${size}:r${radius}`;
   const now = Date.now();
   const cached = avatarBufferCache.get(cacheKey);
   if (cached && cached.expiresAt > now) {
@@ -455,7 +465,7 @@ async function getCachedRoundedAvatar(
     return null;
   }
   try {
-    const rounded = await createRoundedRawLayer(raw, size, size, Math.round(size / 2), 'cover');
+    const rounded = await createRoundedRawLayer(raw, size, size, radius, 'cover');
     setBoundedCache(
       avatarBufferCache,
       cacheKey,
@@ -511,52 +521,44 @@ async function createBackgroundCanvas(
   height: number,
   palette: ThemePalette,
 ): Promise<RawLayer> {
-  const cacheKey = `${width}x${height}:${palette.bgStart}:${palette.bgEnd}:${palette.bannerStart}:${palette.accent}`;
+  const cacheKey = `editorial-v2:${width}x${height}:${palette.bgStart}:${palette.bgEnd}:${palette.accent}`;
   const cached = bgCanvasCache.get(cacheKey);
   if (cached) return cached;
 
-  const gradRaw = rasterizeSvgToRaw(`
+  // Build subtle architectural hairline grid lines (every 48px)
+  const vLines: string[] = [];
+  for (let x = 48; x < width; x += 48) {
+    vLines.push(`<line x1="${x}" y1="0" x2="${x}" y2="${height}" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" />`);
+  }
+  const hLines: string[] = [];
+  for (let y = 48; y < height; y += 48) {
+    hLines.push(`<line x1="0" y1="${y}" x2="${width}" y2="${y}" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" />`);
+  }
+
+  const bgRaw = rasterizeSvgToRaw(`
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="${palette.bgStart}" stop-opacity="0.90" />
-          <stop offset="100%" stop-color="${palette.bgEnd}" stop-opacity="0.88" />
+        <linearGradient id="bgStock" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${palette.bgStart}" />
+          <stop offset="100%" stop-color="${palette.bgEnd}" />
         </linearGradient>
-        <radialGradient id="glowL" cx="15%" cy="18%" r="48%">
-          <stop offset="0%" stop-color="${palette.bannerStart}" stop-opacity="0.34" />
-          <stop offset="100%" stop-color="${palette.bannerStart}" stop-opacity="0" />
-        </radialGradient>
-        <radialGradient id="glowR" cx="88%" cy="85%" r="52%">
-          <stop offset="0%" stop-color="${palette.accent}" stop-opacity="0.26" />
-          <stop offset="100%" stop-color="${palette.accent}" stop-opacity="0" />
-        </radialGradient>
+        <linearGradient id="topRule" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${palette.bannerStart}" />
+          <stop offset="55%" stop-color="${palette.accent}" />
+          <stop offset="100%" stop-color="${palette.bannerEnd}" stop-opacity="0.45" />
+        </linearGradient>
       </defs>
-      <rect width="${width}" height="${height}" fill="url(#bgGrad)" />
-      <rect width="${width}" height="${height}" fill="url(#glowL)" />
-      <rect width="${width}" height="${height}" fill="url(#glowR)" />
+      <rect width="${width}" height="${height}" fill="url(#bgStock)" />
+      ${vLines.join('')}
+      ${hLines.join('')}
+      <line x1="${width - 260}" y1="0" x2="${width}" y2="260" stroke="${palette.accent}" stroke-opacity="0.06" stroke-width="1" />
+      <rect x="0" y="0" width="${width}" height="4" fill="url(#topRule)" />
+      <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
     </svg>
   `);
 
-  const defaultBgPath = resolvePublicAssetFile(`/assets/aistudio/${DEFAULT_BG_FILENAME}`);
-  const data = defaultBgPath
-    ? await sharp(defaultBgPath)
-        .resize(width, height, { fit: 'cover', position: 'center' })
-        .blur(2.5)
-        .modulate({ brightness: 0.45, saturation: 1.15 })
-        .ensureAlpha()
-        .composite([rawOverlay(gradRaw)])
-        .raw()
-        .toBuffer()
-    : await sharp({
-        create: { width, height, channels: 4, background: { r: 16, g: 11, b: 29, alpha: 1 } },
-      })
-        .composite([rawOverlay(gradRaw)])
-        .raw()
-        .toBuffer();
-
-  const layer: RawLayer = { data, width, height, channels: 4 };
-  setBoundedCache(bgCanvasCache, cacheKey, layer, MAX_BG_CACHE);
-  return layer;
+  setBoundedCache(bgCanvasCache, cacheKey, bgRaw, MAX_BG_CACHE);
+  return bgRaw;
 }
 
 export async function warmCardRendererAssets(): Promise<void> {
@@ -566,9 +568,9 @@ export async function warmCardRendererAssets(): Promise<void> {
     await Promise.all([
       createBackgroundCanvas(960, 440, THEME_PALETTES.pulse),
       createBackgroundCanvas(960, 340, THEME_PALETTES.pulse),
-      getCachedBadgeBuffer(rookieBadge, 84),
-      getCachedBadgeBuffer(rookieBadge, 54),
-      getCachedRoundedCardArt(starterCard, 192, 286, 14),
+      getCachedBadgeBuffer(rookieBadge, 64),
+      getCachedBadgeBuffer(rookieBadge, 48),
+      getCachedRoundedCardArt(starterCard, 196, 292, 6),
     ]);
   } catch {
     // Non-fatal startup warmup
@@ -584,6 +586,29 @@ function formatCosmeticLabel(id: string | undefined, fallback: string, stripSlot
     .split('-')
     .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
     .join(' ');
+}
+
+function renderNotchedBarSvg(
+  x: number,
+  y: number,
+  trackWidth: number,
+  fillWidth: number,
+  barHeight: number,
+  gradId: string,
+  segments = 10,
+): string {
+  const ticks: string[] = [];
+  for (let i = 1; i < segments; i++) {
+    const tx = Math.round(x + (trackWidth * i) / segments);
+    ticks.push(
+      `<line x1="${tx}" y1="${y}" x2="${tx}" y2="${y + barHeight}" stroke="#0b0c10" stroke-opacity="0.72" stroke-width="1.5" />`,
+    );
+  }
+  return `
+    <rect x="${x}" y="${y}" width="${trackWidth}" height="${barHeight}" rx="1.5" fill="rgba(255,255,255,0.14)" />
+    ${fillWidth > 0 ? `<rect x="${x}" y="${y}" width="${fillWidth}" height="${barHeight}" rx="1.5" fill="url(#${gradId})" />` : ''}
+    ${ticks.join('')}
+  `;
 }
 
 export async function renderProfileCardPng(
@@ -611,118 +636,121 @@ export async function renderProfileCardPng(
   const badgePath = resolvePublicAssetFile(getDivisionBadgePath(prog.division));
   const cardArtPath = resolvePublicAssetFile(featuredDef?.image);
 
-  const [bgLayer, roundedAvatar, badgeBuf, cardBuf] = await Promise.all([
+  const [bgLayer, squareAvatar, badgeBuf, cardBuf] = await Promise.all([
     createBackgroundCanvas(width, height, palette),
-    getCachedRoundedAvatar(options?.avatarUrl, 112),
-    getCachedBadgeBuffer(badgePath, 84),
-    getCachedRoundedCardArt(cardArtPath, 192, 286, 14),
+    getCachedRoundedAvatar(options?.avatarUrl, 96, 6),
+    getCachedBadgeBuffer(badgePath, 64),
+    getCachedRoundedCardArt(cardArtPath, 196, 292, 6),
   ]);
 
-  const xpTrackWidth = 522;
+  const xpTrackWidth = 576;
   const xpRatio =
     prog.xpForNextLevel > 0 ? Math.max(0, Math.min(1, prog.xpIntoLevel / prog.xpForNextLevel)) : 0;
   const xpFillWidth =
     prog.xpIntoLevel <= 0
       ? 0
-      : Math.min(xpTrackWidth, Math.max(8, Math.round(xpRatio * xpTrackWidth)));
+      : Math.min(xpTrackWidth, Math.max(6, Math.round(xpRatio * xpTrackWidth)));
   const totalXpDisplay = Math.max(0, Math.floor(player.xp)).toLocaleString();
-  const titleText = truncateText(formatCosmeticLabel(player.equipped.title, 'Wayfinder'), 24);
+  const titleText = truncateText(formatCosmeticLabel(player.equipped.title, 'Wayfinder'), 24).toUpperCase();
   const displayName = truncateText(player.displayName || player.username, 20);
-  const clanTag = clan ? `[${clan.tag}] ` : '';
-  const prestigeTag = player.prestige > 0 ? `  ★ P${player.prestige}` : '';
+  const clanPrefix = clan ? `[${clan.tag}] ` : '';
+  const prestigeMeta = player.prestige > 0 ? `  /  PRESTIGE P${player.prestige}` : '';
   const cosmeticsSummary = [
-    `BG: ${formatCosmeticLabel(player.equipped.background, 'Moonrise', true)}`,
-    `Banner: ${formatCosmeticLabel(player.equipped.banner, 'Default', true)}`,
-    `Frame: ${formatCosmeticLabel(player.equipped.frame, 'Default', true)}`,
-    `Effect: ${formatCosmeticLabel(player.equipped.effect, 'Sparkles')}`,
-  ].join('  ·  ');
+    `BG ${formatCosmeticLabel(player.equipped.background, 'Obsidian', true).toUpperCase()}`,
+    `BANNER ${formatCosmeticLabel(player.equipped.banner, 'Default', true).toUpperCase()}`,
+    `FRAME ${formatCosmeticLabel(player.equipped.frame, 'Default', true).toUpperCase()}`,
+    `FX ${formatCosmeticLabel(player.equipped.effect, 'Clean').toUpperCase()}`,
+  ].join('   ·   ');
 
   const initialLetter = escapeXml((player.displayName || player.username || 'A')[0].toUpperCase());
+  const rankFormatted = String(rankPos).padStart(2, '0');
+  const totalFormatted = String(totalPlayers).padStart(2, '0');
 
   const overlayRaw = rasterizeSvgToRaw(`
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="bannerBar" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="${palette.bannerStart}" stop-opacity="0.88" />
-          <stop offset="100%" stop-color="${palette.bannerEnd}" stop-opacity="0.58" />
-        </linearGradient>
         <linearGradient id="xpFill" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="${palette.barStart}" />
           <stop offset="100%" stop-color="${palette.barEnd}" />
         </linearGradient>
       </defs>
 
-      <!-- Outer Card Border -->
-      <rect x="10" y="10" width="${width - 20}" height="${height - 20}" rx="24" fill="none" stroke="${palette.border}" stroke-width="2" />
-
-      <!-- Top Banner Strip -->
-      <path d="M 11 34 Q 11 11 34 11 L ${width - 34} 11 Q ${width - 11} 11 ${width - 11} 34 L ${width - 11} 102 L 11 102 Z" fill="url(#bannerBar)" fill-opacity="0.45" />
-      <line x1="12" y1="102" x2="${width - 12}" y2="102" stroke="${palette.accent}" stroke-opacity="0.35" stroke-width="1.5" />
-
-      <!-- Effect Layer -->
+      <!-- Subtle Editorial Effect & Registration Marks -->
       ${renderEffectSvg(player.equipped.effect, palette.accent, width, height)}
+      ${renderCornerMarksSvg(width, height, palette.accent)}
 
-      <!-- Brand & Rank Top Pill -->
-      <text x="172" y="42" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="13" font-weight="700" letter-spacing="2">ASCENDX SEASON ${getBotState().season.number} PROFILE</text>
-      <rect x="526" y="24" width="166" height="30" rx="15" fill="${palette.panelFill}" stroke="${palette.accent}" stroke-opacity="0.65" stroke-width="1.2" />
-      <text x="609" y="44" text-anchor="middle" fill="#ffffff" font-family="${MONO_FONT}" font-size="14" font-weight="700">RANK #${rankPos} / ${totalPlayers}</text>
+      <!-- Vertical Column Hairline Divider (Left Dossier | Right Specimen) -->
+      <line x1="704" y1="22" x2="704" y2="${height - 22}" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
 
-      <!-- Display Name & Title -->
-      <text x="172" y="84" fill="#ffffff" font-family="${SANS_FONT}" font-size="34" font-weight="700">${escapeXml(clanTag + displayName)}</text>
-      <rect x="172" y="114" width="210" height="28" rx="14" fill="${palette.accentSoft}" stroke="${palette.accent}" stroke-opacity="0.6" stroke-width="1" />
-      <text x="277" y="133" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="14" font-weight="700">${escapeXml(titleText)}${escapeXml(prestigeTag)}</text>
+      <!-- Top Editorial Header Row -->
+      <rect x="30" y="30" width="7" height="7" fill="${palette.accent}" />
+      <text x="46" y="38" fill="#d4d7e1" font-family="${MONO_FONT}" font-size="11.5" font-weight="700" letter-spacing="2">ASCENDX  /  SEASON ${state.season.number} DOSSIER</text>
+      <text x="684" y="38" text-anchor="end" fill="#ffffff" font-family="${MONO_FONT}" font-size="12" font-weight="700" letter-spacing="1">GLOBAL RANK  <tspan fill="${palette.accent}">#${rankFormatted}</tspan> / ${totalFormatted}</text>
+      <line x1="30" y1="54" x2="684" y2="54" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
 
-      <!-- Avatar Frame Circle -->
-      <circle cx="96" cy="96" r="60" fill="${palette.bgStart}" stroke="${palette.accent}" stroke-width="4" />
-      ${!roundedAvatar ? `<text x="96" y="112" text-anchor="middle" fill="${palette.accent}" font-family="${SANS_FONT}" font-size="46" font-weight="700">${initialLetter}</text>` : ''}
+      <!-- Identity Block -->
+      <rect x="30" y="72" width="100" height="100" rx="7" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" />
+      <path d="M 30 88 L 30 72 L 46 72" fill="none" stroke="${palette.accent}" stroke-width="2" />
+      <path d="M 114 172 L 130 172 L 130 156" fill="none" stroke="${palette.accent}" stroke-width="2" />
+      ${!squareAvatar ? `<text x="80" y="136" text-anchor="middle" fill="${palette.accent}" font-family="${SANS_FONT}" font-size="42" font-weight="700">${initialLetter}</text>` : ''}
 
-      <!-- Rank Division & XP Panel -->
-      <rect x="34" y="172" width="658" height="106" rx="18" fill="${palette.panelFill}" stroke="${palette.border}" stroke-width="1.2" />
-      <text x="148" y="205" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="13" font-weight="700" letter-spacing="1.5">DIVISION RANK</text>
-      <text x="670" y="205" text-anchor="end" fill="#b7adc9" font-family="${MONO_FONT}" font-size="12" font-weight="700">${totalXpDisplay} TOTAL XP</text>
-      <text x="148" y="233" fill="#ffffff" font-family="${SANS_FONT}" font-size="25" font-weight="700">${escapeXml(prog.division.toUpperCase())}  ·  LV. ${prog.level}</text>
-      <text x="670" y="232" text-anchor="end" fill="#e2dcf2" font-family="${MONO_FONT}" font-size="14" font-weight="700">${prog.xpIntoLevel} / ${prog.xpForNextLevel} XP (${prog.percent}%)</text>
+      <text x="150" y="96" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="11.5" font-weight="700" letter-spacing="1.6">${escapeXml(titleText)}${escapeXml(prestigeMeta)}</text>
+      <text x="150" y="138" fill="#ffffff" font-family="${SANS_FONT}" font-size="34" font-weight="700">${escapeXml(clanPrefix + displayName)}</text>
+      <text x="150" y="164" fill="#9ea3b2" font-family="${MONO_FONT}" font-size="12" font-weight="700">${escapeXml(prog.division.toUpperCase())} DIVISION  ·  LEVEL ${prog.level}  ·  ${totalXpDisplay} TOTAL XP</text>
 
-      <!-- XP Progress Bar -->
-      <rect x="148" y="247" width="${xpTrackWidth}" height="14" rx="7" fill="rgba(255,255,255,0.12)" />
-      ${xpFillWidth > 0 ? `<rect x="148" y="247" width="${xpFillWidth}" height="14" rx="7" fill="url(#xpFill)" />` : ''}
+      <!-- Division & XP Band (Hairline-Bounded, Zero Bubble Box) -->
+      <line x1="30" y1="192" x2="684" y2="192" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+      <rect x="30" y="206" width="68" height="68" rx="6" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
 
-      <!-- 4 Stat Cards -->
-      <rect x="34" y="294" width="155" height="84" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="50" y="320" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700">ASCEND COINS</text>
-      <text x="50" y="352" fill="#ffd97d" font-family="${SANS_FONT}" font-size="22" font-weight="700">${escapeXml(player.acBalance.toLocaleString())}</text>
-      <text x="50" y="369" fill="#9a8fb0" font-family="${MONO_FONT}" font-size="11">AC WALLET</text>
+      <text x="112" y="222" fill="#8e93a4" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1.4">DIVISION STANDING</text>
+      <text x="684" y="222" text-anchor="end" fill="#d4d7e1" font-family="${MONO_FONT}" font-size="11.5" font-weight="700">${prog.xpIntoLevel.toLocaleString()} / ${prog.xpForNextLevel.toLocaleString()} XP  <tspan fill="${palette.accent}">${prog.percent}%</tspan></text>
 
-      <rect x="202" y="294" width="155" height="84" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="218" y="320" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700">CODEX VAULT</text>
-      <text x="218" y="352" fill="#ff87b2" font-family="${SANS_FONT}" font-size="22" font-weight="700">${uniqueCards} / ${CARDS.length}</text>
-      <text x="218" y="369" fill="#9a8fb0" font-family="${MONO_FONT}" font-size="11">${player.cards.length} TOTAL CARDS</text>
+      <text x="112" y="247" fill="#ffffff" font-family="${SANS_FONT}" font-size="21" font-weight="700">${escapeXml(prog.division.toUpperCase())}  ·  LV. ${prog.level}</text>
+      ${renderNotchedBarSvg(112, 260, xpTrackWidth - 4, xpFillWidth, 10, 'xpFill', 10)}
 
-      <rect x="370" y="294" width="155" height="84" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="386" y="320" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700">ARENA ELO</text>
-      <text x="386" y="352" fill="#96e5ff" font-family="${SANS_FONT}" font-size="22" font-weight="700">${player.battleRating}</text>
-      <text x="386" y="369" fill="#9a8fb0" font-family="${MONO_FONT}" font-size="11">${player.battleWins}W · ${player.battleLosses}L</text>
+      <!-- 4-Column Metric Strip (Single Hairline-Divided Ledger) -->
+      <line x1="30" y1="290" x2="684" y2="290" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+      <line x1="193" y1="302" x2="193" y2="378" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+      <line x1="357" y1="302" x2="357" y2="378" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+      <line x1="520" y1="302" x2="520" y2="378" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
 
-      <rect x="538" y="294" width="154" height="84" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="554" y="320" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700">REP &amp; STREAK</text>
-      <text x="554" y="352" fill="#80dfbd" font-family="${SANS_FONT}" font-size="22" font-weight="700">${player.repReceived} REP</text>
-      <text x="554" y="369" fill="#9a8fb0" font-family="${MONO_FONT}" font-size="11">${player.dailyStreak}D STREAK</text>
+      <text x="32" y="314" fill="#8e93a4" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1.2">ASCEND COINS</text>
+      <text x="32" y="348" fill="#e6c27a" font-family="${SANS_FONT}" font-size="24" font-weight="700">${escapeXml(player.acBalance.toLocaleString())}</text>
+      <text x="32" y="370" fill="#777c8d" font-family="${MONO_FONT}" font-size="10.5">AC WALLET</text>
 
-      <!-- Cosmetics Footer Strip -->
-      <text x="36" y="408" fill="#cfc7df" font-family="${MONO_FONT}" font-size="12">${escapeXml(truncateText(cosmeticsSummary, 74))}</text>
+      <text x="210" y="314" fill="#8e93a4" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1.2">CODEX VAULT</text>
+      <text x="210" y="348" fill="#f5f6fa" font-family="${SANS_FONT}" font-size="24" font-weight="700">${uniqueCards} <tspan fill="#777c8d" font-size="16">/ ${CARDS.length}</tspan></text>
+      <text x="210" y="370" fill="#777c8d" font-family="${MONO_FONT}" font-size="10.5">${player.cards.length} OWNED</text>
 
-      <!-- Right Featured Card Frame -->
-      <rect x="714" y="28" width="216" height="384" rx="20" fill="${palette.panelFill}" stroke="${rarityInfo.color}" stroke-width="2.5" />
-      <text x="822" y="54" text-anchor="middle" fill="${rarityInfo.color}" font-family="${MONO_FONT}" font-size="11" font-weight="700" letter-spacing="1.5">FEATURED CARD</text>
-      <text x="822" y="378" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="18" font-weight="700">${escapeXml(truncateText(featuredDef?.name ?? 'Ren', 16))}</text>
-      <text x="822" y="398" text-anchor="middle" fill="${rarityInfo.color}" font-family="${MONO_FONT}" font-size="12" font-weight="700">${escapeXml((featuredOwned?.finishName ?? 'Standard').toUpperCase())}</text>
+      <text x="374" y="314" fill="#8e93a4" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1.2">ARENA ELO</text>
+      <text x="374" y="348" fill="#f5f6fa" font-family="${SANS_FONT}" font-size="24" font-weight="700">${player.battleRating}</text>
+      <text x="374" y="370" fill="#777c8d" font-family="${MONO_FONT}" font-size="10.5">${player.battleWins}W – ${player.battleLosses}L</text>
+
+      <text x="538" y="314" fill="#8e93a4" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1.2">REPUTATION</text>
+      <text x="538" y="348" fill="#f5f6fa" font-family="${SANS_FONT}" font-size="24" font-weight="700">${player.repReceived} <tspan fill="#777c8d" font-size="14">REP</tspan></text>
+      <text x="538" y="370" fill="#777c8d" font-family="${MONO_FONT}" font-size="10.5">${player.dailyStreak}D STREAK</text>
+
+      <!-- Loadout Spec Footer -->
+      <line x1="30" y1="392" x2="684" y2="392" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+      <text x="30" y="414" fill="#7e8394" font-family="${MONO_FONT}" font-size="10.5" letter-spacing="0.6">${escapeXml(truncateText(cosmeticsSummary, 76))}</text>
+
+      <!-- Right Specimen Column (Featured Collectible Card) -->
+      <text x="728" y="38" fill="#8e93a4" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1.5">FEATURED</text>
+      <text x="928" y="38" text-anchor="end" fill="${rarityInfo.color}" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1.2">${escapeXml(rarityInfo.name.toUpperCase())}</text>
+      <line x1="728" y1="54" x2="928" y2="54" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+
+      <rect x="729" y="69" width="198" height="294" rx="7" fill="#090a0e" stroke="${rarityInfo.color}" stroke-opacity="0.72" stroke-width="1.5" />
+
+      <text x="728" y="388" fill="#ffffff" font-family="${SANS_FONT}" font-size="18" font-weight="700">${escapeXml(truncateText(featuredDef?.name ?? 'Ren', 18))}</text>
+      <text x="728" y="408" fill="#8e93a4" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1">${escapeXml((featuredOwned?.finishName ?? 'Standard').toUpperCase())} FINISH</text>
+      <rect x="916" y="378" width="12" height="3" fill="${rarityInfo.color}" />
     </svg>
   `);
 
   const composites: OverlayOptions[] = [rawOverlay(overlayRaw, 0, 0)];
-  if (roundedAvatar) composites.push(rawOverlay(roundedAvatar, 40, 40));
-  if (badgeBuf) composites.push(rawOverlay(badgeBuf, 183, 50));
-  if (cardBuf) composites.push(rawOverlay(cardBuf, 66, 726));
+  if (squareAvatar) composites.push(rawOverlay(squareAvatar, 74, 32));
+  if (badgeBuf) composites.push(rawOverlay(badgeBuf, 208, 32));
+  if (cardBuf) composites.push(rawOverlay(cardBuf, 70, 730));
 
   return sharp(bgLayer.data, {
     raw: { width: bgLayer.width, height: bgLayer.height, channels: 4 },
@@ -752,23 +780,24 @@ export async function renderRankCardPng(
 
   const badgePath = resolvePublicAssetFile(getDivisionBadgePath(prog.division));
 
-  const [bgLayer, roundedAvatar, badgeBuf] = await Promise.all([
+  const [bgLayer, squareAvatar, badgeBuf] = await Promise.all([
     createBackgroundCanvas(width, height, palette),
-    getCachedRoundedAvatar(options?.avatarUrl, 108),
-    getCachedBadgeBuffer(badgePath, 116),
+    getCachedRoundedAvatar(options?.avatarUrl, 96, 6),
+    getCachedBadgeBuffer(badgePath, 94),
   ]);
 
   const displayName = truncateText(player.displayName || player.username, 22);
   const initialLetter = escapeXml((player.displayName || player.username || 'A')[0].toUpperCase());
-  const barWidth = 574;
-  const innerBarWidth = barWidth - 36;
+  const barWidth = 584;
   const rankXpRatio =
     prog.xpForNextLevel > 0 ? Math.max(0, Math.min(1, prog.xpIntoLevel / prog.xpForNextLevel)) : 0;
   const rankBarFill =
     prog.xpIntoLevel <= 0
       ? 0
-      : Math.min(innerBarWidth, Math.max(8, Math.round(rankXpRatio * innerBarWidth)));
+      : Math.min(barWidth, Math.max(6, Math.round(rankXpRatio * barWidth)));
   const totalXpDisplay = Math.max(0, Math.floor(player.xp)).toLocaleString();
+  const rankFormatted = String(rankPos).padStart(2, '0');
+  const totalFormatted = String(totalPlayers).padStart(2, '0');
 
   const DIVISION_SHORT_LABELS: Record<string, string> = {
     rookie: 'ROOKIE',
@@ -785,70 +814,77 @@ export async function renderRankCardPng(
     immortal: 'IMMORTAL',
   };
 
-  // Build 12-Division Ladder nodes along the bottom
+  // Precision diamond division ladder along the bottom band
   const ladderNodes = DIVISIONS.map((div, idx) => {
-    const cx = 62 + idx * 76;
+    const cx = 58 + idx * 76.5;
+    const cy = 276;
     const isReached = idx <= currentDivIdx;
     const isCurrent = idx === currentDivIdx;
-    const fill = isCurrent ? palette.accent : isReached ? '#80dfbd' : 'rgba(255,255,255,0.16)';
-    const labelColor = isCurrent ? '#ffffff' : isReached ? '#d8d2e8' : '#7b7291';
+    const fill = isCurrent ? palette.accent : isReached ? '#d4d7e1' : '#404558';
+    const labelColor = isCurrent ? '#ffffff' : isReached ? '#c5c9d6' : '#80869a';
     const shortName = DIVISION_SHORT_LABELS[div.id] ?? div.name.toUpperCase();
+    const r = isCurrent ? 7 : 4.5;
+    const diamond = `${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}`;
+    const outerReticle = isCurrent
+      ? `<polygon points="${cx},${cy - 11.5} ${cx + 11.5},${cy} ${cx},${cy + 11.5} ${cx - 11.5},${cy}" fill="none" stroke="${palette.accent}" stroke-opacity="0.65" stroke-width="1.3" />`
+      : '';
     return `
-      ${idx > 0 ? `<line x1="${cx - 76}" y1="274" x2="${cx}" y2="274" stroke="${isReached ? palette.accent : 'rgba(255,255,255,0.14)'}" stroke-width="3" />` : ''}
-      <circle cx="${cx}" cy="274" r="${isCurrent ? 10 : 6.5}" fill="${fill}" stroke="${isCurrent ? '#ffffff' : 'none'}" stroke-width="2" />
-      <text x="${cx}" y="302" text-anchor="middle" fill="${labelColor}" font-family="${MONO_FONT}" font-size="9.5" font-weight="${isCurrent ? '700' : '400'}">${escapeXml(shortName)}</text>
-      <text x="${cx}" y="316" text-anchor="middle" fill="#8b82a2" font-family="${MONO_FONT}" font-size="9">Lv.${div.level}</text>
+      ${idx > 0 ? `<line x1="${cx - 76.5}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${isReached ? palette.accent : 'rgba(255,255,255,0.22)'}" stroke-width="${isReached ? 2 : 1.3}" />` : ''}
+      ${outerReticle}
+      <polygon points="${diamond}" fill="${fill}" />
+      <text x="${cx}" y="304" text-anchor="middle" fill="${labelColor}" font-family="${MONO_FONT}" font-size="9.5" font-weight="${isCurrent ? '700' : '400'}">${escapeXml(shortName)}</text>
+      <text x="${cx}" y="318" text-anchor="middle" fill="#82889b" font-family="${MONO_FONT}" font-size="9">LV.${div.level}</text>
     `;
   }).join('');
 
   const overlayRaw = rasterizeSvgToRaw(`
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="rankBanner" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="${palette.bannerStart}" stop-opacity="0.82" />
-          <stop offset="100%" stop-color="${palette.bannerEnd}" stop-opacity="0.45" />
-        </linearGradient>
         <linearGradient id="rankXp" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="${palette.barStart}" />
           <stop offset="100%" stop-color="${palette.barEnd}" />
         </linearGradient>
       </defs>
 
-      <rect x="10" y="10" width="${width - 20}" height="${height - 20}" rx="24" fill="none" stroke="${palette.border}" stroke-width="2" />
-      <path d="M 11 34 Q 11 11 34 11 L ${width - 34} 11 Q ${width - 11} 11 ${width - 11} 34 L ${width - 11} 76 L 11 76 Z" fill="url(#rankBanner)" fill-opacity="0.38" />
       ${renderEffectSvg(player.equipped.effect, palette.accent, width, height)}
+      ${renderCornerMarksSvg(width, height, palette.accent)}
 
-      <!-- Header -->
-      <text x="172" y="42" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="13" font-weight="700" letter-spacing="2">ASCENDX SEASON ${getBotState().season.number} RANK CARD</text>
-      <text x="172" y="88" fill="#ffffff" font-family="${SANS_FONT}" font-size="34" font-weight="700">${escapeXml(displayName)}</text>
-      <text x="172" y="118" fill="#dcd4ee" font-family="${MONO_FONT}" font-size="15" font-weight="700">GLOBAL #${rankPos} OF ${totalPlayers}  ·  ${escapeXml(prog.division.toUpperCase())} DIVISION  ·  LV. ${prog.level}</text>
+      <!-- Top Editorial Header -->
+      <rect x="30" y="26" width="7" height="7" fill="${palette.accent}" />
+      <text x="46" y="34" fill="#d4d7e1" font-family="${MONO_FONT}" font-size="11.5" font-weight="700" letter-spacing="2">ASCENDX  /  SEASON ${state.season.number} RANKING</text>
+      <text x="930" y="34" text-anchor="end" fill="#ffffff" font-family="${MONO_FONT}" font-size="12" font-weight="700" letter-spacing="1">GLOBAL <tspan fill="${palette.accent}">#${rankFormatted}</tspan> / ${totalFormatted}</text>
+      <line x1="30" y1="48" x2="930" y2="48" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
 
       <!-- Avatar Frame -->
-      <circle cx="96" cy="112" r="58" fill="${palette.bgStart}" stroke="${palette.accent}" stroke-width="4" />
-      ${!roundedAvatar ? `<text x="96" y="128" text-anchor="middle" fill="${palette.accent}" font-family="${SANS_FONT}" font-size="44" font-weight="700">${initialLetter}</text>` : ''}
+      <rect x="30" y="72" width="100" height="100" rx="7" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" />
+      <path d="M 30 88 L 30 72 L 46 72" fill="none" stroke="${palette.accent}" stroke-width="2" />
+      <path d="M 114 172 L 130 172 L 130 156" fill="none" stroke="${palette.accent}" stroke-width="2" />
+      ${!squareAvatar ? `<text x="80" y="136" text-anchor="middle" fill="${palette.accent}" font-family="${SANS_FONT}" font-size="42" font-weight="700">${initialLetter}</text>` : ''}
 
-      <!-- Division Emblem Frame (Right) -->
-      <rect x="768" y="30" width="158" height="178" rx="20" fill="${palette.panelFill}" stroke="${palette.accent}" stroke-width="2" />
-      <text x="847" y="182" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="17" font-weight="700">${escapeXml(prog.division.toUpperCase())}</text>
-      <text x="847" y="199" text-anchor="middle" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="11" font-weight="700">${nextDiv ? `NEXT: ${nextDiv.name.toUpperCase()} LV.${nextDiv.level}` : 'PEAK IMMORTAL'}</text>
+      <!-- Identity & Progress -->
+      <text x="150" y="96" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="11.5" font-weight="700" letter-spacing="1.5">${escapeXml(prog.division.toUpperCase())} DIVISION  ·  LEVEL ${prog.level}</text>
+      <text x="150" y="134" fill="#ffffff" font-family="${SANS_FONT}" font-size="33" font-weight="700">${escapeXml(displayName)}</text>
 
-      <!-- XP Progress Section -->
-      <rect x="172" y="138" width="${barWidth}" height="70" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-      <text x="190" y="164" fill="#cfc7df" font-family="${MONO_FONT}" font-size="13" font-weight="700">LEVEL ${prog.level} PROGRESS  (${totalXpDisplay} TOTAL XP)</text>
-      <text x="728" y="164" text-anchor="end" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="13" font-weight="700">${prog.xpIntoLevel} / ${prog.xpForNextLevel} XP (${prog.percent}%)</text>
-      <rect x="190" y="178" width="${innerBarWidth}" height="14" rx="7" fill="rgba(255,255,255,0.12)" />
-      ${rankBarFill > 0 ? `<rect x="190" y="178" width="${rankBarFill}" height="14" rx="7" fill="url(#rankXp)" />` : ''}
+      <text x="150" y="164" fill="#8e93a4" font-family="${MONO_FONT}" font-size="11" font-weight="700">LEVEL ${prog.level} PROGRESS  ·  ${totalXpDisplay} TOTAL XP</text>
+      <text x="734" y="164" text-anchor="end" fill="#e5e7f0" font-family="${MONO_FONT}" font-size="11.5" font-weight="700">${prog.xpIntoLevel.toLocaleString()} / ${prog.xpForNextLevel.toLocaleString()} XP  <tspan fill="${palette.accent}">${prog.percent}%</tspan></text>
+      ${renderNotchedBarSvg(150, 176, barWidth, rankBarFill, 10, 'rankXp', 10)}
 
-      <!-- 12-Division Ladder Strip -->
-      <rect x="26" y="232" width="${width - 52}" height="92" rx="16" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
-      <text x="44" y="252" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11" font-weight="700" letter-spacing="1.2">12 OFFICIAL ASCENDX RANK DIVISIONS</text>
+      <!-- Right Division Emblem Column -->
+      <line x1="758" y1="62" x2="758" y2="210" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+      <text x="844" y="182" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="17" font-weight="700">${escapeXml(prog.division.toUpperCase())}</text>
+      <text x="844" y="200" text-anchor="middle" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="0.8">${nextDiv ? `NEXT  ${nextDiv.name.toUpperCase()} LV.${nextDiv.level}` : 'PEAK IMMORTAL'}</text>
+
+      <!-- Bottom 12-Division Ladder Band (Hairline Separated) -->
+      <line x1="30" y1="224" x2="930" y2="224" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+      <text x="30" y="244" fill="#8e93a4" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1.6">OFFICIAL 12-TIER DIVISION LADDER</text>
+      <text x="930" y="244" text-anchor="end" fill="#686d7d" font-family="${MONO_FONT}" font-size="10.5">TIER ${currentDivIdx + 1} OF ${DIVISIONS.length}</text>
       ${ladderNodes}
     </svg>
   `);
 
   const composites: OverlayOptions[] = [rawOverlay(overlayRaw, 0, 0)];
-  if (roundedAvatar) composites.push(rawOverlay(roundedAvatar, 58, 42));
-  if (badgeBuf) composites.push(rawOverlay(badgeBuf, 44, 789));
+  if (squareAvatar) composites.push(rawOverlay(squareAvatar, 74, 32));
+  if (badgeBuf) composites.push(rawOverlay(badgeBuf, 64, 797));
 
   return sharp(bgLayer.data, {
     raw: { width: bgLayer.width, height: bgLayer.height, channels: 4 },
@@ -872,148 +908,163 @@ export async function renderLeaderboardCardPng(
   const podiumEntries = showPodium ? snapshot.entries.slice(0, 3) : [];
   const tableEntries = showPodium ? snapshot.entries.slice(3) : snapshot.entries;
 
-  const rowHeight = 40;
-  const rowGap = 6;
-  const tableStartY = showPodium ? 274 : 124;
+  const rowHeight = 38;
+  const headerBandY = showPodium ? 256 : 112;
+  const tableStartY = headerBandY + 28;
   const tableHeight =
     tableEntries.length > 0
-      ? tableEntries.length * rowHeight + (tableEntries.length - 1) * rowGap
+      ? tableEntries.length * rowHeight
       : showPodium
         ? 0
-        : 120;
-  const footerHeight = 52;
+        : 108;
+  const footerHeight = 46;
   const height = Math.max(
     360,
-    tableStartY + tableHeight + (tableHeight > 0 ? 20 : 12) + footerHeight + 24,
+    tableStartY + tableHeight + (tableHeight > 0 ? 18 : 10) + footerHeight + 16,
   );
 
   const palette: ThemePalette = isGlobal
     ? {
-        name: 'Global Prestige',
-        bgStart: '#140c21',
-        bgEnd: '#271439',
-        bannerStart: '#ffd97d',
-        bannerEnd: '#ff87b2',
-        accent: '#ffd97d',
-        accentSoft: 'rgba(255, 217, 125, 0.16)',
-        barStart: '#ffd97d',
-        barEnd: '#ff87b2',
-        panelFill: 'rgba(19, 13, 33, 0.86)',
-        border: 'rgba(255, 217, 125, 0.42)',
+        name: 'Global Standings',
+        bgStart: '#0b0c10',
+        bgEnd: '#11131a',
+        bannerStart: '#e5c17b',
+        bannerEnd: '#b88e47',
+        accent: '#e5c17b',
+        accentSoft: 'rgba(229, 193, 123, 0.14)',
+        barStart: '#e5c17b',
+        barEnd: '#f5dc9f',
+        panelFill: '#12141d',
+        border: 'rgba(255, 255, 255, 0.12)',
       }
     : {
         name: 'Local Server',
-        bgStart: '#0d1526',
-        bgEnd: '#1a1230',
-        bannerStart: '#80dfbd',
-        bannerEnd: '#b8a4ff',
-        accent: '#80dfbd',
-        accentSoft: 'rgba(128, 223, 189, 0.16)',
-        barStart: '#80dfbd',
-        barEnd: '#7dd3fc',
-        panelFill: 'rgba(15, 19, 36, 0.86)',
-        border: 'rgba(128, 223, 189, 0.4)',
+        bgStart: '#0a0f12',
+        bgEnd: '#10171c',
+        bannerStart: '#63d2b0',
+        bannerEnd: '#3b9b82',
+        accent: '#63d2b0',
+        accentSoft: 'rgba(99, 210, 176, 0.14)',
+        barStart: '#63d2b0',
+        barEnd: '#9be7d0',
+        panelFill: '#11181d',
+        border: 'rgba(255, 255, 255, 0.12)',
       };
 
-  const scopePillText = isGlobal ? 'GLOBAL NETWORK BOARD' : 'LOCAL SERVER BOARD';
+  const scopeKicker = isGlobal ? 'GLOBAL NETWORK STANDINGS' : 'LOCAL SERVER STANDINGS';
   const titleBase = isGlobal
-    ? `ASCENDX GLOBAL · ${snapshot.metricTitle.toUpperCase()}`
-    : `${truncateText(snapshot.guildName, 24).toUpperCase()} · ${snapshot.metricTitle.toUpperCase()}`;
-  const headerTitle = truncateText(titleBase, 44);
+    ? `ASCENDX GLOBAL  —  ${snapshot.metricTitle.toUpperCase()}`
+    : `${truncateText(snapshot.guildName, 24).toUpperCase()}  —  ${snapshot.metricTitle.toUpperCase()}`;
+  const headerTitle = truncateText(titleBase, 46);
   const utcClock = new Date().toISOString().slice(11, 16);
 
   const PODIUM_STYLES = [
-    { rankLabel: '#1 CHAMPION', border: '#ffd97d', fill: 'rgba(255, 217, 125, 0.10)', badge: '#ffd97d' },
-    { rankLabel: '#2 RUNNER-UP', border: '#d4deed', fill: 'rgba(212, 222, 237, 0.08)', badge: '#e2eaf6' },
-    { rankLabel: '#3 PODIUM', border: '#f0a875', fill: 'rgba(240, 168, 117, 0.09)', badge: '#f4b486' },
+    { index: '01', rankLabel: 'CHAMPION', bar: '#e5c17b', scoreColor: '#e5c17b' },
+    { index: '02', rankLabel: 'RUNNER-UP', bar: '#c8d1e0', scoreColor: '#e4e8f0' },
+    { index: '03', rankLabel: 'THIRD', bar: '#d4936a', scoreColor: '#e4b392' },
   ];
 
   const badgeOverlayJobs: Array<{ path: string; top: number; left: number; size: number }> = [];
 
   const podiumSvg = podiumEntries
     .map((entry, idx) => {
-      const cardW = 288;
-      const x = 32 + idx * (cardW + 16);
-      const y = 122;
+      const cardW = 290;
+      const x = 30 + idx * (cardW + 15);
+      const y = 114;
       const st = PODIUM_STYLES[idx] ?? PODIUM_STYLES[2];
-      const highlightStroke = entry.isRequester ? '#ff87b2' : st.border;
+      const topBarColor = entry.isRequester ? '#eb6f98' : st.bar;
 
       const badgePath =
         snapshot.metric !== 'clans'
           ? resolvePublicAssetFile(getDivisionBadgePath(entry.division))
           : null;
       if (badgePath) {
-        badgeOverlayJobs.push({ path: badgePath, top: y + 50, left: x + 16, size: 54 });
+        badgeOverlayJobs.push({ path: badgePath, top: y + 48, left: x + 16, size: 48 });
       }
 
-      const nameX = badgePath ? x + 82 : x + 20;
+      const nameX = badgePath ? x + 76 : x + 18;
       const nameMax = badgePath ? 15 : 20;
-      const subMax = badgePath ? 21 : 26;
+      const subMax = badgePath ? 22 : 26;
 
       return `
-        <rect x="${x}" y="${y}" width="${cardW}" height="134" rx="18" fill="${palette.panelFill}" stroke="${highlightStroke}" stroke-width="${idx === 0 ? 2.2 : 1.5}" />
-        <rect x="${x}" y="${y}" width="${cardW}" height="34" rx="18" fill="${st.fill}" />
-        <text x="${x + 16}" y="${y + 22}" fill="${st.badge}" font-family="${MONO_FONT}" font-size="11.5" font-weight="700" letter-spacing="1.2">${st.rankLabel}</text>
-        ${entry.isRequester ? `<text x="${x + cardW - 14}" y="${y + 22}" text-anchor="end" fill="#ff87b2" font-family="${MONO_FONT}" font-size="10.5" font-weight="700">YOU</text>` : ''}
-        <text x="${nameX}" y="${y + 72}" fill="#ffffff" font-family="${SANS_FONT}" font-size="20" font-weight="700">${escapeXml(truncateText(entry.name, nameMax))}</text>
-        <text x="${nameX}" y="${y + 94}" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11.5" font-weight="700">${escapeXml(truncateText(entry.secondaryLabel, subMax))}</text>
-        <text x="${x + cardW - 16}" y="${y + 120}" text-anchor="end" fill="${st.badge}" font-family="${MONO_FONT}" font-size="15.5" font-weight="700">${escapeXml(entry.primaryLabel)}</text>
+        <rect x="${x}" y="${y}" width="${cardW}" height="124" rx="4" fill="${palette.panelFill}" stroke="${entry.isRequester ? 'rgba(235,111,152,0.55)' : 'rgba(255,255,255,0.10)'}" stroke-width="1" />
+        <rect x="${x}" y="${y}" width="${cardW}" height="3" fill="${topBarColor}" />
+        <text x="${x + 16}" y="${y + 26}" fill="${st.bar}" font-family="${MONO_FONT}" font-size="11" font-weight="700" letter-spacing="1.4">${st.index}  ·  ${st.rankLabel}</text>
+        ${entry.isRequester ? `<text x="${x + cardW - 14}" y="${y + 26}" text-anchor="end" fill="#eb6f98" font-family="${MONO_FONT}" font-size="10.5" font-weight="700" letter-spacing="1">YOU</text>` : ''}
+        <line x1="${x + 14}" y1="${y + 36}" x2="${x + cardW - 14}" y2="${y + 36}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+        <text x="${nameX}" y="${y + 68}" fill="#ffffff" font-family="${SANS_FONT}" font-size="19" font-weight="700">${escapeXml(truncateText(entry.name, nameMax))}</text>
+        <text x="${nameX}" y="${y + 88}" fill="#8e93a4" font-family="${MONO_FONT}" font-size="11" font-weight="700">${escapeXml(truncateText(entry.secondaryLabel, subMax))}</text>
+        <text x="${x + cardW - 16}" y="${y + 112}" text-anchor="end" fill="${st.scoreColor}" font-family="${MONO_FONT}" font-size="15.5" font-weight="700">${escapeXml(entry.primaryLabel)}</text>
       `;
     })
     .join('');
 
+  const columnHeadersSvg =
+    tableEntries.length > 0
+      ? `
+        <text x="48" y="${headerBandY + 14}" fill="#777c8d" font-family="${MONO_FONT}" font-size="10" font-weight="700" letter-spacing="1.4">RANK</text>
+        <text x="112" y="${headerBandY + 14}" fill="#777c8d" font-family="${MONO_FONT}" font-size="10" font-weight="700" letter-spacing="1.4">PLAYER</text>
+        <text x="415" y="${headerBandY + 14}" fill="#777c8d" font-family="${MONO_FONT}" font-size="10" font-weight="700" letter-spacing="1.4">STANDING</text>
+        <text x="646" y="${headerBandY + 14}" fill="#777c8d" font-family="${MONO_FONT}" font-size="10" font-weight="700" letter-spacing="1.4">PACE</text>
+        <text x="${width - 42}" y="${headerBandY + 14}" text-anchor="end" fill="#777c8d" font-family="${MONO_FONT}" font-size="10" font-weight="700" letter-spacing="1.4">SCORE</text>
+        <line x1="30" y1="${headerBandY + 24}" x2="${width - 30}" y2="${headerBandY + 24}" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+      `
+      : '';
+
   const tableSvg =
     snapshot.entries.length === 0
       ? `
-        <rect x="32" y="${tableStartY}" width="${width - 64}" height="120" rx="18" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
-        <text x="${width / 2}" y="${tableStartY + 52}" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="20" font-weight="700">No Rankings Recorded Yet</text>
-        <text x="${width / 2}" y="${tableStartY + 80}" text-anchor="middle" fill="#b7adc9" font-family="${MONO_FONT}" font-size="13">Chat in this server or run /daily, /pull, and /battle to claim #1!</text>
+        <rect x="30" y="${tableStartY}" width="${width - 60}" height="108" rx="4" fill="${palette.panelFill}" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+        <text x="${width / 2}" y="${tableStartY + 46}" text-anchor="middle" fill="#ffffff" font-family="${SANS_FONT}" font-size="19" font-weight="700">No Rankings Recorded Yet</text>
+        <text x="${width / 2}" y="${tableStartY + 74}" text-anchor="middle" fill="#8e93a4" font-family="${MONO_FONT}" font-size="12">Chat in this server or run /daily, /pull, and /battle to claim #01.</text>
       `
       : tableEntries
           .map((entry, idx) => {
-            const y = tableStartY + idx * (rowHeight + rowGap);
+            const y = tableStartY + idx * rowHeight;
             const rowFill = entry.isRequester
-              ? 'rgba(255, 135, 178, 0.16)'
+              ? 'rgba(235, 111, 152, 0.11)'
               : idx % 2 === 0
-                ? 'rgba(19, 14, 34, 0.84)'
-                : 'rgba(28, 20, 48, 0.72)';
-            const rowStroke = entry.isRequester ? '#ff87b2' : 'rgba(255,255,255,0.09)';
+                ? 'rgba(255, 255, 255, 0.015)'
+                : 'rgba(255, 255, 255, 0.038)';
             const ratio =
               snapshot.topScore > 0
-                ? Math.max(0.04, Math.min(1, entry.primaryValue / snapshot.topScore))
+                ? Math.max(0.03, Math.min(1, entry.primaryValue / snapshot.topScore))
                 : 0;
-            const miniBarMax = 110;
+            const miniBarMax = 114;
             const miniBarFill = Math.round(ratio * miniBarMax);
+            const rankStr = `#${String(entry.rank).padStart(2, '0')}`;
 
             return `
-              <rect x="32" y="${y}" width="${width - 64}" height="${rowHeight}" rx="12" fill="${rowFill}" stroke="${rowStroke}" stroke-width="${entry.isRequester ? 1.6 : 1}" />
-              <text x="54" y="${y + 25}" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="14" font-weight="700">#${entry.rank}</text>
-              <text x="108" y="${y + 25}" fill="#ffffff" font-family="${SANS_FONT}" font-size="15.5" font-weight="700">${escapeXml(truncateText(entry.name, 24))}</text>
-              <text x="415" y="${y + 25}" fill="#b7adc9" font-family="${MONO_FONT}" font-size="12" font-weight="700">${escapeXml(truncateText(entry.secondaryLabel, 28))}</text>
-              <rect x="650" y="${y + 16}" width="${miniBarMax}" height="8" rx="4" fill="rgba(255,255,255,0.10)" />
-              ${miniBarFill > 0 ? `<rect x="650" y="${y + 16}" width="${miniBarFill}" height="8" rx="4" fill="url(#lbBar)" />` : ''}
-              <text x="${width - 48}" y="${y + 25}" text-anchor="end" fill="#ffffff" font-family="${MONO_FONT}" font-size="14" font-weight="700">${escapeXml(entry.primaryLabel)}</text>
+              <rect x="30" y="${y}" width="${width - 60}" height="${rowHeight}" fill="${rowFill}" />
+              ${entry.isRequester ? `<rect x="30" y="${y}" width="3" height="${rowHeight}" fill="#eb6f98" />` : ''}
+              <line x1="30" y1="${y + rowHeight}" x2="${width - 30}" y2="${y + rowHeight}" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+              <text x="48" y="${y + 24}" fill="${entry.isRequester ? '#eb6f98' : palette.accent}" font-family="${MONO_FONT}" font-size="13" font-weight="700">${rankStr}</text>
+              <text x="112" y="${y + 24}" fill="#f5f6fa" font-family="${SANS_FONT}" font-size="15" font-weight="700">${escapeXml(truncateText(entry.name, 24))}</text>
+              <text x="415" y="${y + 24}" fill="#9ea3b2" font-family="${MONO_FONT}" font-size="11.5" font-weight="700">${escapeXml(truncateText(entry.secondaryLabel, 26))}</text>
+              <rect x="646" y="${y + 16}" width="${miniBarMax}" height="6" rx="1" fill="rgba(255,255,255,0.14)" />
+              ${miniBarFill > 0 ? `<rect x="646" y="${y + 16}" width="${miniBarFill}" height="6" rx="1" fill="url(#lbBar)" />` : ''}
+              <text x="${width - 42}" y="${y + 24}" text-anchor="end" fill="#ffffff" font-family="${MONO_FONT}" font-size="13.5" font-weight="700">${escapeXml(entry.primaryLabel)}</text>
             `;
           })
           .join('');
 
-  const footerY = height - footerHeight - 20;
+  const footerY = height - footerHeight - 10;
   let footerLeft = '';
   const footerRight = `UPDATED ${utcClock} UTC`;
 
   if (options?.isLiveChannelBoard) {
     footerLeft = isGlobal
-      ? 'LIVE GLOBAL SUPPORT SERVER LEADERBOARD  ·  AUTO-UPDATES ACROSS ALL SERVERS'
-      : `LIVE LOCAL LEADERBOARD FOR ${truncateText(snapshot.guildName, 26).toUpperCase()}  ·  AUTO-UPDATES LIVE`;
+      ? 'LIVE GLOBAL NETWORK BOARD  ·  AUTO-UPDATES ACROSS ALL SERVERS'
+      : `LIVE LOCAL BOARD FOR ${truncateText(snapshot.guildName, 26).toUpperCase()}  ·  AUTO-UPDATES LIVE`;
   } else if (snapshot.requesterEntry) {
     const req = snapshot.requesterEntry;
     const gapText =
       snapshot.gapToNextRank !== null
         ? `  ·  ${snapshot.gapToNextRank.toLocaleString()} ${snapshot.gapUnit} BEHIND #${req.rank - 1}`
-        : '  ·  CURRENT #1 LEADER';
-    footerLeft = `YOUR RANK #${req.rank}  ·  ${truncateText(req.name, 18).toUpperCase()}  ·  ${req.primaryLabel}${gapText}`;
+        : '  ·  CURRENT #01 LEADER';
+    footerLeft = `YOUR STANDING #${String(req.rank).padStart(2, '0')}  ·  ${truncateText(req.name, 18).toUpperCase()}  ·  ${req.primaryLabel}${gapText}`;
   } else {
-    footerLeft = 'TAP BUTTONS BELOW TO SWITCH LOCAL / GLOBAL · METRICS · PAGES';
+    footerLeft = 'USE CONTROLS BELOW TO SWITCH LOCAL / GLOBAL · METRICS · PAGES';
   }
 
   const [bgLayer, badgeBuffers] = await Promise.all([
@@ -1024,37 +1075,31 @@ export async function renderLeaderboardCardPng(
   const overlayRaw = rasterizeSvgToRaw(`
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="lbBanner" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="${palette.bannerStart}" stop-opacity="0.72" />
-          <stop offset="100%" stop-color="${palette.bannerEnd}" stop-opacity="0.38" />
-        </linearGradient>
         <linearGradient id="lbBar" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="${palette.barStart}" />
           <stop offset="100%" stop-color="${palette.barEnd}" />
         </linearGradient>
       </defs>
 
-      <rect x="10" y="10" width="${width - 20}" height="${height - 20}" rx="24" fill="none" stroke="${palette.border}" stroke-width="2" />
-      <path d="M 11 34 Q 11 11 34 11 L ${width - 34} 11 Q ${width - 11} 11 ${width - 11} 34 L ${width - 11} 102 L 11 102 Z" fill="url(#lbBanner)" fill-opacity="0.34" />
-      <line x1="12" y1="102" x2="${width - 12}" y2="102" stroke="${palette.accent}" stroke-opacity="0.35" stroke-width="1.5" />
+      ${renderCornerMarksSvg(width, height, palette.accent)}
 
-      <!-- Header -->
-      <rect x="32" y="24" width="${isGlobal ? 204 : 186}" height="24" rx="12" fill="${palette.accentSoft}" stroke="${palette.accent}" stroke-opacity="0.7" stroke-width="1" />
-      <text x="${32 + (isGlobal ? 102 : 93)}" y="40" text-anchor="middle" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="11" font-weight="700" letter-spacing="1.2">${scopePillText}</text>
+      <!-- Editorial Header (Zero Pills) -->
+      <rect x="30" y="28" width="7" height="7" fill="${palette.accent}" />
+      <text x="46" y="36" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="11.5" font-weight="700" letter-spacing="2">${scopeKicker}</text>
+      <text x="${width - 30}" y="36" text-anchor="end" fill="#cfd3df" font-family="${MONO_FONT}" font-size="11.5" font-weight="700" letter-spacing="1">PAGE ${snapshot.page}/${snapshot.totalPages}  ·  ${snapshot.totalEntries} RANKED</text>
 
-      <rect x="698" y="24" width="230" height="28" rx="14" fill="${palette.panelFill}" stroke="${palette.border}" stroke-width="1.2" />
-      <text x="813" y="42" text-anchor="middle" fill="#ffffff" font-family="${MONO_FONT}" font-size="12" font-weight="700">PAGE ${snapshot.page}/${snapshot.totalPages}  ·  ${snapshot.totalEntries} RANKED</text>
+      <text x="30" y="80" fill="#ffffff" font-family="${SANS_FONT}" font-size="27" font-weight="700">${escapeXml(headerTitle)}</text>
+      <line x1="30" y1="96" x2="${width - 30}" y2="96" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
 
-      <text x="32" y="84" fill="#ffffff" font-family="${SANS_FONT}" font-size="28" font-weight="700">${escapeXml(headerTitle)}</text>
-
-      <!-- Podium & Ranked Table -->
+      <!-- Podium & Broadcast Table -->
       ${podiumSvg}
+      ${columnHeadersSvg}
       ${tableSvg}
 
-      <!-- Footer Strip -->
-      <rect x="32" y="${footerY}" width="${width - 64}" height="${footerHeight}" rx="14" fill="${palette.panelFill}" stroke="${palette.border}" stroke-width="1.2" />
-      <text x="50" y="${footerY + 31}" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="12" font-weight="700">${escapeXml(truncateText(footerLeft, 76))}</text>
-      <text x="${width - 50}" y="${footerY + 31}" text-anchor="end" fill="#b7adc9" font-family="${MONO_FONT}" font-size="11.5" font-weight="700">${escapeXml(footerRight)}</text>
+      <!-- Hairline-Bounded Ticker Footer -->
+      <line x1="30" y1="${footerY}" x2="${width - 30}" y2="${footerY}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+      <text x="30" y="${footerY + 28}" fill="${palette.accent}" font-family="${MONO_FONT}" font-size="11.5" font-weight="700">${escapeXml(truncateText(footerLeft, 78))}</text>
+      <text x="${width - 30}" y="${footerY + 28}" text-anchor="end" fill="#8e93a4" font-family="${MONO_FONT}" font-size="11" font-weight="700">${escapeXml(footerRight)}</text>
     </svg>
   `);
 

@@ -33,7 +33,9 @@ import {
   getBotState,
   getLeaderboardSnapshot,
   getOrCreateGuildConfig,
+  recordChatActivityForCardSpawn,
   scheduleBotStateSave,
+  type WildCardSpawn,
 } from './botStore.ts';
 import { getAppUrl, getPublicSiteUrl } from './oauthHelpers.ts';
 
@@ -391,6 +393,7 @@ const LEADERBOARD_AFFECTING_COMMANDS = new Set([
   'evolve',
   'game',
   'rep',
+  'collect',
 ]);
 
 export interface ParsedBotToken {
@@ -974,6 +977,58 @@ async function handleGatewayComponent(
   );
 }
 
+async function postWildCardSpawnAnnouncement(
+  message: Message,
+  spawn: WildCardSpawn,
+  targetChannelId: string,
+  guildPrefix: string,
+): Promise<void> {
+  try {
+    const colorInt = Number.parseInt(spawn.rarityColor.replace('#', ''), 16) || 0xeb6f98;
+    const isSpecialFinish = spawn.finishName !== 'Standard';
+    const isRarePlus = spawn.tier >= 4;
+    const titlePrefix = isRarePlus
+      ? `⚡ RARE WILD CARD APPEARED`
+      : `✦ A WILD CARD APPEARED`;
+
+    const rawEmbed: Record<string, unknown> = {
+      title: `${titlePrefix} — ${spawn.cardName}`,
+      description: [
+        `An unclaimed **${spawn.rarityName}** card materialized from server chat activity!`,
+        `**${spawn.cardName}** — *${spawn.cardTitle}*`,
+        `Series: **${spawn.series}** · Finish: **${spawn.finishName}**${isSpecialFinish ? ' ✦' : ''}`,
+        '',
+        `Be the first to claim it with **\`/collect\`** or **\`${guildPrefix}collect\`**!`,
+      ].join('\n'),
+      color: colorInt,
+      image: { url: spawn.image },
+      footer: {
+        text: `Wild Spawn #${spawn.spawnId} · First come, first served · Vanishes in 5 minutes`,
+      },
+    };
+
+    const resolved = resolveEmbedLocalAssets([rawEmbed]);
+    const payload = {
+      embeds: resolved.embeds as never[],
+      files: resolved.files.length > 0 ? (resolved.files as never[]) : undefined,
+    };
+
+    if (targetChannelId && targetChannelId !== message.channelId && message.guild) {
+      const targetChannel = await message.guild.channels.fetch(targetChannelId).catch(() => null);
+      if (targetChannel && targetChannel.isTextBased() && 'send' in targetChannel) {
+        await targetChannel.send(payload).catch(() => {});
+        return;
+      }
+    }
+
+    if (message.channel.isTextBased() && 'send' in message.channel) {
+      await message.channel.send(payload).catch(() => {});
+    }
+  } catch {
+    // Non-fatal if bot lacks SendMessages or AttachFiles in that channel
+  }
+}
+
 async function handleChatMessageXp(message: Message): Promise<void> {
   if (!message.guildId || message.author.bot || message.webhookId) return;
 
@@ -981,6 +1036,23 @@ async function handleChatMessageXp(message: Message): Promise<void> {
   const trimmedContent = (message.content || '').trim();
   if (trimmedContent.length < 3 && message.attachments.size === 0 && message.stickers.size === 0) {
     return;
+  }
+
+  // Track active server chatting for wild collectible card spawns
+  const guildCfg = getOrCreateGuildConfig(message.guildId, message.guild?.name);
+  const spawnRes = recordChatActivityForCardSpawn({
+    guildId: message.guildId,
+    guildName: message.guild?.name ?? undefined,
+    channelId: message.channelId,
+    userId: message.author.id,
+  });
+  if (spawnRes.spawned && spawnRes.spawn && spawnRes.targetChannelId) {
+    void postWildCardSpawnAnnouncement(
+      message,
+      spawnRes.spawn,
+      spawnRes.targetChannelId,
+      guildCfg.prefix,
+    );
   }
 
   const roleIds = message.member ? Array.from(message.member.roles.cache.keys()) : [];
@@ -1025,7 +1097,7 @@ async function handleChatMessageXp(message: Message): Promise<void> {
     }
   }
 
-  // Send upgraded level-up embed announcement according to guild settings
+  // Send upgraded level-up embed announcement + user Profile Card PNG according to guild settings
   if (!xpResult.shouldAnnounceLevelUp || (!xpResult.announcementEmbed && !xpResult.announcementText)) {
     return;
   }
@@ -1038,6 +1110,22 @@ async function handleChatMessageXp(message: Message): Promise<void> {
   try {
     const displayName = message.author.globalName ?? message.author.username;
     const avatarUrl = message.author.displayAvatarURL({ extension: 'png', size: 128 });
+
+    let profileCardFile: RenderedDiscordFile | null = null;
+    if (xpResult.player) {
+      try {
+        const profileBuf = await withCloudRunCpuBoost(() =>
+          renderProfileCardPng(xpResult.player!, { avatarUrl }),
+        );
+        profileCardFile = {
+          attachment: profileBuf,
+          name: 'ascendx-levelup-profile.png',
+        };
+      } catch (err) {
+        console.error('AscendX level-up profile card render fallback:', err);
+      }
+    }
+
     const enrichedEmbed = xpResult.announcementEmbed
       ? {
           ...xpResult.announcementEmbed,
@@ -1045,12 +1133,18 @@ async function handleChatMessageXp(message: Message): Promise<void> {
             name: `${displayName} · AscendX`,
             icon_url: avatarUrl,
           },
+          ...(profileCardFile ? { image: { url: `attachment://${profileCardFile.name}` } } : {}),
         }
       : null;
 
     const resolvedEmbed = enrichedEmbed
       ? resolveEmbedLocalAssets([enrichedEmbed as unknown as Record<string, unknown>])
       : null;
+
+    const allFiles: RenderedDiscordFile[] = [
+      ...(resolvedEmbed?.files ?? []),
+      ...(profileCardFile ? [profileCardFile] : []),
+    ];
 
     const allowedMentions = xpResult.announcementPing
       ? { users: [message.author.id] }
@@ -1060,10 +1154,14 @@ async function handleChatMessageXp(message: Message): Promise<void> {
       ? {
           content: xpResult.announcementPing || undefined,
           embeds: resolvedEmbed.embeds as never[],
-          files: resolvedEmbed.files.length > 0 ? (resolvedEmbed.files as never[]) : undefined,
+          files: allFiles.length > 0 ? (allFiles as never[]) : undefined,
           allowedMentions,
         }
-      : { content: xpResult.announcementText, allowedMentions };
+      : {
+          content: xpResult.announcementText,
+          files: allFiles.length > 0 ? (allFiles as never[]) : undefined,
+          allowedMentions,
+        };
 
     if (xpResult.announcementMode === 'dm') {
       await message.author.send(sendPayload).catch(() => {});

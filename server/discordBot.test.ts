@@ -23,16 +23,30 @@ import {
   resolveEmbedLocalAssets,
 } from './botCardRenderer.ts';
 import {
+  GLOBAL_LEVEL_REWARDS,
   MESSAGE_XP_COOLDOWN_MS,
+  WILD_SPAWN_USER_PACE_MS,
+  addXpAndCheckMilestones,
+  adjustCoins,
   awardMessageXp,
   getBotState,
   getLeaderboardSnapshot,
   getOrCreateGuildConfig,
   getOrCreatePlayer,
+  recordChatActivityForCardSpawn,
   recordPlayerGuildMembership,
   resetAllProgressForSeason,
   resetBotStoreForTests,
+  rollWildSpawnCard,
+  spawnWildCardNow,
 } from './botStore.ts';
+import {
+  buildBotPlayerSyncPayload,
+  executeWebBotCrateOpen,
+  executeWebBotDailyClaim,
+  resolveWebSyncDiscordActor,
+  toggleWebBotCardFavorite,
+} from './botWebSync.ts';
 import { isOwnerEmail, resolveOwnerIdentity, verifyFirebaseIdToken } from './ownerAuth.ts';
 import { CRATES, SHOP_COSMETICS } from '../src/data/ascendxData.ts';
 import {
@@ -1701,7 +1715,7 @@ test('Level-up announcements never repeat the same level and format cleanly with
   assert.equal(firstLv2.announcementPing, '<@spam-u1>');
   assert.ok(firstLv2.announcementEmbed);
   assert.ok(!firstLv2.announcementEmbed!.description.includes('<@spam-u1>'), 'Embed body must not duplicate the ping mention');
-  assert.equal(firstLv2.announcementEmbed!.fields?.length, 3);
+  assert.equal(firstLv2.announcementEmbed!.fields?.length, 4);
   assert.equal(player.lastAnnouncedLevel, 2);
 
   // Even if XP is somehow replayed back to 490 and crosses Lv.2 again, it MUST NOT re-announce Lv.2
@@ -2018,6 +2032,407 @@ test('leaderboard PNG renders stylized Unicode, Fraktur, Indic, CJK, and emoji n
   assert.equal(png.subarray(0, 4).toString('hex'), '89504e47');
   assert.ok(png.length > 25_000, 'Rendered Unicode leaderboard PNG should be non-trivial');
 });
+
+test('levelup channel picker, Profile Card level-up alert, and global level-up cosmetic rewards work end to end', async () => {
+  resetBotStoreForTests();
+  const siteUrl = 'https://ascendx.mayurbg.in';
+  const guildId = 'guild-lvlup-1';
+  const targetChannelId = 'chan-levelups-42';
+  const adminMember = {
+    permissions: '8', // Administrator
+    user: { id: 'admin-1', username: 'ServerAdmin', global_name: 'Server Admin' },
+  };
+
+  // Native channel option auto-switches announcementMode to 'custom' without requiring mode
+  const setRes = await handleDiscordInteraction(
+    {
+      type: 2,
+      guild_id: guildId,
+      channel_id: 'chan-general-1',
+      member: adminMember,
+      data: {
+        name: 'levelup',
+        options: [
+          {
+            name: 'channel',
+            type: 1,
+            options: [{ name: 'channel', type: 7, value: targetChannelId }],
+          },
+        ],
+      },
+    },
+    siteUrl,
+  );
+  assert.equal(setRes.body.type, 4);
+  const guild = getOrCreateGuildConfig(guildId);
+  assert.equal(guild.levelup.channelMode, 'custom');
+  assert.equal(guild.levelup.channelId, targetChannelId);
+
+  // Prefix alias `ax<levelchannel <#channelId>` parses cleanly into /levelup channel
+  const parsedPrefix = parsePrefixMessage('ax<levelchannel <#998877665544332211>', {
+    author: { id: 'admin-1', username: 'ServerAdmin', global_name: 'Server Admin' },
+    guildId,
+    channelId: 'chan-general-1',
+  });
+  assert.ok(parsedPrefix);
+  assert.equal(parsedPrefix.commandName, 'levelup');
+  const levelupSub = parsedPrefix.payload.data?.options?.[0];
+  assert.equal(levelupSub?.name, 'channel');
+  const chOpt = levelupSub?.options?.find((o) => o.name === 'channel');
+  assert.equal(chOpt?.value, '998877665544332211');
+
+  // Player nears Lv.2 (500 XP) and levels up via chat message XP
+  const { player } = getOrCreatePlayer('lvl-user-1', 'ascendant', 'Ascendant');
+  player.xp = 490;
+  player.level = 1;
+  player.lastAnnouncedLevel = 1;
+
+  const xpRes = awardMessageXp({
+    userId: 'lvl-user-1',
+    username: 'ascendant',
+    displayName: 'Ascendant',
+    guildId,
+    channelId: 'chan-general-1',
+    now: 200_000,
+    rng: () => 0.5,
+  });
+
+  assert.equal(xpRes.awarded, true);
+  assert.equal(xpRes.leveledUp, true);
+  assert.equal(xpRes.newLevel, 2);
+  assert.equal(xpRes.announcementMode, 'custom');
+  assert.equal(xpRes.announcementChannelId, targetChannelId);
+  assert.ok(xpRes.player, 'awardMessageXp returns updated player for Profile Card rendering');
+  assert.ok(xpRes.cosmeticsAwarded && xpRes.cosmeticsAwarded.some((c) => c.cosmeticId === 'pulse-banner'));
+  assert.ok(player.cosmeticsOwned.includes('pulse-banner'));
+  assert.ok(xpRes.announcementEmbed, 'Level-up embed should be generated');
+  assert.ok(xpRes.announcementEmbed!.description.includes('pulse-banner'));
+
+  // Render the user's fresh Profile Card PNG exactly as discordGateway attaches on level-up
+  const levelUpProfilePng = await renderProfileCardPng(xpRes.player!);
+  assert.equal(levelUpProfilePng.subarray(0, 4).toString('hex'), '89504e47');
+  assert.ok(levelUpProfilePng.length > 20_000);
+
+  // Climbing to Lv.15 unlocks multiple global banners/backgrounds/frames/effects with no duplicates
+  addXpAndCheckMilestones(player, 100_000, { exact: true, guildId: 'guild-other-2' });
+  const expectedByLv15 = GLOBAL_LEVEL_REWARDS.filter((r) => r.level <= player.level).flatMap(
+    (r) => r.cosmeticIds,
+  );
+  for (const id of expectedByLv15) {
+    assert.ok(player.cosmeticsOwned.includes(id), `Expected global level reward ${id} to be owned`);
+    assert.equal(
+      player.cosmeticsOwned.filter((owned) => owned === id).length,
+      1,
+      `Global reward ${id} should not be duplicated`,
+    );
+  }
+
+  // `/rewards levels` displays global milestones and equip works on unlocked rewards
+  const rewardsRes = await handleDiscordInteraction(
+    {
+      type: 2,
+      guild_id: 'guild-other-2',
+      channel_id: 'chan-other',
+      member: { user: { id: 'lvl-user-1', username: 'ascendant', global_name: 'Ascendant' } },
+      data: { name: 'rewards', options: [{ name: 'levels', type: 1 }] },
+    },
+    siteUrl,
+  );
+  const rewardsEmbed = (
+    rewardsRes.body.data as { embeds?: Array<{ title?: string; description?: string }> } | undefined
+  )?.embeds?.[0];
+  const rewardsDesc = rewardsEmbed?.description ?? '';
+  assert.ok(rewardsDesc.includes('pulse-banner') || rewardsDesc.includes('Pulse Banner'));
+  assert.ok(rewardsDesc.includes('frost-background') || rewardsDesc.includes('Frost Background'));
+
+  const equipRes = await handleDiscordInteraction(
+    {
+      type: 2,
+      guild_id: 'guild-other-2',
+      channel_id: 'chan-other',
+      member: { user: { id: 'lvl-user-1', username: 'ascendant', global_name: 'Ascendant' } },
+      data: {
+        name: 'shop',
+        options: [
+          { name: 'equip', type: 1, options: [{ name: 'item', type: 3, value: 'pulse-banner' }] },
+        ],
+      },
+    },
+    siteUrl,
+  );
+  assert.equal(equipRes.body.type, 4);
+  assert.equal(player.equipped.banner, 'pulse-banner');
+});
+
+test('wild chat card spawns enforce luck rarity odds, chat pacing/cooldowns, /collect, and /cardspawn admin controls', async () => {
+  resetBotStoreForTests();
+  const siteUrl = 'https://ascendx.mayurbg.in';
+  const readEmbed = (res: Awaited<ReturnType<typeof handleDiscordInteraction>>) =>
+    (res.body.data as { embeds?: Array<{ title?: string; description?: string }> } | undefined)
+      ?.embeds?.[0];
+
+  // 1. Verify luck-based rarity curve across 10,000 samples (rarer cards genuinely hard to spawn)
+  const tierCounts: Record<number, number> = {};
+  let seed = 1337;
+  const deterministicRng = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  const samples = 10_000;
+  for (let i = 0; i < samples; i++) {
+    const rolled = rollWildSpawnCard(deterministicRng);
+    tierCounts[rolled.card.tier] = (tierCounts[rolled.card.tier] || 0) + 1;
+  }
+  const commonAndUncommon = (tierCounts[0] || 0) + (tierCounts[1] || 0);
+  const mythicPlus =
+    (tierCounts[5] || 0) +
+    (tierCounts[6] || 0) +
+    (tierCounts[7] || 0) +
+    (tierCounts[8] || 0) +
+    (tierCounts[9] || 0);
+  assert.ok(
+    commonAndUncommon / samples > 0.72,
+    `Common+Uncommon should dominate (got ${commonAndUncommon}/${samples})`,
+  );
+  assert.ok(
+    mythicPlus / samples < 0.02,
+    `Mythic+ should be genuinely rare <2% (got ${mythicPlus}/${samples})`,
+  );
+
+  // 2. Admin configures /cardspawn rate and channel
+  const guildId = 'guild-spawn-1';
+  const spawnChannelId = 'chan-spawns-99';
+  const adminMember = {
+    permissions: '8',
+    user: { id: 'admin-spawn', username: 'Admin', global_name: 'Admin' },
+  };
+
+  const rateRes = await handleDiscordInteraction(
+    {
+      type: 2,
+      guild_id: guildId,
+      channel_id: 'chan-chat-1',
+      member: adminMember,
+      data: {
+        name: 'cardspawn',
+        options: [
+          {
+            name: 'rate',
+            type: 1,
+            options: [
+              { name: 'min_messages', type: 4, value: 15 },
+              { name: 'max_messages', type: 4, value: 15 },
+              { name: 'cooldown_sec', type: 4, value: 120 },
+            ],
+          },
+        ],
+      },
+    },
+    siteUrl,
+  );
+  assert.equal(rateRes.body.type, 4);
+
+  const chanRes = await handleDiscordInteraction(
+    {
+      type: 2,
+      guild_id: guildId,
+      channel_id: 'chan-chat-1',
+      member: adminMember,
+      data: {
+        name: 'cardspawn',
+        options: [
+          {
+            name: 'channel',
+            type: 1,
+            options: [{ name: 'channel', type: 7, value: spawnChannelId }],
+          },
+        ],
+      },
+    },
+    siteUrl,
+  );
+  assert.equal(chanRes.body.type, 4);
+
+  // 3. Anti-spam per-user pacing prevents rapid single-user spam from advancing counter
+  let t = Date.now() - 14 * (WILD_SPAWN_USER_PACE_MS + 500) - 2_000;
+  for (let i = 0; i < 20; i++) {
+    const res = recordChatActivityForCardSpawn({
+      guildId,
+      channelId: 'chan-chat-1',
+      userId: 'spammer-1',
+      now: t + i * 100, // 100ms apart < 10s user pace
+      rng: deterministicRng,
+    });
+    assert.equal(res.spawned, false);
+  }
+
+  // Sustained chatting across users reaches threshold of 15 and triggers a wild spawn
+  let spawnedResult: ReturnType<typeof recordChatActivityForCardSpawn> = { spawned: false };
+  for (let i = 0; i < 14; i++) {
+    t += WILD_SPAWN_USER_PACE_MS + 500;
+    spawnedResult = recordChatActivityForCardSpawn({
+      guildId,
+      channelId: 'chan-chat-1',
+      userId: `chatter-${i % 4}`,
+      now: t,
+      rng: deterministicRng,
+    });
+  }
+  assert.equal(spawnedResult.spawned, true);
+  assert.equal(spawnedResult.targetChannelId, spawnChannelId);
+  assert.ok(spawnedResult.spawn);
+
+  // 4. Trying `/collect` in the wrong channel gives a helpful channel redirect
+  const wrongChanRes = await handleDiscordInteraction(
+    {
+      type: 2,
+      guild_id: guildId,
+      channel_id: 'chan-chat-1',
+      member: { user: { id: 'collector-1', username: 'CollectorOne', global_name: 'Collector One' } },
+      data: { name: 'collect' },
+    },
+    siteUrl,
+  );
+  assert.ok((readEmbed(wrongChanRes)?.description ?? '').includes(`<#${spawnChannelId}>`));
+
+  // 5. Prefix aliases (`ax<collect`, `ax<catch`, `ax<grab`) all route to `collect`
+  for (const msg of ['ax<collect', 'ax<catch', 'ax<grab']) {
+    const parsed = parsePrefixMessage(msg, {
+      author: { id: 'collector-1', username: 'CollectorOne' },
+      guildId,
+      channelId: spawnChannelId,
+    });
+    assert.ok(parsed);
+    assert.equal(parsed.commandName, 'collect');
+  }
+
+  // 6. Collecting in the spawn channel adds the card to the player's vault and awards XP
+  const collectRes = await handleDiscordInteraction(
+    {
+      type: 2,
+      guild_id: guildId,
+      channel_id: spawnChannelId,
+      member: { user: { id: 'collector-1', username: 'CollectorOne', global_name: 'Collector One' } },
+      data: { name: 'collect' },
+    },
+    siteUrl,
+  );
+  assert.equal(collectRes.body.type, 4);
+  assert.ok((readEmbed(collectRes)?.title ?? '').includes('Collected'));
+  const collector = getOrCreatePlayer('collector-1', 'CollectorOne').player;
+  assert.ok(
+    collector.cards.some(
+      (c) => c.cardId === spawnedResult.spawn!.cardId && c.acquiredVia === 'Wild Server Spawn',
+    ),
+  );
+
+  // 7. A second user cannot double-collect the already-claimed spawn
+  const secondCollect = await handleDiscordInteraction(
+    {
+      type: 2,
+      guild_id: guildId,
+      channel_id: spawnChannelId,
+      member: { user: { id: 'collector-2', username: 'CollectorTwo', global_name: 'Collector Two' } },
+      data: { name: 'collect' },
+    },
+    siteUrl,
+  );
+  assert.ok((readEmbed(secondCollect)?.title ?? '').includes('No Wild Card'));
+
+  // 8. Disabling `/cardspawn disable` stops further wild spawns
+  await handleDiscordInteraction(
+    {
+      type: 2,
+      guild_id: guildId,
+      channel_id: spawnChannelId,
+      member: adminMember,
+      data: { name: 'cardspawn', options: [{ name: 'disable', type: 1 }] },
+    },
+    siteUrl,
+  );
+  assert.equal(getOrCreateGuildConfig(guildId).cardSpawn.enabled, false);
+
+  // Helper spawnWildCardNow still supports instant test spawning when needed
+  const manualSpawn = spawnWildCardNow({ guildId, channelId: spawnChannelId, rng: deterministicRng });
+  assert.ok(manualSpawn.cardId);
+});
+
+test('botWebSync reflects admin coin grants, web daily/crate/favorite actions, and signed Discord auth', async () => {
+  resetBotStoreForTests();
+  const discordId = '767746921565519893';
+  const { player } = getOrCreatePlayer(discordId, 'thekinggod', 'thekinggod');
+  const startingAc = player.acBalance;
+
+  // Simulate admin coin grant via adjustCoins (same path as /api/admin/grant-ac)
+  adjustCoins(player, 25_000, 'Admin Grant (Owner Dashboard)');
+  const afterGrant = buildBotPlayerSyncPayload(player);
+  assert.equal(afterGrant.id, discordId);
+  assert.equal(afterGrant.acBalance, startingAc + 25_000);
+  assert.ok(afterGrant.cards.length >= 1);
+  assert.ok(afterGrant.cards[0]!.id.startsWith('bot-'));
+
+  // Web daily stipend awards +350 AC and prevents duplicate claims same day
+  const daily1 = executeWebBotDailyClaim(discordId, 'thekinggod', 'thekinggod');
+  assert.equal(daily1.ok, true);
+  assert.equal(daily1.rewardAc, 350);
+  assert.equal(daily1.player.acBalance, startingAc + 25_350);
+
+  const daily2 = executeWebBotDailyClaim(discordId, 'thekinggod', 'thekinggod');
+  assert.equal(daily2.ok, false);
+  assert.equal(daily2.alreadyClaimed, true);
+  assert.equal(daily2.player.acBalance, startingAc + 25_350);
+
+  // Web crate opening deducts crate cost and adds card to vault
+  const crateCost = CRATES[0]!.costAc;
+  const crateRes = executeWebBotCrateOpen(discordId, CRATES[0]!.id, {
+    username: 'thekinggod',
+    displayName: 'thekinggod',
+    rng: () => 0.42,
+  });
+  assert.equal(crateRes.ok, true);
+  assert.ok(crateRes.pull?.cardId);
+  assert.equal(crateRes.player?.acBalance, startingAc + 25_350 - crateCost);
+  assert.equal(crateRes.player?.cardCount, afterGrant.cardCount + 1);
+
+  // Toggling card favorite updates underlying player card lock state
+  const targetCardId = crateRes.player!.cards[0]!.id;
+  const fav1 = toggleWebBotCardFavorite(discordId, targetCardId);
+  assert.equal(fav1.ok, true);
+  assert.equal(fav1.favorite, true);
+  const fav2 = toggleWebBotCardFavorite(discordId, targetCardId);
+  assert.equal(fav2.ok, true);
+  assert.equal(fav2.favorite, false);
+
+  // Signed Discord session token authenticates actor with verified=true
+  process.env['ASCENDX_SESSION_SECRET'] = 'test-web-sync-secret';
+  const token = createSignedDiscordSessionToken({
+    id: discordId,
+    username: 'thekinggod',
+    globalName: 'thekinggod',
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
+  });
+  const verifiedActor = await resolveWebSyncDiscordActor(
+    {
+      headers: {
+        'x-ascendx-discord-session': token,
+      },
+    } as any,
+    discordId,
+  );
+  assert.ok(verifiedActor);
+  assert.equal(verifiedActor.discordId, discordId);
+  assert.equal(verifiedActor.verified, true);
+
+  // Unauthenticated request returns null
+  const unauthActor = await resolveWebSyncDiscordActor(
+    {
+      headers: {},
+    } as any,
+    discordId,
+  );
+  assert.equal(unauthActor, null);
+});
+
 
 
 

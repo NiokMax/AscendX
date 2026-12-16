@@ -10,12 +10,14 @@ import {
   MESSAGE_XP_COOLDOWN_MS,
   MESSAGE_XP_MAX,
   MESSAGE_XP_MIN,
+  WILD_SPAWN_TIER_WEIGHTS,
   addXpAndCheckMilestones,
   adjustCoins,
   findPackByQuery,
   getBotState,
   getOrCreateGuildConfig,
   getOrCreatePlayer,
+  getWildSpawnStatus,
   resetAllProgressForSeason,
   scheduleBotStateSave,
   setPlayerXp,
@@ -753,20 +755,27 @@ export function handleAdminCommand(
 
     case 'levelup': {
       if (subcommand === 'settings' || !subcommand) {
+        const deliveryLabel =
+          guild.levelup.channelMode === 'custom' && guild.levelup.channelId
+            ? `Custom (<#${guild.levelup.channelId}>)`
+            : guild.levelup.channelMode === 'dm'
+              ? 'Direct Message (DM)'
+              : 'Current Chat Channel';
         return helpers.buildResponse(
           {
             title: '🔔 Level-Up Announcement Settings',
-            description: `**Message:** ${guild.levelup.message}`,
+            description: `**Message:** ${guild.levelup.message}\nEvery level-up announcement automatically renders and attaches the player's **AscendX Profile Card** + unlocked global cosmetics.`,
             color: 0xb8a4ff,
             fields: [
               { name: 'Status', value: guild.levelup.enabled ? 'Enabled' : 'Disabled', inline: true },
-              { name: 'Delivery', value: guild.levelup.channelMode, inline: true },
+              { name: 'Channel', value: deliveryLabel, inline: true },
               {
                 name: 'Policy',
                 value: `Min Lv.${guild.levelup.minLevel} · ${guild.levelup.milestonesOnly ? 'Milestones Only' : 'Every Level'}`,
                 inline: true,
               },
             ],
+            footer: { text: 'Set a channel with /levelup channel channel:#level-ups' },
           },
           appUrl,
         );
@@ -788,9 +797,9 @@ export function handleAdminCommand(
             fields: [
               { name: 'Level', value: `Lv.${player.level} → **Lv.${nextLevel}**`, inline: true },
               { name: 'Division', value: `**${player.division}**`, inline: true },
-              { name: 'Bonus Reward', value: `**+${Math.min(750, 50 + nextLevel * 15).toLocaleString()} AC**`, inline: true },
+              { name: 'Bonus Reward', value: `**+${Math.min(300, 25 + nextLevel * 8).toLocaleString()} AC**`, inline: true },
             ],
-            footer: { text: `Total ${player.xp.toLocaleString()} XP · Use /rank or ax<rank` },
+            footer: { text: `Live level-ups also attach the player's rendered Profile Card PNG` },
           },
           appUrl,
         );
@@ -813,16 +822,60 @@ export function handleAdminCommand(
       }
 
       if (subcommand === 'channel') {
-        const modeRaw = String(args['mode'] || 'current').toLowerCase();
-        const mode = modeRaw === 'custom' || modeRaw === 'dm' ? modeRaw : 'current';
-        const ch = args['channel'] ? String(args['channel']).trim().replace(/[<#>]/g, '').slice(0, 32) : '';
+        const ch = args['channel']
+          ? String(args['channel']).trim().replace(/[<#>]/g, '').slice(0, 32)
+          : '';
+        const modeRaw = args['mode'] ? String(args['mode']).toLowerCase() : '';
+        const mode: 'current' | 'custom' | 'dm' =
+          modeRaw === 'current' || modeRaw === 'dm' || modeRaw === 'custom'
+            ? modeRaw
+            : ch
+              ? 'custom'
+              : 'current';
+
+        if (mode === 'custom' && !ch && !guild.levelup.channelId) {
+          const fallbackCh = payload.channel_id?.trim() || '';
+          if (fallbackCh) {
+            guild.levelup.channelMode = 'custom';
+            guild.levelup.channelId = fallbackCh;
+            scheduleBotStateSave();
+            return helpers.buildResponse(
+              {
+                title: '🔔 Level-Up Channel Bound',
+                description: `Level-up profile card announcements will now post in <#${fallbackCh}>.`,
+                color: 0x80dfbd,
+              },
+              appUrl,
+            );
+          }
+          return helpers.buildResponse(
+            {
+              title: 'Channel Required',
+              description: 'Pick a target channel with `/levelup channel channel:#level-ups` or choose `mode:current`.',
+              color: 0xffd97d,
+            },
+            appUrl,
+          );
+        }
+
         guild.levelup.channelMode = mode;
-        if (ch) guild.levelup.channelId = ch;
+        if (ch) {
+          guild.levelup.channelId = ch;
+        } else if (mode !== 'custom') {
+          guild.levelup.channelId = '';
+        }
         scheduleBotStateSave();
+
+        const targetLabel =
+          mode === 'custom' && guild.levelup.channelId
+            ? `<#${guild.levelup.channelId}>`
+            : mode === 'dm'
+              ? '**Direct Message (DM)**'
+              : '**Current Chat Channel**';
         return helpers.buildResponse(
           {
             title: '🔔 Level-Up Channel Updated',
-            description: `Level-up notices set to **${mode}**${ch ? ` (\`#${ch}\`)` : ''}.`,
+            description: `Level-up announcements (with rendered **Profile Cards**) will now be sent to ${targetLabel}.`,
             color: 0x80dfbd,
           },
           appUrl,
@@ -852,6 +905,125 @@ export function handleAdminCommand(
           {
             title: '🔔 Level-Up Policy Saved',
             description: `Minimum announced level: **Lv.${minLevel}** · Mode: **${milestonesOnly ? 'Milestone Levels Only' : 'Every Level Up'}**.`,
+            color: 0x80dfbd,
+          },
+          appUrl,
+        );
+      }
+
+      return null;
+    }
+
+    case 'cardspawn': {
+      if (subcommand === 'status' || !subcommand) {
+        const st = getWildSpawnStatus(guild.guildId, payload.channel_id);
+        const totalWeight = WILD_SPAWN_TIER_WEIGHTS.reduce((s, e) => s + e.weight, 0);
+        const oddsSummary = [
+          `Common **${((5200 / totalWeight) * 100).toFixed(1)}%**`,
+          `Uncommon **${((2700 / totalWeight) * 100).toFixed(1)}%**`,
+          `Rare **${((1250 / totalWeight) * 100).toFixed(1)}%**`,
+          `Epic **${((550 / totalWeight) * 100).toFixed(1)}%**`,
+          `Legendary **${((210 / totalWeight) * 100).toFixed(2)}%**`,
+          `Mythic **${((68 / totalWeight) * 100).toFixed(2)}%**`,
+          `Divine+ **${(((16 + 4 + 1.5 + 0.5) / totalWeight) * 100).toFixed(2)}%**`,
+        ].join(' · ');
+
+        return helpers.buildResponse(
+          {
+            title: '🎴 Wild Chat Card Spawn Settings',
+            description:
+              'As members chat actively in this server, wild collectible cards materialize for the first person to run `/collect` or `ax<collect`.',
+            color: st.enabled ? 0x80dfbd : 0xffd97d,
+            fields: [
+              { name: 'Status', value: st.enabled ? 'Enabled' : 'Disabled', inline: true },
+              {
+                name: 'Spawn Channel',
+                value: st.channelId ? `<#${st.channelId}>` : 'Active Chat Channel',
+                inline: true,
+              },
+              {
+                name: 'Activity Rate',
+                value: `${st.minMessages}–${st.maxMessages} msgs · ${Math.round(st.cooldownSec / 60)}m min cooldown`,
+                inline: true,
+              },
+              {
+                name: 'Current Chat Progress',
+                value: `${st.currentMessages} / ${st.nextThreshold} qualifying messages${st.cooldownRemainingSec > 0 ? ` (${st.cooldownRemainingSec}s cooldown)` : ''}`,
+                inline: true,
+              },
+              {
+                name: 'Active Wild Card',
+                value: st.activeSpawn
+                  ? `**${st.activeSpawn.cardName}** (${st.activeSpawn.rarityName}) in <#${st.activeSpawn.channelId}>`
+                  : 'None right now — keep chatting!',
+                inline: true,
+              },
+              {
+                name: 'Luck Rarity Odds',
+                value: oddsSummary,
+                inline: false,
+              },
+            ],
+            footer: { text: 'Admins can configure with /cardspawn enable|disable|channel|rate' },
+          },
+          appUrl,
+        );
+      }
+
+      const denied = requireGuildAdmin(payload, player, appUrl, helpers);
+      if (denied) return denied;
+
+      if (subcommand === 'enable' || subcommand === 'disable') {
+        guild.cardSpawn.enabled = subcommand === 'enable';
+        scheduleBotStateSave();
+        return helpers.buildResponse(
+          {
+            title: `🎴 Wild Card Spawns ${guild.cardSpawn.enabled ? 'Enabled' : 'Disabled'}`,
+            description: guild.cardSpawn.enabled
+              ? 'Wild collectible cards will spawn automatically after active server chatting! Claim them with `/collect` or `ax<collect`.'
+              : 'Wild chat card spawns are paused in this server.',
+            color: guild.cardSpawn.enabled ? 0x80dfbd : 0xffd97d,
+          },
+          appUrl,
+        );
+      }
+
+      if (subcommand === 'channel') {
+        const ch = args['channel']
+          ? String(args['channel']).trim().replace(/[<#>]/g, '').slice(0, 32)
+          : '';
+        guild.cardSpawn.channelId = ch;
+        scheduleBotStateSave();
+        return helpers.buildResponse(
+          {
+            title: '🎴 Wild Card Spawn Channel Updated',
+            description: ch
+              ? `All wild chat card spawns will now appear in <#${ch}>.`
+              : 'Wild chat card spawns reset to appear directly in whichever active chat channel triggers them.',
+            color: 0x80dfbd,
+          },
+          appUrl,
+        );
+      }
+
+      if (subcommand === 'rate') {
+        const minM = Math.max(15, Math.min(200, Math.round(Number(args['min_messages'] ?? 35) || 35)));
+        const rawMax = args['max_messages'] !== undefined ? Number(args['max_messages']) : minM + 20;
+        const maxM = Math.max(minM, Math.min(300, Math.round(rawMax || minM + 20)));
+        const cooldownMin =
+          args['cooldown_minutes'] !== undefined
+            ? Math.max(2, Math.min(60, Math.round(Number(args['cooldown_minutes']) || 7)))
+            : Math.round(guild.cardSpawn.cooldownSec / 60);
+
+        guild.cardSpawn.minMessages = minM;
+        guild.cardSpawn.maxMessages = maxM;
+        guild.cardSpawn.cooldownSec = cooldownMin * 60;
+        scheduleBotStateSave();
+
+        return helpers.buildResponse(
+          {
+            title: '🎴 Wild Card Spawn Rate Updated',
+            description: `Wild cards will spawn after **${minM}–${maxM}** qualifying chat messages with at least **${cooldownMin} min** between spawns.`,
             color: 0x80dfbd,
           },
           appUrl,
